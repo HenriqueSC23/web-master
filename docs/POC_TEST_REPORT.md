@@ -4,6 +4,8 @@ Data: 2026-12-01, America/Sao_Paulo. Lote inicial da frente independente de Qual
 
 **Resultado: revisão estática concluída; execução da PoC bloqueada. Nenhum dos casos T01–T19 passou ou falhou por execução neste lote.** As observações abaixo são sobre o código e os documentos da base, não sobre o trabalho ainda não integrado das outras frentes.
 
+**Atualização do lote 2 (Claude Code, base `87d82c4c359ba6cd1f06fa76ed263abf5a3d4454`):** com delegação expressa da coordenação para `packages/contracts/**` neste lote, Q01–Q03 foram tratados no contrato e cobertos por testes unitários executados; Q04–Q06 permanecem obrigações de consumidor. Ver [Lote 2 — fronteiras estruturais dos contratos](#lote-2--fronteiras-estruturais-dos-contratos). As seções Q01–Q06 abaixo descrevem a base do lote 1 e são preservadas como histórico da revisão.
+
 ## Escopo e interrupção por quota
 
 A propriedade desta frente limita-se a `tests/poc/**` e a este relatório. Foram lidos [AGENTS](../AGENTS.md), [README](../README.md), [DECISIONS](DECISIONS.md), [PROJECT_STATUS](PROJECT_STATUS.md), [DEVELOPMENT_PLAN](DEVELOPMENT_PLAN.md), [PROOF_OF_CONCEPT](PROOF_OF_CONCEPT.md), [SPEC](../SPEC.md), [ARCHITECTURE](../ARCHITECTURE.md), [ROADMAP](../ROADMAP.md) e os documentos de integração [Elementor](ELEMENTOR_INTEGRATION.md) e [Figma](FIGMA_INTEGRATION.md).
@@ -78,6 +80,64 @@ Para F06, exigir arquivo/frame autorizado e par Bridge/plugin registrado, transp
 
 Comparação visual usa [SPEC RF14](../SPEC.md#rf14--validação-visual-e-responsiva): referência e render real nas mesmas medidas, 1440/768/390 e largura intermediária, tolerâncias/adaptações declaradas, sem aprovação só por pixel diff. Conferir teclado/foco, semântica, contraste e reduced motion. Screenshot e HTML aproximado não satisfazem preview interativo real.
 
+## Lote 2 — fronteiras estruturais dos contratos
+
+Executor: Claude Code (assinatura). Base: `87d82c4c359ba6cd1f06fa76ed263abf5a3d4454`. Escrita somente em `packages/contracts/src/**` e neste relatório; raiz, lockfile, estado compartilhado e `tests/poc/**` intocados (testes ficam junto ao pacote porque o Vitest do pacote os executa). Nenhuma dependência nova: só Zod 4.6.7 e APIs de plataforma (`TextDecoder`, `Reflect`) disponíveis em Node 24 e Chromium. **Tudo abaixo é teste unitário do contrato com dados sintéticos; não é integração Elementor/Figma nem caso T01–T19.**
+
+### API resultante
+
+| Export | Uso pretendido |
+| --- | --- |
+| `parsePocComponentJson(input: string \| Uint8Array, limits?)` | Texto/bytes não confiáveis (arquivo do importador, clipboard). Limite de bytes → UTF-8 estrito → varredura léxica de nós/profundidade → `JSON.parse` → checagem do valor → schema. |
+| `parsePocComponent(value, limits?)` | Objeto já em memória (structured clone de mensagem, saída do importador). Agora aplica `assertBoundedJsonValue` antes do schema. Assinatura compatível com o lote anterior. |
+| `parseBoundedJson`, `assertBoundedJsonValue`, `DEFAULT_PAYLOAD_LIMITS`, `PayloadBoundaryError` (`code`, `pointer`) | Fronteira genérica, independente do domínio Elementor, para outros payloads JSON (ex.: snapshot Figma). |
+| `isCanonicalAssetPath`, `mimeTypeForAssetPath`, `assetPathSchema` | Gerar/validar nomes de assets no importador com a mesma regra do parser. |
+
+Falhas de fronteira lançam `PayloadBoundaryError` com código estável e mensagem fixa (sem ecoar conteúdo); falhas de schema continuam `ZodError`. `limits` só pode **reduzir** os padrões; valores acima, negativos ou não inteiros geram `invalid-limits`.
+
+### Contagem precisa dos limites (Q03)
+
+- **Bytes** (padrão 5 MiB = 5.242.880): para texto/bytes, comprimento UTF-8 da entrada recebida, medido antes de decodificar/parsear; para objeto em memória, bytes UTF-8 exatos de `JSON.stringify` compacto, calculados incrementalmente com parada antecipada. Texto com surrogate isolado, UTF-8 inválido/overlong/surrogate codificado ou BOM é recusado (`invalid-encoding`).
+- **Nós** (padrão 5.000): todo valor JSON — raiz, objetos, arrays e escalares; chaves de objeto não contam. `[0,…]` com 4.999 elementos passa (5.000 nós); com 5.000 falha.
+- **Profundidade** (padrão 50): objetos/arrays aninhados no caminho mais profundo; contêiner raiz = 1, escalar raiz = 0. 50 arrays aninhados passam, 51 falham.
+- Passa quando bytes ≤ limite, nós ≤ limite e profundidade ≤ limite. No caminho de texto, nós e profundidade são verificados por varredura linear **antes** de `JSON.parse` (testado com espião: parse não é chamado para 51 níveis ou 5.000 elementos; 500.000 níveis são recusados sem recursão).
+- Percurso de objetos é iterativo (pilha explícita, sem recursão). Aceita só `null`, boolean, número finito, string bem formada, array denso com protótipo `Array.prototype` e objeto com protótipo `Object.prototype`/`null` e propriedades de dados enumeráveis. Getters são lidos por descritor e **nunca invocados**; ciclos e referências compartilhadas (`shared-reference`) são recusados; tamanho de array é comparado ao orçamento antes de visitar elementos. Chaves `__proto__`, `constructor` e `prototype` são recusadas em qualquer nível (`forbidden-key`), inclusive quando vindas de `JSON.parse`.
+- Limitações: `Reflect.ownKeys` de um objeto já em memória aloca a lista de chaves antes da comparação; Proxy está fora do modelo (entrada deve vir de `JSON.parse` ou structured clone, que não preserva Proxy); quem lê arquivo/stream deve parar após `maxBytes + 1` bytes — o contrato recebe a entrada inteira. Chaves JSON duplicadas no texto (`JSON.parse` mantém a última) **não** são detectadas; risco residual de leitura divergente entre ferramentas, a tratar se um consumidor exibir o texto bruto. Limites de imagem/SVG/ZIP não pertencem a este pacote.
+
+### Caminho canônico (Q01) e unicidade (Q02)
+
+Regra por allowlist, uma grafia por arquivo: segmentos `[a-z0-9._-]` começando e terminando em letra/dígito, até 100 caracteres por segmento, 8 segmentos e 256 caracteres no total; stem de segmento não pode ser dispositivo Windows (`con`, `prn`, `aux`, `nul`, `com0–9`, `lpt0–9`). Consequências testadas por string, sem filesystem: NUL/controles, `%2e%2e` e `%2f` (nada a decodificar), `\`, `C:`/`c:/`/UNC, `:stream`, esquema, `/` inicial, `.`/`..`/segmento vazio/barra final, ponto ou espaço final, hífen ou ponto inicial, maiúsculas (colisão por caixa), acentos NFC/NFD e pontos fullwidth são recusados. A extensão precisa corresponder ao `mimeType` declarado — ainda uma declaração: os bytes devem ser inspecionados pelo leitor.
+
+No pacote: IDs de asset canônicos (`[a-z0-9_-]`, até 80) e únicos; caminhos únicos; caminho usado também como diretório de outro (`a.png` e `a.png/b.png`) recusado, inclusive quando a ordenação separaria os dois; features duplicadas recusadas. Mesmo SHA-256 em caminhos diferentes continua aceito (deduplicação é decisão do consumidor). Campos de linha única (`name`, `label`, `title`, `type`, `version`, `fileKey`, `nodeId`, features, versões e capabilities do ambiente) recusam controles C0/C1 e têm máximos; notas permitem só tab/quebras.
+
+**Não resolvido pelo contrato:** referências do documento/tokens a IDs de asset e unicidade de IDs de elementos dependem do formato da árvore Elementor, que não foi adivinhado. Contenção do caminho resolvido em staging, symlinks, entradas ZIP duplicadas/expansão e colisões do filesystem real continuam obrigações do leitor de pacote.
+
+### Obrigações que continuam nos consumidores (Q04–Q06)
+
+- **Q04 — conteúdo ativo:** `content`, `page_settings` e `tokens` seguem `unknown` limitado. O adaptador da extensão deve aplicar allowlist de `elType`/widgets e campos consumidos, recusar URLs perigosas, HTML/handlers/CSS ativos fora do subconjunto aprovado e validar referências a assets antes de qualquer mutação. O importador deve inspecionar bytes de imagem e sanitizar SVG.
+- **Q05 — compatibilidade:** o parser não compara `requirements.provider`/`features` com `EditorEnvironment`. A decisão fica no adaptador, antes da mutação, com provider detectado por evidência (não pela constante de versão) e `unknown` recusando capacidade não demonstrada.
+- **Q06 — evidência:** `evidence.status` é **declaração do autor do pacote**. O parse devolve o valor sem promoção nem rebaixamento (teste incluído); nenhuma UI/relatório deve tratá-lo como verificação. Verificação confiável deve ser registro local separado, produzido pelo executor do laboratório, referenciando hash do pacote/build, caso, ambiente e artefatos — não um campo lido do próprio pacote. Não foi criada API de certificação/backend.
+
+### Recomendação de interface para os consumidores
+
+- **Importador Figma (Node):** limitar a leitura do arquivo a `DEFAULT_PAYLOAD_LIMITS.maxBytes + 1` bytes e chamar `parsePocComponentJson(bytes)`; para snapshots Bridge usar `parseBoundedJson` antes do parser próprio. Gerar nomes de asset sintéticos (ex.: `assets/<slug>-<hash curto>.png`) e conferir com `isCanonicalAssetPath`, nunca derivar do nome original. Validar o pacote final com `parsePocComponent` antes de gravar; sempre `evidence.status: 'unverified'`. Resolver destino com `path.resolve(staging, p)` e conferir prefixo `staging + sep` sem decodificar.
+- **Extensão:** no service worker, validar mensagens recebidas com `parsePocComponent(value)` (structured clone) ou `parsePocComponentJson(text)` (clipboard) **antes** de repassar à ponte MAIN; a ponte recebe só o pacote validado e o adaptador aplica Q04/Q05. Tratar `PayloadBoundaryError.code`/`ZodError` como recusa sem efeitos e mostrar mensagem genérica; não exibir `pointer` como HTML. Mensagens da ponte devem ter schema próprio com os mesmos limites (sugestão: limites menores por comando).
+
+### Comandos e resultados deste lote
+
+Com `PNPM=C:/Users/henri/.codex/worktrees/wm-integration-fase-1/web-master/.local/tools/pnpm-12.25.1/package/bin/pnpm.mjs`:
+
+| Comando | Resultado |
+| --- | --- |
+| `node $PNPM --version` | `12.25.1` |
+| `node $PNPM install --ignore-scripts --lockfile=false` | 39 pacotes reutilizados do store; `pnpm-lock.yaml` sem alteração |
+| `node $PNPM --filter @webmaster/contracts test` (antes) | 1 arquivo, 7 testes aprovados |
+| `node $PNPM --filter @webmaster/contracts test` (final) | 3 arquivos, 123 testes aprovados (Vitest 5.1.2) |
+| `node $PNPM --filter @webmaster/contracts typecheck` | `tsc --noEmit` concluído com código 0 |
+| Mutações manuais temporárias (revertidas) | Remover pré-scan, detecção de ciclo, recusa de getter, contagem de escape, nomes Windows, unicidade de ID, conflito de diretório ou limites em `parsePocComponent` fez 1–4 testes falharem em cada caso |
+
+Os 7 testes anteriores continuam passando sem alteração de asserção. Mudanças de comportamento para consumidores: `parsePocComponent` agora recusa payloads acima dos limites, IDs/caminhos não canônicos ou duplicados e controles em campos de linha única. T01–T19 continuam **não executados**.
+
 ## Matriz T01–T19
 
 Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste). Os requisitos de evidência abaixo preparam a execução; **não são resultados obtidos**. “Bloqueado” identifica pré-requisito ausente para esta frente, sem concluir inviabilidade técnica.
@@ -98,7 +158,7 @@ Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste
 | T12 | F01–F05 | Não executado — bloqueado | Salvar por ação do usuário, fechar/reabrir editor/frontend e comparar estrutura/globals/mídia. |
 | T13 | F01–F05 | Não executado — bloqueado | Extensão desativada, rede/cache controlados; frontend e edição sem dependência WebMaster. |
 | T14 | F06 | Não executado — bloqueado | Frame real autorizado/conectado, Bridge seguro, pacote extraído e seção nativa renderizada. |
-| T15 | Pacotes negativos a preparar | Não executado — bloqueado | Revisão estática Q01–Q05 apenas; faltam consumidor, ponte e execução negativa com documento preservado. |
+| T15 | Pacotes negativos a preparar | Não executado — bloqueado | Q01–Q03 cobertos só por testes unitários do contrato (lote 2); Q04–Q05 só revisão estática; faltam consumidor, ponte e execução negativa com documento preservado. |
 | T16 | F01/F03 e mensagens | Não executado — bloqueado | Tráfego/mensagens/storage dos contextos reais; revisão de contrato não prova ausência de vazamento. |
 | T17 | F02/F06 | Não executado — bloqueado | Referência e frontend reais em quatro larguras; acessibilidade/reduced motion e adaptações declaradas. |
 | T18 | Casos anteriores | Não executado — bloqueado | Build e versões exatas de Chrome e Edge; repetir por navegador sem extrapolar resultado. |
@@ -129,6 +189,7 @@ Verificação documental executada com Node nativo, sem instalar toolchain ou sa
 - Arquivo entregue: somente `docs/POC_TEST_REPORT.md`. Contratos, implementação, raiz/lockfile e estado compartilhado não foram editados. Não há testes novos a migrar.
 - A coordenação deve registrar no [estado compartilhado](PROJECT_STATUS.md) os bloqueios: dependências/lockfile ainda ausentes nesta base; integração da extensão e laboratórios pendente para revisão; arquivo/frame e mitigação Bridge sem evidência nova; transição de executor acionada e autenticação Claude pendente. Esta frente não tem propriedade para editar esse documento.
 - Próxima unidade: a coordenação decide/responde Q01–Q06 e fornece o commit integrado de consumidores/protocolo e o ambiente concreto. Claude autenticado pode então preparar em `tests/poc/**` testes negativos de limites, caminhos, conteúdo ativo, compatibilidade e mensagens com essas interfaces. Não criar adaptador falso nem espelhar o parser para produzir testes verdes.
+- Próxima unidade após o lote 2: quando houver commits de consumidores, adicionar em `tests/poc/**` testes negativos que exercitem o leitor de pacote do importador (leitura limitada, contenção em staging) e o handler de mensagens da extensão (recusa antes de efeitos), reutilizando os vetores do contrato; definir na coordenação o registro local de verificação separado da evidência declarada (Q06) e o schema de mensagens da ponte.
 - Depois executar os testes unitários disponíveis com dependências fixadas pelo coordenador e registrar comandos/resultados reais; preparar Playwright somente quando houver extensão/build, URLs de laboratório, capacidades e mecanismo de carregamento concretos. Serializar escritas em globals/documentos do laboratório.
 - Obter snapshot/backup, versões/procedência e frame autorizado com Bridge local seguro antes dos casos correspondentes. Homologar Free/PRO Elements/Pro oficial separadamente. Exigir T03/T04/T06/T08/T12/T13/T14/T15/T16 reais para avaliar o risco central, mantendo os demais critérios do plano.
 
