@@ -65,12 +65,14 @@ pnpm --filter @webmaster/extension prepare:wxt
 pnpm -r --if-present test
 pnpm -r --if-present typecheck
 pnpm --filter @webmaster/extension build
+pnpm test:poc
+pnpm typecheck:poc
 ```
 
-No checkout integrado: **347 testes aprovados, 1 ignorado**, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
+No checkout integrado: **365 testes de pacotes aprovados, 2 ignorados**, mais 9 testes de QA e 4 de backup aprovados, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
 
 Carregar `apps/extension/.output/chrome-mv3` como extensão local no navegador de teste. Ela só atua nos editores dos laboratórios 8086/8087 e abre pelo ícone. Não há inserção/captura habilitada. CLI e formato de snapshot: [runbook Figma](docs/FIGMA_POC_RUNBOOK.md). Bootstrap e operação dos dois WordPress: [laboratório](docs/POC_LAB.md). Credenciais não são versionadas.
 
 ## Continuidade
 
-A F1 segue em andamento pelo [plano aprovado](docs/DEVELOPMENT_PLAN.md). Claude Code Pro foi autenticado e retomou as três frentes após o limiar Codex. Laboratórios Free e Free + PRO Elements estão ativos; Pro oficial exige homologação própria. A extensão carregou em Chrome/Edge, com verificações parciais e pendências de foco/fechamento. Inserção/captura, mídia/tokens, persistência/independência e frame real Figma continuam pendentes. O Bridge ainda precisa de transporte restrito antes de dados privados. Não há plataforma comercial nem MVP concluído.
+A F1 segue em andamento pelo [plano aprovado](docs/DEVELOPMENT_PLAN.md). Claude Code Pro foi autenticado e retomou as três frentes após o limiar Codex; com Claude indisponível, o responsável autorizou continuar GPT até100% da janela de cinco horas. Laboratórios Free e Free + PRO Elements estão ativos; Pro oficial exige homologação própria. O painel passou na matriz Chrome/Edge × Free/PRO Elements, incluindo foco, teclado, fechamento e remoção ([evidências](apps/extension/NATIVE_PANEL.md)). Três regressões de segurança/foco foram corrigidas e verificadas independentemente; snapshot privado capturado, sem restore ensaiado. Inserção/captura, mídia/tokens, persistência/independência e frame real Figma continuam pendentes. O Bridge ainda precisa de transporte restrito antes de dados privados. Não há plataforma comercial nem MVP concluído.
