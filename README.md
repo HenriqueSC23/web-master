@@ -50,9 +50,23 @@ Os prints fornecidos mostram 1 vCPU, 4 GB de RAM, 50 GB de disco, Ubuntu 24.04 L
 | [docs/DESIGN_GUIDELINES.md](docs/DESIGN_GUIDELINES.md) | Navegação, fluxos e diretrizes visuais preliminares |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Aprovado, proposto, superado e pendente |
 | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Evidência do que foi realizado, bloqueios e próxima ação |
+| [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) | Plano aprovado, equipe, etapas e política de executor |
+| [docs/POC_TEST_REPORT.md](docs/POC_TEST_REPORT.md) | Revisão independente e matriz de testes da PoC |
 
 **Fato verificado** tem fonte e limite de observação; **hipótese** exige experimento; **recomendação** é uma proposta técnica. Capacidade documentada de um fornecedor não equivale a integração testada pelo WebMaster.
 
-## Próximo passo
+## Contratos locais
 
-Executar o [plano aprovado](docs/DEVELOPMENT_PLAN.md) e a PoC local com WXT, fixtures e frame real autorizado, sem autenticação comercial ou banco. Laboratórios iniciais usam Elementor Free e Free + PRO Elements; Pro oficial será homologado separadamente. Comandos e evidências reais serão adicionados conforme cada pacote ficar executável.
+Node 24 e pnpm 12.25.1 estão definidos no workspace. O pacote `@webmaster/contracts` contém schemas estruturais e sete testes; não valida profundamente o payload Elementor nem certifica integração.
+
+```powershell
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter @webmaster/contracts test
+pnpm --filter @webmaster/contracts typecheck
+```
+
+Testes e typecheck passaram na preparação F1, usando a distribuição local pinada de pnpm porque o Corepack global falhou. Os comandos exatos e limites estão em [PROJECT_STATUS](docs/PROJECT_STATUS.md#verificação-da-preparação-f1). Ainda não há comando para executar uma extensão ou plataforma WebMaster.
+
+## Continuidade
+
+Retomar o [plano aprovado](docs/DEVELOPMENT_PLAN.md) e a PoC local com WXT, fixtures e frame real autorizado, sem autenticação comercial ou banco. As três frentes entregaram checkpoints; novas implementações Codex pararam pelo limiar de quota aprovado e aguardam login da assinatura Claude Code. Laboratórios iniciais usarão Elementor Free e Free + PRO Elements; Pro oficial será homologado separadamente. O motor Docker ainda não respondeu ao preflight e não há frame Figma conectado.
