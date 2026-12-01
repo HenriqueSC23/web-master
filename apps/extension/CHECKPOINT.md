@@ -119,3 +119,9 @@ Fontes consultadas em 2026-12-01: [Chrome — match patterns](https://developer.
 2. Confirmar na instalação quais caminhos/versões existem; ajustar a lista fechada com evidência (commit/versão) e investigar a sinalização Atomic.
 3. Só então investigar mecanismo nativo de clipboard/inserção com fixture exportada do próprio editor; consumir `@webmaster/contracts` nesse ponto.
 4. Coordenação: consolidar lockfile (inclui `@webmaster/contracts: workspace:*` em `apps/extension`) e decidir se o protocolo da ponte migra para contratos. Alterar portas/origens exige mudar `LAB_ORIGINS`, o gate e os testes juntos.
+
+## Retomada de verificação nativa interrompida por quota
+
+Em 2026-12-01, a coordenação observou parcialmente o painel desta build nos laboratórios reais, em perfis headless isolados Chrome158.0.8127.89 e Edge158.0.4370.45. O resumo e as limitações ficam em docs/PROJECT_STATUS.md e docs/POC_TEST_REPORT.md da integração. Não há aprovação integral de T01/T02/T18.
+
+Esta frente começou a investigar os registros de foco/fechamento e o retorno prematuro do harness durante `Observando…`, mas o Claude retornou limite de cinco horas atingido, reset às23h50 (America/Sao_Paulo), antes de nova execução. Nenhuma correção funcional ou nova homologação foi concluída. Scratch `.local/` permanece ignorado; sem API paga/overage, push ou merge pela frente. Retomar diagnóstico após disponibilidade do executor; evitar confundir overlay nativo com falha comprovada do painel.
