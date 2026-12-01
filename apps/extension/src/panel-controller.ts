@@ -15,6 +15,24 @@ export interface PanelController {
   dispose(): void;
 }
 
+/** Somente Shadow DOM aberto; falha fechada em cadeia hostil/cíclica ou muito profunda. */
+function deepestActiveElement(start: Element): Element | null {
+  const visited = new Set<Element>();
+  let active = start;
+  try {
+    for (let depth = 0; depth < 32; depth++) {
+      if (visited.has(active)) return null;
+      visited.add(active);
+      const child = active.shadowRoot?.activeElement;
+      if (!child) return active;
+      active = child;
+    }
+  } catch {
+    // A página pode adulterar getters; não impedir abrir/fechar por restauração de foco.
+  }
+  return null;
+}
+
 /**
  * Ciclo de vida do painel: instância única, abrir/fechar idempotentes, restauração de foco
  * e cleanup definitivo. Foco inicial dentro do painel é responsabilidade do componente.
@@ -42,7 +60,7 @@ export function createPanelController(deps: PanelControllerDeps): PanelControlle
       if (disposed || open) return;
       const active = deps.doc.activeElement;
       const host = deps.getHost();
-      previousFocus = active && active !== deps.doc.body && active !== host ? active : null;
+      previousFocus = active && active !== deps.doc.body && active !== host ? deepestActiveElement(active) : null;
       deps.mount();
       open = true;
     },

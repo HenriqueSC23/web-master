@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto';
-import { lstat, mkdir, open, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import type { Stats } from 'node:fs';
+import { link, lstat, mkdir, open, realpath, rename, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { checkAsset, type AssetCheck } from './assets.ts';
 import { readBounded } from './bounded-read.ts';
@@ -41,14 +42,55 @@ export async function loadAndConvert(inputPath: string, componentId?: string): P
   });
 }
 
-async function exists(file: string) {
-  return lstat(file).then(() => true, () => false);
+async function fileState(file: string): Promise<Stats | undefined> {
+  try {
+    return await lstat(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw new UsageError(`Cannot inspect output path ${path.basename(file)}`);
+  }
+}
+
+async function canonicalDirectory(dir: string): Promise<Stats> {
+  const info = await fileState(dir);
+  if (!info?.isDirectory() || info.isSymbolicLink() || await realpath(dir) !== dir) {
+    throw new UsageError('Output directory must be a canonical local directory without symlinks or junctions');
+  }
+  return info;
+}
+
+async function prepareDirectory(dir: string): Promise<Stats> {
+  // Check the nearest existing ancestor before mkdir, so aliases do not create directories elsewhere.
+  let ancestor = dir;
+  while (!(await fileState(ancestor))) {
+    const parent = path.dirname(ancestor);
+    if (parent === ancestor) throw new UsageError('Output directory has no readable ancestor');
+    ancestor = parent;
+  }
+  await canonicalDirectory(ancestor);
+  await mkdir(dir, { recursive: true });
+  return canonicalDirectory(dir);
+}
+
+function sameFile(before: Stats | undefined, after: Stats | undefined): boolean {
+  if (!before || !after) return before === after;
+  return before.dev === after.dev && before.ino === after.ino && before.size === after.size &&
+    before.mtimeMs === after.mtimeMs && before.ctimeMs === after.ctimeMs && before.nlink === after.nlink;
+}
+
+function assertSafeFile(file: string, info: Stats | undefined) {
+  if (info && (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1)) {
+    throw new UsageError(`Refusing unsafe output ${path.basename(file)}; expected a regular file with one link`);
+  }
 }
 
 /**
- * Writes outputs without overwriting unless forced. A refused conversion never writes a
- * component. The id is validated here, before any directory or file is created, so callers
- * other than the CLI cannot turn it into a path.
+ * Preflights both output names before writing. Refusal with an existing component fails
+ * without changing either file; --force never deletes the stale component. Existing outputs
+ * must be regular, single-link files. Bytes go to exclusive temporary files, then each file
+ * is published by rename (forced replacement) or an exclusive hard link (new output).
+ * This is not a multi-file transaction or protection against hostile concurrent filesystem
+ * changes. No existing destination inode is opened for truncation.
  */
 export async function writeOutputs(outDir: string, result: ConvertResult, id: string, force: boolean) {
   if (!isComponentId(id)) throw new UsageError('Output id must be kebab-case [a-z0-9-], 1 to 80 characters');
@@ -59,13 +101,73 @@ export async function writeOutputs(outDir: string, result: ConvertResult, id: st
   for (const file of [diagnosticFile, componentFile]) {
     if (path.dirname(file) !== dir) throw new UsageError('Output file would escape the output directory');
   }
-  await mkdir(dir, { recursive: true });
-  const targets = result.component ? [diagnosticFile, componentFile] : [diagnosticFile];
-  if (!force) {
-    for (const file of targets) if (await exists(file)) throw new UsageError(`Refusing to overwrite ${path.basename(file)}; use --force`);
+
+  // Serialize everything before creating paths or publishing either artifact.
+  const outputs = [
+    ...(result.component ? [{ file: componentFile, text: `${JSON.stringify(result.component, null, 2)}\n` }] : []),
+    { file: diagnosticFile, text: `${JSON.stringify(result.diagnostic, null, 2)}\n` },
+  ];
+  const dirIdentity = await prepareDirectory(dir);
+  const originals = new Map<string, Stats | undefined>();
+  for (const file of [diagnosticFile, componentFile]) {
+    const info = await fileState(file);
+    assertSafeFile(file, info);
+    originals.set(file, info);
   }
-  const flag = force ? 'w' : 'wx';
-  await writeFile(diagnosticFile, `${JSON.stringify(result.diagnostic, null, 2)}\n`, { flag });
-  if (result.component) await writeFile(componentFile, `${JSON.stringify(result.component, null, 2)}\n`, { flag });
+  if (!result.component && originals.get(componentFile)) {
+    throw new UsageError('Refused conversion has an existing component; choose another output id or directory');
+  }
+  for (const { file } of outputs) {
+    if (!force && originals.get(file)) throw new UsageError(`Refusing to overwrite ${path.basename(file)}; use --force`);
+  }
+
+  const staged: Array<{ file: string; target: string; identity: Stats }> = [];
+  try {
+    for (const { file, text } of outputs) {
+      const temp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
+      const handle = await open(temp, 'wx', 0o600);
+      try {
+        staged.push({ file: temp, target: file, identity: await handle.stat() });
+        await handle.writeFile(text, 'utf8');
+      } finally {
+        await handle.close();
+      }
+    }
+    const currentDir = await canonicalDirectory(dir);
+    if (currentDir.dev !== dirIdentity.dev || currentDir.ino !== dirIdentity.ino) {
+      throw new UsageError('Output directory changed while preparing files');
+    }
+    // Validate the complete pair again before replacing the first destination.
+    for (const [file, original] of originals) {
+      const current = await fileState(file);
+      assertSafeFile(file, current);
+      if (!sameFile(original, current)) throw new UsageError('Output changed while preparing files; retry with a fresh directory');
+    }
+    for (const item of staged) {
+      const publishingDir = await canonicalDirectory(dir);
+      if (publishingDir.dev !== dirIdentity.dev || publishingDir.ino !== dirIdentity.ino) {
+        throw new UsageError('Output directory changed before publication');
+      }
+      const current = await fileState(item.target);
+      assertSafeFile(item.target, current);
+      if (!sameFile(originals.get(item.target), current)) throw new UsageError('Output changed before publication');
+      if (!result.component && await fileState(componentFile)) throw new UsageError('Refused conversion has an existing component');
+      if (current && force) {
+        // Replace the directory entry; never truncate a possibly aliased destination inode.
+        await rename(item.file, item.target);
+      } else {
+        // Unlike rename, link fails if a new destination appeared after the preflight.
+        await link(item.file, item.target);
+      }
+    }
+  } finally {
+    // Remove only temporary entries that still refer to the inode this invocation created.
+    for (const item of staged) {
+      const current = await fileState(item.file);
+      if (current?.isFile() && !current.isSymbolicLink() && current.dev === item.identity.dev && current.ino === item.identity.ino) {
+        await unlink(item.file);
+      }
+    }
+  }
   return { diagnosticFile, componentFile: result.component ? componentFile : undefined };
 }

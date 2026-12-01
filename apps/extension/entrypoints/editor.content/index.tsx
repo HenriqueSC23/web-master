@@ -54,9 +54,14 @@ export default defineContentScript({
     browser.runtime.onMessage.addListener(listener);
 
     ctx.onInvalidated(() => {
-      browser.runtime.onMessage.removeListener(listener);
       controller.dispose();
       bridge.dispose();
+      browser.runtime.onMessage.removeListener(listener);
     });
+
+    // WXT 0.21.5 verifica runtime.id apenas ao consultar ctx.isValid. Sem uma
+    // utilidade monitorada, desativar/remover a extensão deixava a UI montada.
+    // O wrapper verifica o contexto e cancela este timer ao invalidar; sem rede.
+    ctx.setInterval(() => {}, 1000);
   },
 });
