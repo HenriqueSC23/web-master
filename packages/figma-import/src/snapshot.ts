@@ -1,3 +1,4 @@
+import { parseBoundedJson } from '@webmaster/contracts';
 import { z } from 'zod';
 
 /**
@@ -8,9 +9,18 @@ import { z } from 'zod';
  * key is rejected instead of being guessed. This is not a universal Figma tree.
  */
 export const LIMITS = {
+  /** Payload boundary (parseBoundedJson), stricter-or-equal to DEFAULT_PAYLOAD_LIMITS. */
   maxBytes: 2 * 1024 * 1024,
+  maxJsonValues: 5000,
+  maxJsonDepth: 50,
+  /** Figma tree boundary, checked on the bounded value before the schema. */
   maxNodes: 1000,
-  maxDepth: 24,
+  /**
+   * Each node level adds two JSON levels (object + children array) and a node's
+   * styles reach five more (styles, fills, paint, transform, row). 20 keeps the
+   * deepest legal node inside maxJsonDepth so this limit is reachable and explicit.
+   */
+  maxDepth: 20,
   maxChildren: 200,
   maxCharacters: 5000,
 } as const;
@@ -173,7 +183,15 @@ export class SnapshotInputError extends Error {
   }
 }
 
-/** Counts nodes/depth on raw JSON without recursion, before schema parsing. */
+const printable = (text: string, max: number) => {
+  const clean = text.replace(/[^ -~]/g, '?');
+  return clean.length > max ? `${clean.slice(0, max)}...` : clean;
+};
+
+/**
+ * Counts Figma nodes/depth on a value already bounded by parseBoundedJson,
+ * iteratively, before the recursive (lazy) schema runs.
+ */
 export function measureTree(root: unknown): { nodes: number; depth: number } {
   let nodes = 0;
   let depth = 0;
@@ -182,35 +200,28 @@ export function measureTree(root: unknown): { nodes: number; depth: number } {
     const [node, level] = stack.pop()!;
     nodes += 1;
     depth = Math.max(depth, level);
-    if (nodes > LIMITS.maxNodes) throw new SnapshotInputError(`Snapshot exceeds ${LIMITS.maxNodes} nodes`);
-    if (depth > LIMITS.maxDepth) throw new SnapshotInputError(`Snapshot exceeds depth ${LIMITS.maxDepth}`);
+    if (nodes > LIMITS.maxNodes) throw new SnapshotInputError(`Snapshot exceeds ${LIMITS.maxNodes} Figma nodes`);
+    if (depth > LIMITS.maxDepth) throw new SnapshotInputError(`Snapshot exceeds Figma depth ${LIMITS.maxDepth}`);
     const children = node && typeof node === 'object' ? (node as { children?: unknown }).children : undefined;
     if (Array.isArray(children)) for (const child of children) stack.push([child, level + 1]);
   }
   return { nodes, depth };
 }
 
-/** Bounded reader for already-loaded bytes. Does not fetch anything. */
+/**
+ * Bounded parse of already-read bytes (callers must stop reading at maxBytes + 1).
+ * Order: payload boundary (bytes, strict UTF-8 without BOM, JSON values/depth,
+ * forbidden keys) -> Figma tree limits -> strict schema. Throws PayloadBoundaryError
+ * or SnapshotInputError; messages never echo payload values.
+ */
 export function parseSnapshotBytes(bytes: Uint8Array): { snapshot: Snapshot; nodes: number; depth: number } {
-  if (bytes.byteLength > LIMITS.maxBytes) throw new SnapshotInputError(`Snapshot exceeds ${LIMITS.maxBytes} bytes`);
-  let text: string;
-  try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    throw new SnapshotInputError('Snapshot is not valid UTF-8');
-  }
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text.replace(/^﻿/, ''));
-  } catch {
-    throw new SnapshotInputError('Snapshot is not valid JSON');
-  }
+  const raw = parseBoundedJson(bytes, { maxBytes: LIMITS.maxBytes, maxNodes: LIMITS.maxJsonValues, maxDepth: LIMITS.maxJsonDepth });
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SnapshotInputError('Snapshot must be a JSON object');
   const { nodes, depth } = measureTree((raw as { root?: unknown }).root);
   const parsed = snapshotSchema.safeParse(raw);
   if (!parsed.success) {
     throw new SnapshotInputError('Snapshot does not match the assisted snapshot format v1',
-      parsed.error.issues.slice(0, 50).map(i => `${i.path.join('.') || '(root)'}: ${i.message}`));
+      parsed.error.issues.slice(0, 50).map(i => `${printable(i.path.map(p => printable(String(p), 32)).join('.') || '(root)', 200)}: ${printable(i.message, 200)}`));
   }
   return { snapshot: parsed.data, nodes, depth };
 }

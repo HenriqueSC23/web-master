@@ -14,13 +14,13 @@ export type Diagnostic = {
   componentId: string;
   elementorExecution: 'not-executed';
   input: { sha256?: string | undefined; bytes?: number | undefined; nodes?: number | undefined; depth?: number | undefined; provenance: Snapshot['provenance'] };
-  sources: { elementorCommit: string; bridgeCommit: string };
+  sources: { elementorTarget: string; elementorCommit: string; elementorComparedCommit: string; bridgeCommit: string };
   counts: { errors: number; warnings: number; info: number };
   issues: Issue[];
   mapping: Array<{ nodeId: string; name: string; figmaType: string; target: string }>;
   missing: {
     fonts: Array<{ family: string; style?: string | undefined; weight?: number | undefined; binaryProvided: false; licenseKnown: false }>;
-    images: Array<{ nodeId: string; name: string; asset: 'none' | 'verified-not-transported' | 'invalid' }>;
+    images: Array<{ nodeId: string; name: string; asset: 'none' | 'signature-hash-inspected' | 'invalid'; structureValidated: false; pixelsValidated: false; transported: false }>;
     mobile: 'absent-adaptation-required' | 'frame-provided-not-supported';
     semanticsInferred: string[];
     tokenReferences: string[];
@@ -339,7 +339,7 @@ class Converter {
     }
     const annotation = this.annotation(node);
     if (this.hasImageFill(node)) {
-      this.images.push({ nodeId: node.id, name: node.name, asset: 'none' });
+      this.images.push({ nodeId: node.id, name: node.name, asset: 'none', structureValidated: false, pixelsValidated: false, transported: false });
       this.issue('error', 'image-media-unresolved',
         'Image fill needs a WordPress media item (id/url) created by the editor adapter; imageHash/screenshot is not the original. No e-image emitted', node.id);
       return undefined;
@@ -406,8 +406,9 @@ export function convertSnapshot(snapshot: Snapshot, options: ConvertOptions = {}
     if (!imageIds.has(check.nodeId) || !image) {
       c.issue('error', 'asset-unreferenced', `Asset ${check.path} is not attached to an image node`, check.nodeId);
     } else if (check.ok) {
-      image.asset = 'verified-not-transported';
-      c.issue('info', 'asset-verified', `Asset ${check.path} verified (${check.mimeType}, ${check.bytes} bytes, sha256 ${check.sha256}, origin ${check.origin}); upload/remap to WordPress is not part of this unit`, check.nodeId);
+      image.asset = 'signature-hash-inspected';
+      c.issue('warning', 'asset-signature-hash-only',
+        `Asset ${check.path}: ${check.signature} signature and SHA-256 ${check.sha256} inspected (${check.bytes} bytes, origin ${check.origin}). Image structure and pixels NOT validated (not decoded); not transported to WordPress`, check.nodeId);
     } else {
       image.asset = 'invalid';
       c.issue('error', 'asset-invalid', `Asset ${check.path} rejected: ${check.reason}`, check.nodeId);
@@ -466,7 +467,7 @@ export function convertSnapshot(snapshot: Snapshot, options: ConvertOptions = {}
     componentId,
     elementorExecution: 'not-executed',
     input: { ...options.input, provenance: p },
-    sources: { elementorCommit: SOURCES.elementor.commit, bridgeCommit: SOURCES.bridge.commit },
+    sources: { elementorTarget: SOURCES.elementor.tag, elementorCommit: SOURCES.elementor.commit, elementorComparedCommit: SOURCES.elementor.comparedNightly.commit, bridgeCommit: SOURCES.bridge.commit },
     counts: { errors: count('error'), warnings: count('warning'), info: count('info') },
     issues: c.issues,
     mapping: c.mapping,

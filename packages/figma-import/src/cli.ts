@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { loadAndConvert, UsageError, writeOutputs } from './run.ts';
+import { PayloadBoundaryError } from '@webmaster/contracts';
+import { isComponentId, loadAndConvert, UsageError, writeOutputs } from './run.ts';
 import { SnapshotInputError } from './snapshot.ts';
 
 const USAGE = `Usage:
@@ -48,7 +49,7 @@ export async function main(argv: string[]): Promise<number> {
       return counts.errors > 0 ? 2 : 0;
     }
     const id = result.diagnostic.componentId;
-    const files = await writeOutputs(values.out!, result, /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ? id : 'figma-import', values.force);
+    const files = await writeOutputs(values.out!, result, isComponentId(id) ? id : 'figma-import', values.force);
     process.stdout.write(`${status}: ${counts.errors} errors, ${counts.warnings} warnings, ${counts.info} info\n`);
     process.stdout.write(`diagnostic: ${files.diagnosticFile}\n`);
     if (files.componentFile) process.stdout.write(`component (evidence unverified; not executed in Elementor): ${files.componentFile}\n`);
@@ -57,6 +58,11 @@ export async function main(argv: string[]): Promise<number> {
     }
     return files.componentFile ? 0 : 2;
   } catch (error) {
+    if (error instanceof PayloadBoundaryError) {
+      // Fixed message and code only; the JSON pointer may contain payload keys and is not echoed.
+      process.stderr.write(`invalid input (${error.code}): ${error.message}\n`);
+      return 1;
+    }
     if (error instanceof SnapshotInputError) {
       process.stderr.write(`invalid input: ${error.message}\n${error.issues.map(i => `  - ${i}`).join('\n')}\n`);
       return 1;

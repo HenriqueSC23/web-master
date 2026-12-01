@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { parsePocComponent } from '@webmaster/contracts';
+import { parsePocComponent, PayloadBoundaryError } from '@webmaster/contracts';
 import { describe, expect, it } from 'vitest';
 import { convertSnapshot, escapeText } from './convert.ts';
-import { parseSnapshotBytes, snapshotSchema, type SnapshotNode } from './snapshot.ts';
+import { LIMITS, parseSnapshotBytes, SnapshotInputError, snapshotSchema, type SnapshotNode } from './snapshot.ts';
 
 const FIXTURE = new URL('./fixtures/synthetic-hero.snapshot.json', import.meta.url);
 const raw = () => JSON.parse(readFileSync(FIXTURE, 'utf8'));
@@ -122,7 +122,7 @@ describe('refusals produce a diagnostic and no package', () => {
 
   it('lists image nodes as missing originals', () => {
     const r = mutate(s => { s.root.children.push({ id: '1:9', name: 'Foto', type: 'RECTANGLE', styles: { fills: [{ type: 'IMAGE', scaleMode: 'FILL', imageHash: 'abc' }] } }); });
-    expect(r.diagnostic.missing.images).toEqual([{ nodeId: '1:9', name: 'Foto', asset: 'none' }]);
+    expect(r.diagnostic.missing.images).toEqual([{ nodeId: '1:9', name: 'Foto', asset: 'none', structureValidated: false, pixelsValidated: false, transported: false }]);
   });
 
   it('reports unmapped visuals as losses instead of flattening them', () => {
@@ -142,50 +142,91 @@ describe('refusals produce a diagnostic and no package', () => {
   });
 });
 
-describe('envelope and reader limits', () => {
+describe('envelope and reader limits (payload boundary, then Figma tree, then schema)', () => {
   const bytes = (v: unknown) => new TextEncoder().encode(typeof v === 'string' ? v : JSON.stringify(v));
+  const boundaryCode = (fn: () => unknown) => {
+    try {
+      fn();
+    } catch (error) {
+      return error instanceof PayloadBoundaryError ? error.code : `other:${(error as Error).name}`;
+    }
+    return 'no-error';
+  };
 
   it('accepts the fixture through the bounded reader', () => {
     expect(parseSnapshotBytes(bytes(raw()))).toMatchObject({ nodes: 5, depth: 3 });
   });
-  it('rejects fields the Bridge serializer does not emit', () => {
-    const s = raw();
-    child(s, 2).styles.layoutPositioning = 'ABSOLUTE';
-    expect(() => parseSnapshotBytes(bytes(s))).toThrow(/assisted snapshot format/);
+  it('rejects more than 2 MiB before decoding', () => {
+    const big = new Uint8Array(LIMITS.maxBytes + 1).fill(0xff); // invalid UTF-8: proves size is checked first
+    expect(boundaryCode(() => parseSnapshotBytes(big))).toBe('payload-too-large');
   });
+  it('rejects invalid UTF-8, a BOM, invalid JSON and non-object roots', () => {
+    expect(boundaryCode(() => parseSnapshotBytes(new Uint8Array([0x7b, 0xff, 0x7d])))).toBe('invalid-encoding');
+    expect(boundaryCode(() => parseSnapshotBytes(new Uint8Array([0xef, 0xbb, 0xbf, ...bytes(raw())])))).toBe('invalid-encoding');
+    expect(boundaryCode(() => parseSnapshotBytes(bytes('{')))).toBe('invalid-json');
+    expect(() => parseSnapshotBytes(bytes('[]'))).toThrow(SnapshotInputError);
+  });
+  it('rejects more than 5000 JSON values before JSON.parse builds the tree', () => {
+    const s = raw();
+    s.provenance.tool.options = Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`k${i}`, i]));
+    expect(boundaryCode(() => parseSnapshotBytes(bytes(s)))).toBe('too-many-nodes');
+  });
+  it('rejects JSON nesting deeper than 50 anywhere, not only in children', () => {
+    let deep: unknown = 1;
+    for (let i = 0; i < 50; i += 1) deep = [deep];
+    const s = raw();
+    s.provenance.tool.options = { deep };
+    expect(boundaryCode(() => parseSnapshotBytes(bytes(s)))).toBe('too-deep');
+  });
+  it('rejects prototype keys at the boundary', () => {
+    const text = JSON.stringify(raw()).replace('"annotations":{', '"annotations":{"__proto__":{"role":"paragraph"},');
+    expect(boundaryCode(() => parseSnapshotBytes(bytes(text)))).toBe('forbidden-key');
+  });
+  it('rejects more than 1000 Figma nodes within the JSON budget', () => {
+    const s = raw();
+    s.root.children = Array.from({ length: 1000 }, (_, i) => ({ id: `${i}:1`, name: '', type: 'TEXT' }));
+    expect(() => parseSnapshotBytes(bytes(s))).toThrow(/1000 Figma nodes/);
+  });
+  it('rejects Figma depth above 20 while JSON depth is still legal', () => {
+    const s = raw();
+    let node: SnapshotNode = { id: 'd:0', name: 'd', type: 'FRAME' };
+    for (let i = 1; i < 20; i += 1) node = { id: `d:${i}`, name: 'd', type: 'FRAME', children: [node] };
+    s.root.children.push(node);
+    expect(() => parseSnapshotBytes(bytes(s))).toThrow(/Figma depth 20/);
+  });
+  it('reaches the schema only after both boundaries; schema issues do not echo values or controls', () => {
+    const s = raw();
+    s.provenance.kind = 'SECRET-VALUE';
+    child(s, 2).styles['x\u0007y'.padEnd(80, 'z')] = 'SECRET-VALUE-2';
+    try {
+      parseSnapshotBytes(bytes(s));
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(SnapshotInputError);
+      const text = (error as SnapshotInputError).issues.join('\n');
+      expect(text).toMatch(/provenance/);
+      expect(text).not.toContain('SECRET-VALUE');
+      for (const issue of (error as SnapshotInputError).issues) {
+        expect(issue).not.toMatch(/[\u0000-\u001f\u007f-\uffff]/);
+        expect(issue.length).toBeLessThanOrEqual(410);
+      }
+    }
+  });
+
   it('rejects synthetic data disguised as a Bridge read', () => {
     const s = raw();
     s.provenance.tool.name = 'get_node';
-    expect(() => parseSnapshotBytes(bytes(s))).toThrow();
+    expect(() => parseSnapshotBytes(bytes(s))).toThrow(SnapshotInputError);
   });
   it('requires fileKey and user selection for Bridge snapshots', () => {
     const s = raw();
     s.provenance = { ...s.provenance, kind: 'bridge', tool: { name: 'get_node', options: {} }, selection: { nodeId: '1:2', confirmedBy: 'user' } };
-    expect(() => parseSnapshotBytes(bytes(s))).toThrow();
+    expect(() => parseSnapshotBytes(bytes(s))).toThrow(SnapshotInputError);
   });
   it('rejects client-declared hashes/MIME on assets', () => {
     const s = raw();
     s.assets = [{ nodeId: '1:2', path: 'a.png', origin: 'original', sha256: 'a'.repeat(64), mimeType: 'image/png' }];
-    expect(() => parseSnapshotBytes(bytes(s))).toThrow();
-  });
-  it('rejects oversize, non-UTF-8, non-JSON and non-object input', () => {
-    expect(() => parseSnapshotBytes(new Uint8Array(2 * 1024 * 1024 + 1))).toThrow(/bytes/);
-    expect(() => parseSnapshotBytes(new Uint8Array([0xff, 0xfe, 0x00]))).toThrow(/UTF-8/);
-    expect(() => parseSnapshotBytes(bytes('{'))).toThrow(/JSON/);
-    expect(() => parseSnapshotBytes(bytes('[]'))).toThrow(/object/);
-  });
-  it('rejects excessive depth before schema parsing', () => {
-    const s = raw();
-    let node: SnapshotNode = { id: 'd:0', name: 'd', type: 'FRAME' };
-    for (let i = 1; i < 30; i += 1) node = { id: `d:${i}`, name: 'd', type: 'FRAME', children: [node] };
-    s.root.children.push(node);
-    expect(() => parseSnapshotBytes(bytes(s))).toThrow(/depth/);
-  });
-  it('rejects too many nodes', () => {
-    const s = raw();
-    const many = Array.from({ length: 200 }, (_, i) => ({ id: `m:${i}`, name: 'm', type: 'FRAME', children: Array.from({ length: 5 }, (_, j) => ({ id: `m:${i}:${j}`, name: 'n', type: 'TEXT' })) }));
-    s.root.children.push(...many.slice(0, 190));
-    expect(() => parseSnapshotBytes(bytes(s))).toThrow(/nodes/);
+    expect(() => parseSnapshotBytes(bytes(s))).toThrow(SnapshotInputError);
   });
 });
 
