@@ -1,0 +1,62 @@
+import { createRoot, type Root } from 'react-dom/client';
+import { createBridgeClient } from '../../src/bridge-client';
+import { EDITOR_MATCHES, checkEditorPage } from '../../src/editor-page';
+import { createPanelController } from '../../src/panel-controller';
+import { handleRuntimeMessage } from '../../src/runtime-messages';
+import { Panel } from '../../src/panel/Panel';
+import '../../src/panel/panel.css';
+
+export default defineContentScript({
+  matches: [...EDITOR_MATCHES],
+  runAt: 'document_idle',
+  allFrames: false,
+  cssInjectionMode: 'ui',
+  noScriptStartedPostMessage: true,
+  async main(ctx) {
+    const page = checkEditorPage(window.location.href, window.top === window);
+    if (!page.ok) return;
+
+    const bridge = createBridgeClient(window);
+    const ui = await createShadowRootUi<Root>(ctx, {
+      name: 'webmaster-panel',
+      position: 'inline',
+      anchor: 'body',
+      append: 'last',
+      // Impede que atalhos de teclado digitados no painel cheguem ao editor.
+      isolateEvents: true,
+      onMount(container) {
+        const root = createRoot(container);
+        root.render(
+          <Panel
+            postId={page.postId}
+            onClose={() => controller.close()}
+            diagnose={() => bridge.request('diagnose-environment')}
+          />,
+        );
+        return root;
+      },
+      onRemove(root) {
+        root?.unmount();
+      },
+    });
+
+    const controller = createPanelController({
+      doc: document,
+      getHost: () => ui.shadowHost,
+      mount: () => ui.mount(),
+      unmount: () => ui.remove(),
+    });
+
+    const listener = (message: unknown, sender: Browser.runtime.MessageSender) =>
+      Promise.resolve(
+        handleRuntimeMessage(message, sender, { extensionId: browser.runtime.id, toggle: controller.toggle }),
+      );
+    browser.runtime.onMessage.addListener(listener);
+
+    ctx.onInvalidated(() => {
+      browser.runtime.onMessage.removeListener(listener);
+      controller.dispose();
+      bridge.dispose();
+    });
+  },
+});
