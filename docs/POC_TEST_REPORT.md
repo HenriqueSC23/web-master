@@ -2,7 +2,7 @@
 
 Data: 2026-12-01, America/Sao_Paulo. Lote inicial da frente independente de Qualidade/Segurança. Base inspecionada: `afed06dec2d8520abbd064e0086799d109a2c906` (`integration/fase-1`). Branch desta entrega: `test/poc-quality`.
 
-**Resultado atual: nenhum T01–T19 integralmente aprovado; T01/T02/T15/T18 têm evidência parcial.** No [lote 4](#lote-4--qa-independente-dos-consumidores-integrados), QA executou **6 testes aprovados e 3 falhas esperadas reproduzidas**, além dos 347 testes existentes aprovados e 1 ignorado. Os lotes anteriores preservam seus próprios estados, bases e limitações; não descrevem automaticamente o checkout atual ou correções ainda não integradas.
+**Resultado atual: Q07/Q08/Q09 resolvidos nos invariantes verificados; 9 testes normais aprovados, sem falhas esperadas ou ignorados, e typecheck QA aprovado no [lote 5](#lote-5--validação-final-de-q07q09).** Nenhum T01–T19 integralmente aprovado; T01/T02/T15/T18 continuam parciais. Os lotes anteriores preservam seus próprios estados, bases e limitações; suas contagens não substituem o resultado atual.
 
 **Atualização do lote 2 (Claude Code, base `87d82c4c359ba6cd1f06fa76ed263abf5a3d4454`):** com delegação expressa da coordenação para `packages/contracts/**` neste lote, Q01–Q03 foram tratados no contrato e cobertos por testes unitários executados; Q04–Q06 permanecem obrigações de consumidor. Ver [Lote 2 — fronteiras estruturais dos contratos](#lote-2--fronteiras-estruturais-dos-contratos). As seções Q01–Q06 abaixo descrevem a base do lote 1 e são preservadas como histórico da revisão.
 
@@ -142,10 +142,10 @@ Os 7 testes anteriores continuam passando sem alteração de asserção. Mudanç
 
 Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste). Os requisitos de evidência abaixo preparam a execução; **não são resultados obtidos**. “Bloqueado” identifica pré-requisito ausente para esta frente, sem concluir inviabilidade técnica.
 
-| Caso | Fixture | Estado consolidado após lote 4 | Evidência necessária / bloqueio |
+| Caso | Fixture | Estado consolidado após lote 5 | Evidência necessária / bloqueio |
 | --- | --- | --- | --- |
-| T01 | F01 | Parcial — não aprovado | Lote 3: painel em editor real e ausência fora dele. Faltam negativos completos de origem/frame e capacidades; QA não operou browsers no lote 4. |
-| T02 | F01 | Parcial — não aprovado | Lote 3: abrir/reabrir/fechar parcialmente observados; foco/Escape inconclusivos. Q09 reproduz limitação em DOM simulado, sem provar causa dos resultados reais. |
+| T01 | F01 | Parcial — não aprovado | Evidência da Extensão: painel 4/4 em Chrome/Edge e A/B; ausente no admin fora do editor e iframe de preview. Não homologa capacidades de escrita, outras origens ou todo o caso. QA só inspecionou os artefatos. |
+| T02 | F01 | Parcial — não aprovado | Painel 4/4 com foco, Tab/Shift+Tab, Escape, restauração, fechamento/reabertura e cleanup. Q09 passou em unidade independente. Faltam acessibilidade completa, todos os painéis/editor states, UI visível e reload/update; não se atribuiu causa a cada medição antiga. |
 | T03 | F01 | Não executado — bloqueado | Sites A/B; clipboard nativo, árvore e referências reais após colar. |
 | T04 | F01 | Não executado — bloqueado | Adaptador/API concreta; destino selecionado, readback e um efeito para operação repetida. |
 | T05 | F01 | Não executado — bloqueado | Texto/gap/tipografia alterados pelos controles nativos após inserção real. |
@@ -158,10 +158,10 @@ Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste
 | T12 | F01–F05 | Não executado — bloqueado | Salvar por ação do usuário, fechar/reabrir editor/frontend e comparar estrutura/globals/mídia. |
 | T13 | F01–F05 | Não executado — bloqueado | Extensão desativada, rede/cache controlados; frontend e edição sem dependência WebMaster. |
 | T14 | F06 | Não executado — bloqueado | Frame real autorizado/conectado, Bridge seguro, pacote extraído e seção nativa renderizada. |
-| T15 | Pacotes negativos sintéticos | Parcial — não aprovado | Contratos, leitor/escritor reais e handlers de diagnóstico exercitados em unidade/local FS. Q07/Q08 continuam falhas esperadas; faltam payload ativo/mensagem falsa no editor real e consumidor de inserção. |
+| T15 | Pacotes negativos sintéticos | Parcial — não aprovado | Contratos, leitor/escritor reais e handlers de diagnóstico exercitados em unidade/local FS. Q07/Q08 passaram como testes normais; faltam payload ativo/mensagem falsa no editor real e consumidor de inserção com Q04/Q05/Q06. |
 | T16 | F01/F03 e mensagens | Não executado — bloqueado | Tráfego/mensagens/storage dos contextos reais; revisão de contrato não prova ausência de vazamento. |
 | T17 | F02/F06 | Não executado — bloqueado | Referência e frontend reais em quatro larguras; acessibilidade/reduced motion e adaptações declaradas. |
-| T18 | Casos anteriores | Parcial — não aprovado | Lote 3: parte do painel em Chrome/Edge 158; sem nova execução QA de browser. Regressão completa dos demais casos e versões anteriores pendentes. |
+| T18 | Casos anteriores | Parcial — não aprovado | Artefatos da Extensão: painel 4/4 em Chrome 158.0.8127.89 e Edge 158.0.4370.45 nos sites A/B. QA não reexecutou browsers. Demais jornadas, UI visível e outras versões permanecem pendentes. |
 | T19 | Biblioteca de fixtures | Não executado — bloqueado | UI real, screenshots leves e preview Elementor interativo sob demanda identificado. |
 
 Contagem consolidada: **0 passou integralmente, 0 falhou integralmente, 4 parciais/não aprovados, 15 não executados/bloqueados, 0 não aplicáveis**. Falhas unitárias abertas não equivalem a um caso de editor integralmente executado. F01–F06 são identificadores do plano, sem fixture homologada por esta frente. O gate F1 continua aberto; não há evidência para solicitar aprovação de F2.
@@ -296,3 +296,42 @@ Novos arquivos: três testes, `tests/poc/vitest.config.ts` e `tests/poc/tsconfig
 A coordenação atribuiu Q07/Q08 a Figma e Q09 a Extensão. Após nova base integrada, rerodar QA e promover somente invariantes corrigidos e observados; manter forjamento como documentação da observação não confiável. A coordenação atualiza [PROJECT_STATUS](PROJECT_STATUS.md); esta frente não o editou. Commit informado no retorno final; sem push/merge/rebase. F1 permanece aberta.
 
 Verificação documental final: 31 links/âncoras locais válidos, 19 casos únicos na matriz (4 parciais), sete tabelas com colunas consistentes, fences/encoding e `git diff --check` sem erro. O primeiro contador de colunas sinalizou um pipe escapado já existente; corrigida a checagem para respeitar escapes, sem mudar a tabela. Nenhuma checagem documental equivale a integração. O diff fora da área autorizada e o lockfile permaneceram sem alterações.
+
+## Lote 5 — validação final de Q07–Q09
+
+2026-12-01, execução QA às 19h53, America/Sao_Paulo. Base `9f655f9`, sincronizada pela coordenação com `integration/fase-1` em `a859e05`: writer `a859e05` (fonte `e7178af`), painel `78b3437` (fonte `5867f0f`) e raio `d8bb51d`. A coordenação manteve a unidade Codex autorizada enquanto Claude indisponível; quota de cinco horas consultada na abertura: 38% restante. Nenhum browser, Docker, laboratório ou Figma foi operado pela QA.
+
+Removidos **exatamente os três `it.fails`** de Q07/Q08/Q09, sem enfraquecer as asserções ou acrescentar testes. Mesmo leitor/conversor, temporários próprios, transporte simulado e happy-dom do lote anterior. Resultado: **3 arquivos, 9 testes normais aprovados, 0 falhas esperadas, 0 ignorados**, Vitest 5.1.2, código 0. Typecheck QA: código 0.
+
+| Achado | Resultado independente nesta base | Limite da resolução |
+| --- | --- | --- |
+| Q07 | **Resolvido no invariante:** sentinela externa ao diretório de saída permanece intacta diante do hard link com `force: true`. | Fonte do writer verifica arquivo regular de link único e publica bytes de arquivo temporário, sem truncar inode de destino. Não certifica todas as condições de filesystem nem modificação local concorrente. |
+| Q08 | **Resolvido no invariante:** tentativa recusada não produz diagnóstico `refused` junto do componente antigo. | O writer recusa antecipadamente quando há componente anterior e conserva o par. Não é certificação de transação entre os dois arquivos sob toda falha de publicação. |
+| Q09 | **Resolvido no invariante:** input anteriormente focado em Shadow DOM aberto recebe foco novamente após fechar. | Unidade em DOM simulado; não certifica Shadow DOM fechado, iframe ou causa dos resultados inconclusivos do lote 3. |
+
+O teste de observação forjada continua normal e aprovado: confirma que o diagnóstico é deliberadamente não confiável. Não houve tentativa de transformá-lo em autenticação/provider confiável. Q04/Q05/Q06 e o listener MAIN persistente continuam limitações/obrigações já documentadas; nenhuma inserção foi habilitada ou homologada.
+
+### Inspeção da evidência de painel — T01/T02/T18
+
+Lidos [NATIVE_PANEL.md](../apps/extension/NATIVE_PANEL.md) e [JSON sanitizado](../apps/extension/evidence/native-panel-2026-12-01.json), produzidos pela **frente Extensão**, não por nova execução da QA. Uma leitura automatizada confirmou quatro pares únicos `chrome/a`, `chrome/b`, `edge/a`, `edge/b`, todos `passed: true` e todas as verificações reportadas `true`.
+
+Artefato registrado em `2026-12-01T22:46:36.221Z` (19h46 local), build SHA-256 `5fd93980dbb5de448e30805235abb935b4188e802fc439e715e10388c32e6a3d`. Chrome `158.0.8127.89`, Edge `158.0.4370.45`, A Free 4.4.2 e B Free + PRO Elements 4.4.2, conforme inventário do laboratório; **não Pro oficial**.
+
+A evidência reporta foco/teclado/fechamento/restauração, diagnóstico terminal, ausência fora do editor/preview, limites de viewport, semântica/contraste/reduced motion e cleanup por navegação/remoção da extensão, 4/4. Hashes antes/depois do modelo coincidem e são de dois bytes (`[]`): prova limitada a documentos vazios. A frente registra correção do cleanup WXT e do harness, mas não isolou a causa de cada medição antiga. Deep Shadow DOM continua evidência unitária, não variação exercitada no editor real.
+
+T01/T02/T18 **permanecem parciais**. Não extrapolar para todas as capacidades, acessibilidade, painéis/estados Elementor, navegadores visíveis, `localhost`, reload/update, conteúdo não vazio ou demais jornadas. Sem inserção/captura, clipboard, globals/mídia, salvar/reabrir, undo/redo, independência ou frame real, F1 continua aberta.
+
+### Comandos e checkpoint deste lote
+
+Na raiz deste worktree, com a mesma distribuição pinada de pnpm do lote 4:
+
+```powershell
+node $qaPnpm --config.verify-deps-before-run=false exec vitest run --config tests/poc/vitest.config.ts --reporter=verbose
+node $qaPnpm --config.verify-deps-before-run=false exec tsc --noEmit -p tests/poc/tsconfig.json
+```
+
+Ambos encerraram com código 0. Não houve instalação, build, repetição das suítes completas de produto ou nova execução de navegador nesta unidade; as contagens do lote 4 e de NATIVE_PANEL pertencem às respectivas execuções.
+
+Escritas: somente `tests/poc/package-boundaries.test.ts`, `tests/poc/focus-lifecycle.test.ts` e este relatório. Produto, contratos, infra, root, lockfile e estado compartilhado preservados. SHA-256 do lockfile permanece `174128ac04d3b3d95585c2c5c4088d2f38cc6d1a38ff4ea1661726d9833159c5`. Backup/restore ficam sob documentação da coordenação; QA não os revalidou nesta unidade. Este resultado encerra o lote de revisão Q07–Q09, **não F1**; commit informado no retorno final, sem push/merge/rebase.
+
+Checagem documental final: 33 links/âncoras locais válidos, 19 IDs únicos na matriz, quatro casos parciais, oito tabelas consistentes, fences/encoding e diff sem erro. Nenhum `it.fails` restante nos testes QA. Quota final consultada: 32% restante na janela de cinco horas; exceção de executor mantida, sem reset/créditos extras.

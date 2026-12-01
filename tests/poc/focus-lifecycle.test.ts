@@ -25,7 +25,7 @@ describe('Q09: restoring focus inside a pre-existing shadow tree', () => {
       unmount: () => panelHost.remove(),
     });
     field.focus();
-    // Establish the initial condition outside the expected-failure assertion.
+    // Establish the initial focused input before exercising the controller.
     if (shadow.activeElement !== field) throw new Error('The simulated editor input was not focused');
     controller.open();
     controller.close();
@@ -34,7 +34,7 @@ describe('Q09: restoring focus inside a pre-existing shadow tree', () => {
   });
   afterEach(async () => { await win?.happyDOM.close(); });
 
-  it.fails('restores the actual focused input rather than only document.activeElement', () => {
+  it('restores the actual focused input rather than only document.activeElement', () => {
     expect(restored).toBe(field);
   });
 });
