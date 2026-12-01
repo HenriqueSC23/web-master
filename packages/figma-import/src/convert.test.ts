@@ -70,6 +70,21 @@ describe('synthetic hero mapping (shape evidenced by pinned Elementor sources)',
     expect(codes(result, 'info')).toContain('button-action-missing');
   });
 
+  it('overrides the native button base radius for explicitly square Figma corners', () => {
+    const input = raw();
+    input.root.children[2].styles.cornerRadius = 0;
+    const converted = convert(input);
+    const convertedButton = (converted.component!.implementation.document.content[0] as El).elements[2];
+    // Elementor 4.4.2 atomic-button.php:125-128 supplies 2px when this prop is omitted.
+    expect(props(convertedButton)['border-radius']).toEqual({ $$type: 'size', value: { size: 0, unit: 'px' } });
+    expect(converted.component!.evidence.status).toBe('unverified');
+
+    delete input.root.children[2].styles.cornerRadius;
+    const withoutRadius = convert(input);
+    const withoutRadiusButton = (withoutRadius.component!.implementation.document.content[0] as El).elements[2];
+    expect(props(withoutRadiusButton)['border-radius']).toBeUndefined();
+  });
+
   it('reports missing fonts, mobile and serializer gaps', () => {
     expect(result.diagnostic.missing.fonts.map(f => f.style)).toEqual(['Bold', 'Regular', 'Semi Bold']);
     expect(result.diagnostic.missing.fonts.every(f => !f.binaryProvided && !f.licenseKnown)).toBe(true);
