@@ -116,3 +116,7 @@ Comparar o frame com o frontend real, nas mesmas medidas e fontes. Métricas/tol
 Depois do MVP, avaliar upload autenticado direto pelo plugin/adaptador existente: aprovação da seleção e destino, token curto revogável, HTTPS, domínio permitido e política comercial clara. Alternativamente, um uploader local lê um pacote pronto e só faz conexão de saída. Nenhuma opção exige expor o MCP local. Escolher só após testar UX, distribuição do plugin e modelo de sessão.
 
 Bloqueio atual: nenhum arquivo Figma conectado e nenhum frame selecionado para teste. O fluxo está planejado; extração de originais, conversão e fidelidade não foram comprovadas nesta etapa.
+
+## Atualização F1 — frame real recebido
+
+Em 2026-12-01, o responsável indicou o frame281:78 do arquivo “Todos projetos” e solicitou o teste da hero, esclarecendo usar Figma Bridge. O Bridge conectado retornou a hero281:79 e a referência; assets raster foram recuperados do export SVG com SHA-1 igual ao imageHash. O listener foi restringido e conferido em127.0.0.1:1994 antes da leitura. Original não modificado, snapshots/assets privados ignorados, fontes licenciadas pendentes. [Registro completo e estado da implementação](FIGMA_HERO_TEST.md). Os bloqueios de arquivo/frame ausente e bind curinga descritos na pesquisa F0 são históricos para esta execução; validar o estado real ao retomar. Isso ainda não certifica conversão/integração da hero nem fecha a F1.
