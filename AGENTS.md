@@ -13,6 +13,7 @@ Leia README.md, docs/DECISIONS.md, docs/PROJECT_STATUS.md e documentos relevante
 - main contém entregas aprovadas; integration/fase-1 recebe a PoC por commits/PRs revisados. Não fazer merge em main ou push pela frente especializada.
 - Retornar relatório final com commit, comandos, testes realmente executados, evidências e bloqueios. A coordenação lê o resultado; não é necessário enviar mensagem a outro chat.
 - Conferir a quota antes de iniciar novo lote. Se restar menos de 50% da janela de **5 horas** do Codex, terminar uma unidade segura, produzir checkpoint e parar novas implementações Codex. A coordenação transfere ao Claude Code com assinatura existente. Não ativar API paga/créditos extras; janela semanal não aciona o limiar.
+- Exceção posterior autorizada pelo responsável em 2026-12-01: enquanto a janela de cinco horas do Claude estiver indisponível, pode continuar a implementação Codex até 100% da janela de cinco horas. Conferir disponibilidade antes de novo lote; não acionar reset, crédito extra, overage ou API paga. Retomar o executor em uma unidade limpa, preservando checkpoints e o máximo de três frentes. Esta exceção substitui a parada aos 50% somente durante essa indisponibilidade.
 - Laboratórios iniciais: Elementor Free e Free + PRO Elements, com origem/versões registradas. Provar compatibilidade com Pro oficial posteriormente, em ambiente separado; não confundir os providers.
 - Google com convites foi escolhido para a F2; não implementar login na PoC.
 

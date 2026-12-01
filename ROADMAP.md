@@ -2,7 +2,7 @@
 
 Data: 2026-12-01. Substitui a ordem anterior. Fonte do escopo: [SPEC](SPEC.md); aprovações e propostas: [DECISIONS](docs/DECISIONS.md); andamento real: [PROJECT_STATUS](docs/PROJECT_STATUS.md).
 
-## Fase 0 — Pesquisa e planejamento, única fase autorizada agora
+## Fase 0 — Pesquisa e planejamento, concluída
 
 Entregáveis: os 14 documentos obrigatórios, pesquisa das seis referências, Atomic/estilos/classes/variáveis, extensão MV3, Bridge instalado/upstream, MCP oficial/Abilities, modelo SaaS, UX preliminar, VPS/custos e plano de PoC.
 
@@ -10,7 +10,7 @@ Condição de conclusão: documentação consistente, fontes/limites explícitos
 
 ## Fase 1 — Prova de conceito local, antes da plataforma
 
-**Gate: aprovação explícita.** Plano detalhado, casos e critérios estão em [PROOF_OF_CONCEPT](docs/PROOF_OF_CONCEPT.md).
+**Gate aprovado em 2026-12-01:** o responsável solicitou implementar o plano de execução. F1 em andamento; plano detalhado, casos e critérios estão em [PROOF_OF_CONCEPT](docs/PROOF_OF_CONCEPT.md).
 
 Entregáveis: extensão local WXT/MV3 com biblioteca de fixtures, detecção/painel isolado, copiar/colar e inserir Atomic, captura, classes/variáveis, imagem persistente, responsividade, undo/redo conforme suporte, salvar/reabrir, frontend independente, caso híbrido e experimento com frame real via Bridge.
 
