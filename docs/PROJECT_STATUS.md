@@ -4,7 +4,7 @@ Atualizado: 2026-12-01, America/Sao_Paulo. Fonte de verdade de progresso e evid�
 
 ## Estado atual
 
-Fase autorizada: **F0 — pesquisa e planejamento**. Entrega documental concluída e verificada, aguardando revisão do responsável. A F1 está planejada e não começou. É necessária aprovação explícita para iniciar código/dependências da PoC, conforme o novo briefing.
+Fase autorizada: **preparação operacional e F1 — PoC local**, após aprovação do plano pelo responsável. A entrega documental F0 está concluída. Contratos, instruções de continuidade e preparação das frentes estão em implementação na branch integration/fase-1. Nenhuma integração Elementor/Figma real foi declarada validada.
 
 O novo prompt substituiu o anterior: SaaS comercial, extensão principal, Atomic First, bibliotecas oficial/privadas, clientes/projetos/tokens, preview real, Figma assistido e recursos básicos no MVP. As antigas propostas contraditórias foram removidas dos documentos ativos.
 
@@ -50,7 +50,7 @@ Os commits são organizados por configuração, produto/arquitetura, pesquisa/in
 
 | Item | Efeito | Próxima ação |
 | --- | --- | --- |
-| Aprovação da PoC | Impede iniciar F1 | Responsável revisa a F0 e autoriza o plano quando desejar |
+| Aprovação da PoC | Resolvido | Responsável solicitou implementar o plano; F1 está autorizada |
 | Laboratórios WordPress | Impede integração real | Selecionar ambientes Free/Pro disponíveis, versões e permissões de edição/mídia |
 | Arquivo/frame Figma | Impede experimento com acervo | Abrir Desktop/plugin, conectar e indicar frame próprio autorizado |
 | Segurança do Bridge local | Pré-condição para dados privados | Restringir transporte e conferir compatibilidade sem expor MCP |
@@ -62,6 +62,6 @@ Não chamar esses itens de falhas de uma PoC: ela ainda não foi iniciada. Infor
 
 ## Próxima ação autorizável
 
-Executar a F1 conforme [PROOF_OF_CONCEPT](PROOF_OF_CONCEPT.md), com extensão local WXT, fixtures e um frame real, sem auth/banco comercial. Registrar casos passou/falhou/bloqueado, matriz exata e APIs internas encontradas. Ao terminar, apresentar relatório e aguardar aprovação para F2.
+Executar a F1 conforme [plano aprovado](DEVELOPMENT_PLAN.md) e [PROOF_OF_CONCEPT](PROOF_OF_CONCEPT.md), com extensão local WXT, fixtures e um frame real, sem auth/banco comercial. Registrar casos passou/falhou/bloqueado, matriz exata e APIs internas encontradas. Ao terminar, apresentar relatório e aguardar aprovação para F2.
 
-Não começar implementação enquanto o gate estiver pendente; também não solicitar novamente decisões de produto já aprovadas.
+Não solicitar novamente decisões já aprovadas. Estado inicial desta execução: 60% restante na janela de cinco horas; Claude sem autenticação confirmada; Docker Desktop iniciado para preparar os laboratórios; Bridge sem arquivo conectado. Fallback Claude requer autenticação da assinatura, sem API paga alternativa.

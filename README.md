@@ -2,7 +2,7 @@
 
 SaaS comercial para criar sites com uma biblioteca própria de componentes, templates, design systems e recursos reutilizáveis. O primeiro produto é **WebMaster Elementor**: plataforma web central, extensão Chromium integrada ao editor e fluxo assistido Figma → Elementor Atomic.
 
-**Estado em 2026-12-01:** Fase 0 — pesquisa e planejamento. O novo briefing substitui o planejamento anterior. Existem documentação e configuração de versionamento; nenhuma plataforma, extensão, migração, dependência ou infraestrutura foi implementada. O repositório Git usa a branch `main` e o remoto [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master). A PoC não foi iniciada e depende de aprovação.
+**Estado em 2026-12-01:** Fase 0 concluída e plano de execução aprovado. Preparação operacional e Fase 1 — PoC local em andamento na branch de integração, com contratos e frentes isoladas. A plataforma comercial, autenticação e banco SaaS permanecem fora desta fase. O remoto é [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master); main recebe somente entregas aprovadas.
 
 ## Decisões já aprovadas
 
@@ -55,4 +55,4 @@ Os prints fornecidos mostram 1 vCPU, 4 GB de RAM, 50 GB de disco, Ubuntu 24.04 L
 
 ## Próximo passo
 
-Revisar a Fase 0 e aprovar, quando desejado, a PoC local descrita no plano. Ela usará WXT e dados de exemplo, mais um frame real autorizado, sem autenticação comercial ou banco. Ainda são necessários ambientes WordPress Free/Pro selecionados e arquivo Figma conectado. Não há comandos de execução do WebMaster enquanto seu código não existir.
+Executar o [plano aprovado](docs/DEVELOPMENT_PLAN.md) e a PoC local com WXT, fixtures e frame real autorizado, sem autenticação comercial ou banco. Laboratórios iniciais usam Elementor Free e Free + PRO Elements; Pro oficial será homologado separadamente. Comandos e evidências reais serão adicionados conforme cada pacote ficar executável.

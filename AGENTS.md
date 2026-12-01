@@ -2,9 +2,19 @@
 
 ## Autorização vigente e leitura
 
-O novo briefing de 2026-12-01 substitui o planejamento anterior. A fase atualmente autorizada é **Fase 0: pesquisa e documentação**. Não implementar plataforma/extensão/banco, instalar dependências, iniciar PoC, provisionar serviços ou acessar/modificar sites de clientes nesta fase.
+O novo briefing de 2026-12-01 substitui o planejamento anterior. O responsável aprovou em seguida o plano de execução e solicitou implementá-lo. Estão autorizadas a **preparação operacional e a Fase 1 — PoC local**, incluindo extensão WXT, contratos, testes, extração/conversão assistida e laboratórios Docker próprios. Não implementar a plataforma comercial, autenticação/banco SaaS ou fazer deploy em VPS/clientes antes dos gates seguintes.
 
 Leia README.md, docs/DECISIONS.md, docs/PROJECT_STATUS.md e documentos relevantes antes da tarefa. SPEC.md é fonte de requisitos; ARCHITECTURE.md de arquitetura; ROADMAP.md de sequência; documentos especializados evitam duplicação. Ao terminar cada módulo/fase, relatar o resultado e aguardar aprovação para o seguinte, conforme pedido explícito do responsável. Preserve autorizações posteriores e não peça novamente aprovação já dada.
+
+## Coordenação e trabalho paralelo
+
+- Este chat coordenador integra o trabalho. Usar até três frentes ativas além da coordenação: duas de implementação e uma de qualidade.
+- Cada frente trabalha no worktree/branch atribuído e somente na sua área. Não alterar contratos, lockfile, migrações ou documentação de estado compartilhados sem coordenação.
+- main contém entregas aprovadas; integration/fase-1 recebe a PoC por commits/PRs revisados. Não fazer merge em main ou push pela frente especializada.
+- Retornar relatório final com commit, comandos, testes realmente executados, evidências e bloqueios. A coordenação lê o resultado; não é necessário enviar mensagem a outro chat.
+- Conferir a quota antes de iniciar novo lote. Se restar menos de 50% da janela de **5 horas** do Codex, terminar uma unidade segura, produzir checkpoint e parar novas implementações Codex. A coordenação transfere ao Claude Code com assinatura existente. Não ativar API paga/créditos extras; janela semanal não aciona o limiar.
+- Laboratórios iniciais: Elementor Free e Free + PRO Elements, com origem/versões registradas. Provar compatibilidade com Pro oficial posteriormente, em ambiente separado; não confundir os providers.
+- Google com convites foi escolhido para a F2; não implementar login na PoC.
 
 ## Decisões aprovadas
 

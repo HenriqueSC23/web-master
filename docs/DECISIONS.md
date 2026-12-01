@@ -17,7 +17,7 @@ Data: 2026-12-01. Fonte de verdade para distinguir decisões do responsável, re
 | A09 | Clientes/projetos e design system individual | Oferecer original, genérico disponível e adaptação ao projeto; confirmar sobrescrita global |
 | A10 | IA inicialmente apenas OpenAI/Anthropic | Outros provedores não entram; custos, consentimento e BYOK exigem avaliação |
 | A11 | Light/dark/sistema | Preferência consistente na web e painel; identidade definitiva ainda não aprovada |
-| A12 | Aprovação ao final de cada módulo/fase | Agora somente F0; aguardar autorização da PoC antes de código/dependências |
+| A12 | Aprovação ao final de cada módulo/fase | Preparação e F1 autorizadas pelo plano de execução; demais gates permanecem |
 | A13 | Sites independentes após inserção | Elementos, mídias, estilos e dependências locais; cancelamento não quebra uso anterior |
 | A14 | Cópias editáveis e atualizações sem propagação retroativa | Revisões internas para manutenção; sem sincronização automática com sites |
 | A15 | MVP inclui web, extensão, Figma assistido e recursos básicos | Não reduzir a upload/download manual de JSON ou screenshots |
@@ -43,9 +43,11 @@ A13 trata dependências do WebMaster; WordPress/Elementor e recursos de terceiro
 | P08 | BYOK opcional no futuro, exclusivamente no servidor, com consumo/limites e consentimento | Aprovação específica antes de implementar IA comercial |
 | P09 | GSAP só em presets necessários e após avaliação da licença para o modo de distribuição | Antes de incorporar/distribuir biblioteca de animações |
 | P10 | Navegação/fluxos e diretrizes preliminares de DESIGN_GUIDELINES, sem marca/paleta definitiva | Antes da interface completa; PoC pode usar UI neutra funcional |
-| P11 | PoC local descrita em PROOF_OF_CONCEPT, sem auth/banco/comercial | Única autorização imediata solicitada após revisar a F0 |
+| P11 | PoC local descrita em PROOF_OF_CONCEPT, sem auth/banco/comercial | Aprovada pelo responsável com a instrução de implementar o plano |
 
-Não é necessário escolher login, billing ou futura IA para autorizar uma PoC sem backend. Também não é permitido chamar a implementação da PoC de “pesquisa” para contornar A12.
+O responsável também aprovou: coordenação neste chat; três frentes isoladas (duas implementam e uma revisa); worktrees/branches próprios; Google com convites na F2; Docker local com Free + PRO Elements no laboratório inicial e Pro oficial posteriormente; continuidade por Claude Code com assinatura existente quando a janela de cinco horas do Codex ficar abaixo de 50% restante. A janela semanal não aciona esse limiar. Fonte operacional: [plano de execução](DEVELOPMENT_PLAN.md).
+
+Não é necessário implementar login, billing ou futura IA para executar a PoC sem backend. Demais gates de aprovação permanecem.
 
 ## Fatos locais e informações ainda necessárias
 

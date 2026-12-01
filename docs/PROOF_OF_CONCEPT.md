@@ -1,6 +1,6 @@
 # WebMaster — plano da prova de conceito
 
-Data: 2026-12-01. **Plano da Fase 1; não iniciado. A execução depende da aprovação do responsável ao concluir a F0.** Fonte do gate: novo briefing, fases 25/28, e [DECISIONS A12/P11](DECISIONS.md).
+Data: 2026-12-01. **Fase 1 aprovada e iniciada.** O responsável solicitou implementar o plano de execução. Este documento continua sendo o plano de testes; resultados só são adicionados com evidência real.
 
 ## 1. Pergunta que o experimento deve responder
 
@@ -35,7 +35,7 @@ Hipótese que falhar deve produzir mecanismo encontrado, erro e alternativa. Nã
 | --- | --- | --- |
 | Chrome e Edge desktop | Extensão unpacked e versões exatas registradas | Alvos definidos; teste ainda não executado |
 | Site A / Site B de laboratório | Origem/destino distintos, usuário pode editar e enviar mídia | Nenhum laboratório selecionado/validado nesta fase |
-| Elementor Free e Pro | Atomic ativo, recursos reais inventariados | Versões/licença/ambientes ainda não informados |
+| Elementor Free e PRO Elements inicialmente; Pro oficial depois | Atomic ativo, providers e recursos reais inventariados separadamente | Docker local autorizado; Pro oficial é homologação posterior |
 | WordPress/PHP/tema | Snapshot de versões e configurações | Pendente; não presumir a partir do site de outra pessoa |
 | Figma Desktop + plugin | Arquivo e frame próprios autorizados | Bridge disponível, mas lista de arquivos vazia |
 | Servidor Bridge | Instalação local compatível e restrita ao host | 0.0.22 declarado; listener curinga observado, requer tratamento antes de designs privados |
