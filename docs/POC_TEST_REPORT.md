@@ -2,7 +2,7 @@
 
 Data: 2026-12-01, America/Sao_Paulo. Lote inicial da frente independente de Qualidade/Segurança. Base inspecionada: `afed06dec2d8520abbd064e0086799d109a2c906` (`integration/fase-1`). Branch desta entrega: `test/poc-quality`.
 
-**Resultado atual: contratos e limites testados, laboratórios ativos e painel parcialmente verificado em navegadores reais. Nenhum caso T01–T19 está integralmente aprovado.** O lote inicial abaixo foi uma revisão estática, sem execução de integração; os lotes posteriores registram a evolução. As observações abaixo são sobre o código e os documentos da base, não sobre o trabalho ainda não integrado das outras frentes.
+**Resultado atual: nenhum T01–T19 integralmente aprovado; T01/T02/T15/T18 têm evidência parcial.** No [lote 4](#lote-4--qa-independente-dos-consumidores-integrados), QA executou **6 testes aprovados e 3 falhas esperadas reproduzidas**, além dos 347 testes existentes aprovados e 1 ignorado. Os lotes anteriores preservam seus próprios estados, bases e limitações; não descrevem automaticamente o checkout atual ou correções ainda não integradas.
 
 **Atualização do lote 2 (Claude Code, base `87d82c4c359ba6cd1f06fa76ed263abf5a3d4454`):** com delegação expressa da coordenação para `packages/contracts/**` neste lote, Q01–Q03 foram tratados no contrato e cobertos por testes unitários executados; Q04–Q06 permanecem obrigações de consumidor. Ver [Lote 2 — fronteiras estruturais dos contratos](#lote-2--fronteiras-estruturais-dos-contratos). As seções Q01–Q06 abaixo descrevem a base do lote 1 e são preservadas como histórico da revisão.
 
@@ -142,10 +142,10 @@ Os 7 testes anteriores continuam passando sem alteração de asserção. Mudanç
 
 Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste). Os requisitos de evidência abaixo preparam a execução; **não são resultados obtidos**. “Bloqueado” identifica pré-requisito ausente para esta frente, sem concluir inviabilidade técnica.
 
-| Caso | Fixture | Estado neste lote | Evidência necessária / bloqueio |
+| Caso | Fixture | Estado consolidado após lote 4 | Evidência necessária / bloqueio |
 | --- | --- | --- | --- |
-| T01 | F01 | Não executado — bloqueado | Extensão e editor reais; origem consentida versus não consentida, fora do editor e capacidades. |
-| T02 | F01 | Não executado — bloqueado | Painel em editor real; isolamento, instância única, cleanup, resize, Tab/Escape e restauração de foco. |
+| T01 | F01 | Parcial — não aprovado | Lote 3: painel em editor real e ausência fora dele. Faltam negativos completos de origem/frame e capacidades; QA não operou browsers no lote 4. |
+| T02 | F01 | Parcial — não aprovado | Lote 3: abrir/reabrir/fechar parcialmente observados; foco/Escape inconclusivos. Q09 reproduz limitação em DOM simulado, sem provar causa dos resultados reais. |
 | T03 | F01 | Não executado — bloqueado | Sites A/B; clipboard nativo, árvore e referências reais após colar. |
 | T04 | F01 | Não executado — bloqueado | Adaptador/API concreta; destino selecionado, readback e um efeito para operação repetida. |
 | T05 | F01 | Não executado — bloqueado | Texto/gap/tipografia alterados pelos controles nativos após inserção real. |
@@ -158,13 +158,13 @@ Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste
 | T12 | F01–F05 | Não executado — bloqueado | Salvar por ação do usuário, fechar/reabrir editor/frontend e comparar estrutura/globals/mídia. |
 | T13 | F01–F05 | Não executado — bloqueado | Extensão desativada, rede/cache controlados; frontend e edição sem dependência WebMaster. |
 | T14 | F06 | Não executado — bloqueado | Frame real autorizado/conectado, Bridge seguro, pacote extraído e seção nativa renderizada. |
-| T15 | Pacotes negativos a preparar | Não executado — bloqueado | Q01–Q03 cobertos só por testes unitários do contrato (lote 2); Q04–Q05 só revisão estática; faltam consumidor, ponte e execução negativa com documento preservado. |
+| T15 | Pacotes negativos sintéticos | Parcial — não aprovado | Contratos, leitor/escritor reais e handlers de diagnóstico exercitados em unidade/local FS. Q07/Q08 continuam falhas esperadas; faltam payload ativo/mensagem falsa no editor real e consumidor de inserção. |
 | T16 | F01/F03 e mensagens | Não executado — bloqueado | Tráfego/mensagens/storage dos contextos reais; revisão de contrato não prova ausência de vazamento. |
 | T17 | F02/F06 | Não executado — bloqueado | Referência e frontend reais em quatro larguras; acessibilidade/reduced motion e adaptações declaradas. |
-| T18 | Casos anteriores | Não executado — bloqueado | Build e versões exatas de Chrome e Edge; repetir por navegador sem extrapolar resultado. |
+| T18 | Casos anteriores | Parcial — não aprovado | Lote 3: parte do painel em Chrome/Edge 158; sem nova execução QA de browser. Regressão completa dos demais casos e versões anteriores pendentes. |
 | T19 | Biblioteca de fixtures | Não executado — bloqueado | UI real, screenshots leves e preview Elementor interativo sob demanda identificado. |
 
-Contagem: **0 passou, 0 falhou, 19 não executados/bloqueados, 0 não aplicáveis**. F01–F06 são identificadores do plano, sem fixture homologada por esta frente. O gate central de F1 continua aberto; não há evidência para solicitar aprovação de F2.
+Contagem consolidada: **0 passou integralmente, 0 falhou integralmente, 4 parciais/não aprovados, 15 não executados/bloqueados, 0 não aplicáveis**. Falhas unitárias abertas não equivalem a um caso de editor integralmente executado. F01–F06 são identificadores do plano, sem fixture homologada por esta frente. O gate F1 continua aberto; não há evidência para solicitar aprovação de F2.
 
 ## Evidências e comandos executados
 
@@ -216,3 +216,83 @@ O harness inicial retornou ao ver o texto temporário `Observando…`, medindo t
 T01/T02/T18 são parciais; os demais testes de integração e o gate F1 permanecem abertos. Não houve teste responsivo de template nem comparação Figma, persistência, mídia, globals, undo/redo ou independência. Imagens/perfis/relatórios brutos ficam em área local ignorada, sem segredos nos commits. Não aprovar F2 com essa evidência.
 
 A revisão nativa subsequente começou a ler esses registros e foi interrompida pela resposta de limite de cinco horas do Claude (100%, sem overage, reset informado às23h50 de 2026-12-01, America/Sao_Paulo), antes de nova execução/correção. Checkpoint preservado; não há novo resultado de teste a promover. O Codex continua abaixo do limiar autorizado para novas implementações; a coordenação apenas concluiu preservação e verificações.
+
+## Lote 4 — QA independente dos consumidores integrados
+
+Retomada em 2026-12-01, aproximadamente 19h40–19h43, America/Sao_Paulo, no worktree `C:/Users/henri/.codex/worktrees/c03b/web-master`, branch `test/poc-quality`, base `38d11b5`. A coordenação informou Claude indisponível e nenhuma sessão ativa; a exceção de executor de `9793d66` autoriza esta unidade Codex. Quota consultada: 92% restante na abertura e 68% após a execução; sem reset, overage ou API paga.
+
+A revisão usa consumidores integrados: extensão originada em `333a2d5`, importador originado em `ac37b76` (squash `b36afd2`) e contratos `b6cdf29`. Não incorpora correções posteriores em andamento nas outras branches. Escritas restritas a `tests/poc/**` e este relatório. Nenhum navegador, editor, volume, segredo do laboratório ou Figma foi operado nesta unidade.
+
+### Achados reproduzidos
+
+Todos os arquivos da reprodução são temporários próprios e sintéticos. Prioridade P2: corrigir os fluxos correspondentes, sem alegação de exploração remota ou fuga de pacote por nome de caminho.
+
+| Achado | Fonte e linhas na base revisada | Reprodução e impacto | Encaminhamento |
+| --- | --- | --- | --- |
+| **Q07 — P2: `--force` trunca arquivo ligado por hard link** | [run.ts](../packages/figma-import/src/run.ts), 63–69 | Arquivo sentinela fora de `out`, hard link em `out/qa-hero.component.json`, `writeOutputs(..., true)`: a sentinela passa a conter o componente JSON. Não exige privilégio de symlink Windows. Diretório previamente manipulado + uso explícito de `--force` podem causar perda de outro arquivo acessível ao processo. | Frente Figma atribuída pela coordenação. Usar saída nova/exclusiva ou publicação que não trunque inode existente; contenção lexical não resolve alias. Até corrigir, usar diretório novo por execução e evitar `--force` em saídas reaproveitadas. |
+| **Q08 — P2: componente antigo junto do novo diagnóstico recusado** | [run.ts](../packages/figma-import/src/run.ts), 63/68–70 | Gravar conversão sintética válida; depois converter variante com frame mobile, realmente recusada pelo conversor, e gravar no mesmo id com `force: true`. Diagnóstico vira `refused`, componente anterior permanece. Consumidor que leia só `.component.json` pode tomar resultado antigo por atual. | Frente Figma atribuída. Manter o par coerente por nova geração ou recusar substituição incompatível, preservando dados anteriores; não apagar conteúdo arbitrário do usuário. |
+| **Q09 — P2: foco anterior dentro de Shadow DOM não retorna** | [panel-controller.ts](../apps/extension/src/panel-controller.ts), 27–33/43–45 | Em happy-dom, focar input num Shadow DOM preexistente, abrir e fechar painel. O controller captura o host via `document.activeElement`, não o input profundo; restauração não retorna ao input. | Frente Extensão atribuída. Capturar/restaurar cadeia de foco válida e testar browsers. Reprodução em DOM simulado: **não identifica a causa** do foco/Escape inconclusivo do lote 3 nem prova comportamento em iframe. |
+
+Os três invariantes desejados estão em `it.fails`: **falha esperada significa bug aberto**. Código zero do Vitest confirma reprodução, não nove proteções aprovadas. Setup e efeitos observados ficam no `beforeEach`, fora da asserção invertida; erro de setup não conta como falha esperada. Após corrigir, os testes darão passagem inesperada e deverão ser promovidos a `it` normal com revisão.
+
+### Leitura e escrita de pacote
+
+[package-boundaries.test.ts](../tests/poc/package-boundaries.test.ts) chama `readBounded`, `loadAndConvert` e `writeOutputs` reais. Três verificações aprovadas: leitura para em `maxBytes + 1`, comprovada pela próxima leitura no mesmo handle; diretório com sufixo `.json` é recusado; tentativa sem `force` preserva ambos os arquivos anteriores. Outras duas reproduzem Q07/Q08. A variante recusada passa pelo leitor, schema e conversor existentes; não é resultado fabricado.
+
+Revisão de [assets.ts](../packages/figma-import/src/assets.ts), 38–78: caminho canônico, realpath, recusa de alias/symlink, arquivo regular, inode/device e leitura limitada presentes. Suíte existente de junção/SVG/limites passou neste checkout; symlink de arquivo permanece ignorado por privilégio Windows. Assinatura/hash não comprovam estrutura/pixels. Geração de imagem continua recusada, sem upload a auditar; modificação local concorrente permanece fora da garantia declarada.
+
+Q04/Q05/Q06 continuam obrigações de futuro consumidor de inserção: allowlist semântica/conteúdo ativo, requisitos por capacidade/provider e evidência local separada da declaração do pacote. Não foi encontrado nem inventado endpoint de inserção; não se atribui vulnerabilidade de escrita nativa a consumidor inexistente.
+
+### Protocolo, cleanup e confiança
+
+[bridge-lifecycle.test.ts](../tests/poc/bridge-lifecycle.test.ts) usa host/cliente reais e a `FakeWindow` existente, sem clone de parser. Três testes unitários aprovados:
+
+- Comando de inserção desconhecido, campo extra e outro frame são recusados antes do handler, sem consumir o orçamento de uma requisição válida. Disposer do host interrompe novas respostas.
+- Descartar cliente resolve pendência como `disposed`, remove seu listener/timers e ignora resposta posterior. Host MAIN permanece até seu disposer/reload: limitação de [bridge-host.ts](../apps/extension/src/bridge-host.ts), 28–31, observada no teste, sem certificação de invalidação WXT real.
+- Sem host, mensagem forjada pela própria página, com origem/frame/id pendente corretos, é aceita como observação. **Confirma confiança limitada já documentada**, não falha a resolver com nonce. Versão forjada não distingue PRO Elements/Pro oficial nem autoriza capacidade; a UI já mostra observação não verificada.
+
+O hook do content script remove listener runtime e descarta controller/cliente ([entrypoint](../apps/extension/entrypoints/editor.content/index.tsx), 56–60), por revisão estática. Não foi testada navegação, reload/desativação WXT ou acumulação de hosts no browser. Q09 está em [focus-lifecycle.test.ts](../tests/poc/focus-lifecycle.test.ts), usando happy-dom existente. Foco inicial, Escape, contraste e teclado real seguem com a frente Extensão; nenhum browser concorrente foi aberto.
+
+### Checagem adicional — versão mínima do navegador
+
+Pedido separado: portas explícitas em `matches` versus `minimum_chrome_version: '111'` ([wxt.config.ts](../apps/extension/wxt.config.ts), 12–13). Fontes primárias consultadas em 2026-12-01:
+
+- [Chrome atual](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns) descreve porta opcional; isso isoladamente não data suporte.
+- Na tag Chromium **111.0.5563.64**, [content_scripts_handler.cc](https://github.com/chromium/chromium/blob/111.0.5563.64/extensions/common/manifest_handlers/content_scripts_handler.cc#L102) chama `ParseMatchPatterns`; [content_script_utils.cc](https://github.com/chromium/chromium/blob/111.0.5563.64/extensions/common/utils/content_script_utils.cc#L161) usa `URLPattern::Parse` e guarda o padrão. [url_pattern.cc](https://github.com/chromium/chromium/blob/111.0.5563.64/extensions/common/url_pattern.cc#L247) separa/valida porta numérica; linhas 693–705 comparam porta no matching.
+
+**Inferência limitada:** o parser de content scripts do Chromium 111 já contém esse suporte; não foi encontrado fundamento para alerta de incompatibilidade por portas ou alteração do manifest. Chromium 111 não foi executado, nem o conjunto da extensão nele. Cobertura runtime continua parcial: Chrome **158.0.8127.89** e Edge **158.0.4370.45**, do lote 3. Não homologar 111–157 por leitura de fonte.
+
+### Comandos e resultados
+
+Node `24.11.1`, pnpm `12.25.1`, Vitest `5.1.2`, TypeScript `7.0.2`, happy-dom `21.0.4`. Distribuição local disponível; sem Corepack global:
+
+```powershell
+$qaPnpm = 'C:/Users/henri/.codex/worktrees/wm-integration-fase-1/web-master/.local/tools/pnpm-12.25.1/package/bin/pnpm.mjs'
+node $qaPnpm --version
+node $qaPnpm install --offline --frozen-lockfile --ignore-scripts
+node $qaPnpm --config.verify-deps-before-run=false --filter @webmaster/extension prepare:wxt
+node $qaPnpm --config.verify-deps-before-run=false exec vitest run --config tests/poc/vitest.config.ts
+node $qaPnpm --config.verify-deps-before-run=false exec tsc --noEmit -p tests/poc/tsconfig.json
+node $qaPnpm --config.verify-deps-before-run=false -r --if-present test
+```
+
+| Verificação | Resultado real |
+| --- | --- |
+| Instalação offline/frozen/scripts desativados | Código 0; 123 pacotes reutilizados, nenhum download |
+| Primeira execução QA sem tipos WXT | Dois arquivos não carregaram por `.wxt/tsconfig.json` ausente; não foi aprovação. Testes de I/O rodaram. |
+| `prepare:wxt` | Código 0; tipos gerados ignorados |
+| QA final após preparação | **3 arquivos: 6 aprovados + 3 falhas esperadas; 0 ignorados**, código 0 |
+| Typecheck de `tests/poc` | Código 0 |
+| Suítes existentes dos três pacotes | **347 aprovados + 1 ignorado**, 13 arquivos, código 0; symlink de arquivo continua pendente |
+
+O comando recursivo dos pacotes **não descobre** `tests/poc`: executar QA explicitamente como acima. Configuração em sua área, sem novo manifest/script raiz/dependência. Temporários `wm-poc-qa-*` em `os.tmpdir()` têm alvo absoluto/pai/nome/ausência de symlink conferidos antes do cleanup recursivo; apenas dados próprios removidos. Não foi instalado toolchain documental.
+
+Não executados nesta unidade: build, browser/E2E/Playwright, WordPress, tráfego/storage real, edição/salvamento/publicação, mídia, globals, undo/redo, independência, Figma ou comparação visual. T01/T02/T18 continuam parciais; T15 ganhou cobertura unitária/local FS, sem gate de editor fechado.
+
+### Checkpoint
+
+Novos arquivos: três testes, `tests/poc/vitest.config.ts` e `tests/poc/tsconfig.json`; documento atualizado: este relatório. Nenhum código de implementação, contrato, infra, estado compartilhado, root ou lockfile alterado. SHA-256 do lockfile antes/depois da preparação: `174128ac04d3b3d95585c2c5c4088d2f38cc6d1a38ff4ea1661726d9833159c5`.
+
+A coordenação atribuiu Q07/Q08 a Figma e Q09 a Extensão. Após nova base integrada, rerodar QA e promover somente invariantes corrigidos e observados; manter forjamento como documentação da observação não confiável. A coordenação atualiza [PROJECT_STATUS](PROJECT_STATUS.md); esta frente não o editou. Commit informado no retorno final; sem push/merge/rebase. F1 permanece aberta.
+
+Verificação documental final: 31 links/âncoras locais válidos, 19 casos únicos na matriz (4 parciais), sete tabelas com colunas consistentes, fences/encoding e `git diff --check` sem erro. O primeiro contador de colunas sinalizou um pipe escapado já existente; corrigida a checagem para respeitar escapes, sem mudar a tabela. Nenhuma checagem documental equivale a integração. O diff fora da área autorizada e o lockfile permaneceram sem alterações.
