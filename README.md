@@ -55,18 +55,22 @@ Os prints fornecidos mostram 1 vCPU, 4 GB de RAM, 50 GB de disco, Ubuntu 24.04 L
 
 **Fato verificado** tem fonte e limite de observação; **hipótese** exige experimento; **recomendação** é uma proposta técnica. Capacidade documentada de um fornecedor não equivale a integração testada pelo WebMaster.
 
-## Contratos locais
+## Execução e verificação local
 
-Node 24 e pnpm 12.25.1 estão definidos no workspace. O pacote `@webmaster/contracts` contém schemas estruturais e sete testes; não valida profundamente o payload Elementor nem certifica integração.
+Node 24 e pnpm 12.25.1 estão definidos no workspace. Os três pacotes reais são contratos, extensão de diagnóstico e importador assistido. Depois de instalar com scripts desativados, preparar os tipos gerados do WXT antes dos testes:
 
 ```powershell
 pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @webmaster/contracts test
-pnpm --filter @webmaster/contracts typecheck
+pnpm --filter @webmaster/extension prepare:wxt
+pnpm -r --if-present test
+pnpm -r --if-present typecheck
+pnpm --filter @webmaster/extension build
 ```
 
-Testes e typecheck passaram na preparação F1, usando a distribuição local pinada de pnpm porque o Corepack global falhou. Os comandos exatos e limites estão em [PROJECT_STATUS](docs/PROJECT_STATUS.md#verificação-da-preparação-f1). Ainda não há comando para executar uma extensão ou plataforma WebMaster.
+No checkout integrado: **347 testes aprovados, 1 ignorado**, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
+
+Carregar `apps/extension/.output/chrome-mv3` como extensão local no navegador de teste. Ela só atua nos editores dos laboratórios 8086/8087 e abre pelo ícone. Não há inserção/captura habilitada. CLI e formato de snapshot: [runbook Figma](docs/FIGMA_POC_RUNBOOK.md). Bootstrap e operação dos dois WordPress: [laboratório](docs/POC_LAB.md). Credenciais não são versionadas.
 
 ## Continuidade
 
-Retomar o [plano aprovado](docs/DEVELOPMENT_PLAN.md) e a PoC local com WXT, fixtures e frame real autorizado, sem autenticação comercial ou banco. As três frentes entregaram checkpoints; novas implementações Codex pararam pelo limiar de quota aprovado e aguardam login da assinatura Claude Code. Laboratórios iniciais usarão Elementor Free e Free + PRO Elements; Pro oficial será homologado separadamente. O motor Docker ainda não respondeu ao preflight e não há frame Figma conectado.
+A F1 segue em andamento pelo [plano aprovado](docs/DEVELOPMENT_PLAN.md). Claude Code Pro foi autenticado e retomou as três frentes após o limiar Codex. Laboratórios Free e Free + PRO Elements estão ativos; Pro oficial exige homologação própria. A extensão carregou em Chrome/Edge, com verificações parciais e pendências de foco/fechamento. Inserção/captura, mídia/tokens, persistência/independência e frame real Figma continuam pendentes. O Bridge ainda precisa de transporte restrito antes de dados privados. Não há plataforma comercial nem MVP concluído.

@@ -1,0 +1,44 @@
+{
+  "consultedAt": "2026-12-01",
+  "images": {
+    "wordpress": {
+      "ref": "wordpress:7.1.5-php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5",
+      "source": "https://hub.docker.com/_/wordpress (Docker Official Image)"
+    },
+    "wpcli": {
+      "ref": "wordpress:cli-2.12.0-php8.3@sha256:fc50189ac8d3256891d0d964f8d80cf62189eb6262f53c7fd8bfc40debd71029",
+      "source": "https://hub.docker.com/_/wordpress (Docker Official Image, cli variant)"
+    },
+    "mariadb": {
+      "ref": "mariadb:11.8.10@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088",
+      "source": "https://hub.docker.com/_/mariadb (Docker Official Image)"
+    }
+  },
+  "plugins": [
+    {
+      "slug": "elementor",
+      "version": "4.4.2",
+      "file": "elementor.4.4.2.zip",
+      "url": "https://downloads.wordpress.org/plugin/elementor.4.4.2.zip",
+      "sha256": "e767e637b89254293a219d4a3e3f2db0140e392de18b027df1585cf90c4a3ed5",
+      "source": "WordPress.org plugin directory (https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=elementor)",
+      "hashOrigin": "Computed locally on download; WordPress.org does not publish a ZIP hash. Installed files are additionally checked with `wp plugin verify-checksums` against WordPress.org per-file checksums.",
+      "sites": ["a", "b"]
+    },
+    {
+      "slug": "pro-elements",
+      "version": "4.4.2",
+      "file": "pro-elements-v4.4.2.zip",
+      "url": "https://github.com/proelements/proelements/releases/download/v4.4.2/pro-elements.zip",
+      "sha256": "9e0b51e48c0aaf3179c54b1a84ff8cbd50404b77a6aedcba0b2db5cb86097531",
+      "source": "GitHub release proelements/proelements v4.4.2 (linked from https://proelements.org/), tag commit 339414f2813dcbc99260cb63c7b076343b57f6a3, asset uploaded by github-actions[bot]",
+      "hashOrigin": "Matches the asset digest published by the GitHub Releases API and the local computation.",
+      "sites": ["b"]
+    }
+  ],
+  "sites": {
+    "a": { "url": "http://127.0.0.1:8086", "title": "WebMaster PoC A (Elementor Free)", "pageSlug": "webmaster-poc-a" },
+    "b": { "url": "http://127.0.0.1:8087", "title": "WebMaster PoC B (Free + PRO Elements)", "pageSlug": "webmaster-poc-b" }
+  },
+  "atomicExperiment": "e_atomic_elements"
+}
