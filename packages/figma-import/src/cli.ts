@@ -10,6 +10,7 @@ const USAGE = `Usage:
   node src/cli.ts convert  --input <snapshot.json> --out <dir> [--id <kebab-id>] [--force]
 
 Reads only the local JSON file given and the local assets it references.
+--force replaces only regular single-link outputs. A refused run with an existing component needs a new output id/directory.
 Exit codes: 0 generated (unverified) / diagnosis without errors; 2 refused with diagnostic; 1 invalid usage or input.`;
 
 export async function main(argv: string[]): Promise<number> {
