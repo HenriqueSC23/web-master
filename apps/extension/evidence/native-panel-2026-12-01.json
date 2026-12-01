@@ -1,0 +1,388 @@
+{
+  "checkedAt": "2026-12-01T22:46:36.221Z",
+  "node": "v24.11.1",
+  "manifestVersion": 3,
+  "buildSha256": "5fd93980dbb5de448e30805235abb935b4188e802fc439e715e10388c32e6a3d",
+  "runs": [
+    {
+      "browser": "chrome",
+      "browserVersion": "Chrome/158.0.8127.89",
+      "site": "a",
+      "origin": "http://127.0.0.1:8086",
+      "passed": true,
+      "checks": {
+        "extensionLoaded": true,
+        "login": true,
+        "outsideEditorNoPanel": true,
+        "noPanelInPreviewFrame": true,
+        "onePanel": true,
+        "initialFocus": true,
+        "tabAndShiftTab": true,
+        "nonModalTabExit": true,
+        "escapeAndRestore": true,
+        "reopen": true,
+        "diagnosticTerminal": true,
+        "semanticsContrastReducedMotion": true,
+        "viewportBounds": true,
+        "closeAndRestore": true,
+        "actionToggle": true,
+        "modelUnchanged": true,
+        "navigationCleanup": true,
+        "extensionRemovalCleanup": true
+      },
+      "onboardingDismissals": 0,
+      "diagnostic": {
+        "table": true,
+        "running": false,
+        "rowCount": 10
+      },
+      "accessibility": {
+        "namedDialog": true,
+        "closeButton": true,
+        "observeButton": true
+      },
+      "colorSchemes": [
+        {
+          "scheme": "light",
+          "contrast": {
+            "body": 16.329813993836463,
+            "button": 17.0551006819741
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        },
+        {
+          "scheme": "dark",
+          "contrast": {
+            "body": 13.94564834972102,
+            "button": 12.14574024671273
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        }
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "left": 1104,
+          "right": 1424,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "left": 432,
+          "right": 752,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "left": 54,
+          "right": 374,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "modelBefore": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      },
+      "modelAfter": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      }
+    },
+    {
+      "browser": "chrome",
+      "browserVersion": "Chrome/158.0.8127.89",
+      "site": "b",
+      "origin": "http://127.0.0.1:8087",
+      "passed": true,
+      "checks": {
+        "extensionLoaded": true,
+        "login": true,
+        "outsideEditorNoPanel": true,
+        "noPanelInPreviewFrame": true,
+        "onePanel": true,
+        "initialFocus": true,
+        "tabAndShiftTab": true,
+        "nonModalTabExit": true,
+        "escapeAndRestore": true,
+        "reopen": true,
+        "diagnosticTerminal": true,
+        "semanticsContrastReducedMotion": true,
+        "viewportBounds": true,
+        "closeAndRestore": true,
+        "actionToggle": true,
+        "modelUnchanged": true,
+        "navigationCleanup": true,
+        "extensionRemovalCleanup": true
+      },
+      "onboardingDismissals": 0,
+      "diagnostic": {
+        "table": true,
+        "running": false,
+        "rowCount": 10
+      },
+      "accessibility": {
+        "namedDialog": true,
+        "closeButton": true,
+        "observeButton": true
+      },
+      "colorSchemes": [
+        {
+          "scheme": "light",
+          "contrast": {
+            "body": 16.329813993836463,
+            "button": 17.0551006819741
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        },
+        {
+          "scheme": "dark",
+          "contrast": {
+            "body": 13.94564834972102,
+            "button": 12.14574024671273
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        }
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "left": 1104,
+          "right": 1424,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "left": 432,
+          "right": 752,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "left": 54,
+          "right": 374,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "modelBefore": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      },
+      "modelAfter": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      }
+    },
+    {
+      "browser": "edge",
+      "browserVersion": "Edg/158.0.4370.45",
+      "site": "a",
+      "origin": "http://127.0.0.1:8086",
+      "passed": true,
+      "checks": {
+        "extensionLoaded": true,
+        "login": true,
+        "outsideEditorNoPanel": true,
+        "noPanelInPreviewFrame": true,
+        "onePanel": true,
+        "initialFocus": true,
+        "tabAndShiftTab": true,
+        "nonModalTabExit": true,
+        "escapeAndRestore": true,
+        "reopen": true,
+        "diagnosticTerminal": true,
+        "semanticsContrastReducedMotion": true,
+        "viewportBounds": true,
+        "closeAndRestore": true,
+        "actionToggle": true,
+        "modelUnchanged": true,
+        "navigationCleanup": true,
+        "extensionRemovalCleanup": true
+      },
+      "onboardingDismissals": 0,
+      "diagnostic": {
+        "table": true,
+        "running": false,
+        "rowCount": 10
+      },
+      "accessibility": {
+        "namedDialog": true,
+        "closeButton": true,
+        "observeButton": true
+      },
+      "colorSchemes": [
+        {
+          "scheme": "light",
+          "contrast": {
+            "body": 16.329813993836463,
+            "button": 17.0551006819741
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        },
+        {
+          "scheme": "dark",
+          "contrast": {
+            "body": 13.94564834972102,
+            "button": 12.14574024671273
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        }
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "left": 1104,
+          "right": 1424,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "left": 432,
+          "right": 752,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "left": 54,
+          "right": 374,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "modelBefore": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      },
+      "modelAfter": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      }
+    },
+    {
+      "browser": "edge",
+      "browserVersion": "Edg/158.0.4370.45",
+      "site": "b",
+      "origin": "http://127.0.0.1:8087",
+      "passed": true,
+      "checks": {
+        "extensionLoaded": true,
+        "login": true,
+        "outsideEditorNoPanel": true,
+        "noPanelInPreviewFrame": true,
+        "onePanel": true,
+        "initialFocus": true,
+        "tabAndShiftTab": true,
+        "nonModalTabExit": true,
+        "escapeAndRestore": true,
+        "reopen": true,
+        "diagnosticTerminal": true,
+        "semanticsContrastReducedMotion": true,
+        "viewportBounds": true,
+        "closeAndRestore": true,
+        "actionToggle": true,
+        "modelUnchanged": true,
+        "navigationCleanup": true,
+        "extensionRemovalCleanup": true
+      },
+      "onboardingDismissals": 0,
+      "diagnostic": {
+        "table": true,
+        "running": false,
+        "rowCount": 10
+      },
+      "accessibility": {
+        "namedDialog": true,
+        "closeButton": true,
+        "observeButton": true
+      },
+      "colorSchemes": [
+        {
+          "scheme": "light",
+          "contrast": {
+            "body": 16.329813993836463,
+            "button": 17.0551006819741
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        },
+        {
+          "scheme": "dark",
+          "contrast": {
+            "body": 13.94564834972102,
+            "button": 12.14574024671273
+          },
+          "noMotion": true,
+          "reducedMotion": true
+        }
+      ],
+      "viewports": [
+        {
+          "width": 1440,
+          "left": 1104,
+          "right": 1424,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "left": 432,
+          "right": 752,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "left": 54,
+          "right": 374,
+          "top": 48,
+          "bottom": 794.09375,
+          "panelWidth": 320,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "modelBefore": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      },
+      "modelAfter": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "bytes": 2
+      }
+    }
+  ]
+}

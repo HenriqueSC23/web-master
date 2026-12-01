@@ -1,5 +1,23 @@
 # Checkpoint — frente Extensão e Elementor
 
+## Estado atual — retomada Codex em 2026-12-01
+
+Branch `feat/poc-extension`, base `28caa28`, mesmo worktree. A exceção de quota autorizada em `9793d66` permitiu concluir esta unidade enquanto Claude estava indisponível; sem reset, créditos, overage ou API paga. Escrita somente em `apps/extension/**`.
+
+**Painel real validado em Chrome 158.0.8127.89 e Edge 158.0.4370.45, nos sites A (Free 4.4.2) e B (Free + PRO Elements 4.4.2).** Smoke final: 4/4 combinações, com entrada real CDP em perfis isolados. Corrigidos cleanup ao desinstalar a extensão (consulta de validade WXT a cada segundo, sem rede) e restauração de foco dentro de outro Shadow DOM aberto (cadeia limitada e proteção contra ciclos). F1 permanece incompleta; nenhuma operação nativa de escrita foi habilitada.
+
+- Resultado, comandos exatos, falhas intermediárias e limites: [NATIVE_PANEL.md](NATIVE_PANEL.md).
+- Matriz versionada sanitizada: [evidence/native-panel-2026-12-01.json](evidence/native-panel-2026-12-01.json).
+- Verificação reproduzível sem dependência nova: `scripts/native-panel-smoke.mjs --secrets-dir <diretório local dos segredos do laboratório>`.
+- 150/150 testes unitários, typecheck, build/gate de manifest, `node --check` e `git diff --check` aprovados. Perfis, screenshots e resultados brutos somente em `test-results/` ignorado.
+- Modelo real vazio inalterado pelo hash antes/depois das ações. Sem edição/publicação de documento, login comercial, dados enviados a IA, instalação de addon, push ou merge.
+
+Próxima ação da coordenação: revisar/integrar o commit e incorporar esta evidência em PROJECT_STATUS/POC_TEST_REPORT. Continuam pendentes clipboard/inserção/captura, globals/mídia, salvar/reabrir, undo/redo, independência e frame Figma real. O achado de foco em Shadow DOM foi validado em unidade; a matriz nativa usa o campo de busca do editor no DOM principal. O listener MAIN sem privilégios continua até a página recarregar após remover a extensão.
+
+## Registro anterior — histórico
+
+O restante deste arquivo preserva o checkpoint Claude anterior à verificação acima. As frases “não carregada em navegador”, contagens de testes e bloqueios de laboratório abaixo descrevem aquela entrega histórica, não o estado atual.
+
 Atualizado: 2026-12-01, America/Sao_Paulo. Executor: Claude Code (assinatura existente), worktree `C:\Users\henri\.codex\worktrees\3829\web-master`, branch `feat/poc-extension`. Unidade 1: `877d04d` (base `e0ed08b`). Unidade 2 (este ajuste): base `b9e7698`, que inclui integration/fase-1 com contratos `b6cdf29`. Escrita limitada a `apps/extension/**`.
 
 ## Estado

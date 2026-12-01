@@ -55,6 +55,93 @@ describe('createPanelController', () => {
     expect(blurSpy).not.toHaveBeenCalled();
   });
 
+  it('restaura o controle real dentro de Shadow DOM aberto aninhado', () => {
+    const { controller } = setup();
+    const outer = document.createElement('div');
+    document.body.append(outer);
+    const inner = document.createElement('div');
+    outer.attachShadow({ mode: 'open' }).append(inner);
+    const field = document.createElement('input');
+    inner.attachShadow({ mode: 'open' }).append(field);
+    field.focus();
+    expect(document.activeElement).toBe(outer);
+    controller.open();
+    controller.close();
+    expect(inner.shadowRoot!.activeElement).toBe(field);
+  });
+
+  it('não restaura controle desconectado mesmo que seu host continue na página', () => {
+    const { controller } = setup();
+    const outer = document.createElement('div');
+    document.body.append(outer);
+    const field = document.createElement('input');
+    outer.attachShadow({ mode: 'open' }).append(field);
+    field.focus();
+    controller.open();
+    field.remove();
+    const focusSpy = vi.spyOn(field, 'focus');
+    controller.close();
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('ignora foco dentro da própria UI em Shadow DOM', () => {
+    const { controller, host } = setup();
+    const button = document.createElement('button');
+    host.attachShadow({ mode: 'open' }).append(button);
+    button.focus();
+    controller.open();
+    const focusSpy = vi.spyOn(button, 'focus');
+    controller.close();
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('recusa ciclo em activeElement adulterado sem travar o painel', () => {
+    const { controller } = setup();
+    const outer = document.createElement('div');
+    document.body.append(outer);
+    const shadow = outer.attachShadow({ mode: 'open' });
+    const field = document.createElement('input');
+    shadow.append(field);
+    field.focus();
+    const getter = vi.spyOn(shadow, 'activeElement', 'get').mockReturnValue(outer);
+    try {
+      controller.open();
+      const focusSpy = vi.spyOn(outer, 'focus');
+      controller.close();
+      expect(focusSpy).not.toHaveBeenCalled();
+      expect(getter).toHaveBeenCalledTimes(1);
+    } finally { getter.mockRestore(); }
+  });
+
+  it('limita a profundidade e não tenta restaurar uma cadeia excessiva', () => {
+    const { controller } = setup();
+    let parent: HTMLElement | ShadowRoot = document.body;
+    for (let i = 0; i < 33; i++) {
+      const host = document.createElement('div');
+      parent.append(host);
+      parent = host.attachShadow({ mode: 'open' });
+    }
+    const field = document.createElement('input');
+    parent.append(field);
+    field.focus();
+    controller.open();
+    const focusSpy = vi.spyOn(field, 'focus');
+    controller.close();
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('ignora getter de foco que lança erro', () => {
+    const { controller, field } = setup();
+    field.focus();
+    const getter = vi.spyOn(field, 'shadowRoot', 'get').mockImplementation(() => { throw new Error('hostile'); });
+    try {
+      expect(() => controller.open()).not.toThrow();
+      const focusSpy = vi.spyOn(field, 'focus');
+      controller.close();
+      expect(focusSpy).not.toHaveBeenCalled();
+    } finally { getter.mockRestore(); }
+  });
+
   it('dispose fecha, é idempotente e impede reabrir', () => {
     const { mount, unmount, controller } = setup();
     controller.open();
