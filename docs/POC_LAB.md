@@ -105,3 +105,17 @@ Logs sanitizados ficam em `infra/poc/.local/logs/` (ignorado). A saída da 1ª e
 1. Snapshot/backup dos volumes do projeto antes da primeira escrita de teste.
 2. T01/T02 com a extensão real em Chrome e Edge (versões registradas), conferindo painel V4 e elementos Atomic nesses sites.
 3. Exportar uma fixture Atomic nativa pelo próprio editor (não inventada) para F01 e seguir T03–T13 com readback real.
+
+## Snapshot local antes das escritas — lote 2026-12-01
+
+O coordenador acrescentou `infra/poc/snapshot.py` (Python 3.11+ da máquina, sem pacotes externos). `plan` só consulta inventário; `capture` confere nomes/labels/volumes, para somente `wp-a` e `wp-b`, exporta cada banco em transação e copia os arquivos por helper com imagem pinada, rede desabilitada e volume somente leitura. O helper tem nome/labels exclusivos desta captura; o cleanup confere ownership antes de removê-lo. Em `finally`, o comando tenta recuperar os serviços até três vezes e aguarda saúde. Não para bancos, não remove volumes e não opera outros projetos. O backup não inclui a pasta local de segredos de administração; sua recuperação depende de preservar também essa pasta privada.
+
+```powershell
+python infra/poc/snapshot.py plan --lab-dir C:/Users/henri/.codex/worktrees/c03b/web-master/infra/poc
+python infra/poc/snapshot.py capture --lab-dir C:/Users/henri/.codex/worktrees/c03b/web-master/infra/poc
+python infra/poc/test_snapshot.py
+```
+
+Usar `--lab-dir` somente com o checkout operacional que já possui os segredos. Sem ele, o diretório `infra/poc` do script é usado. Serializar a captura com testes de navegador/escritas no editor: os sites ficam brevemente indisponíveis. Arquivos SQL, arquivos WordPress (inclusive configuração privada) e o manifesto ficam em `.local/snapshots/<UTC>/`, ignorados. Não publicar esses artefatos.
+
+Captura real `20261201T225052740415Z`: código zero, quatro artefatos (SQL e tar.gz de cada site), hashes conferidos, headers MariaDB e presença do WordPress no tar confirmados, gzip verificado sem extração. Os quatro serviços retornaram saudáveis na primeira tentativa. Quatro testes Python, sem Docker real, cobrem repetição limitada de recuperação após timeout, falha limitada e recusa de cleanup de helper alheio. **Restauração não ensaiada**; integridade e captura não certificam restore. CLI externa, processo morto à força ou host interrompido ainda podem exigir recuperação manual do projeto.

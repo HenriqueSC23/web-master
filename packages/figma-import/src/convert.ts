@@ -159,7 +159,8 @@ class Converter {
     const props: StyleProps = {};
     const bg = this.paintColor(node, s.fills, 'Container');
     if (bg) props.background = { $$type: 'background', value: { color: color(bg) } };
-    if (typeof s.cornerRadius === 'number' && s.cornerRadius > 0) props['border-radius'] = px(s.cornerRadius);
+    // e-button has a native 2px base radius; an explicit Figma zero must override it.
+    if (typeof s.cornerRadius === 'number') props['border-radius'] = px(s.cornerRadius);
     if (s.cornerRadius === 'mixed' || s.cornerRadii) this.issue('warning', 'unsupported-corner-radii', 'Per-corner radii not mapped', node.id);
     // Bridge omits padding when all sides are 0; e-flexbox has a 10px base padding, so 0 is explicit.
     const p = s.padding ?? { top: 0, right: 0, bottom: 0, left: 0 };
