@@ -2,7 +2,7 @@
 
 Data: 2026-12-01, America/Sao_Paulo. Lote inicial da frente independente de Qualidade/Segurança. Base inspecionada: `afed06dec2d8520abbd064e0086799d109a2c906` (`integration/fase-1`). Branch desta entrega: `test/poc-quality`.
 
-**Resultado: revisão estática concluída; execução da PoC bloqueada. Nenhum dos casos T01–T19 passou ou falhou por execução neste lote.** As observações abaixo são sobre o código e os documentos da base, não sobre o trabalho ainda não integrado das outras frentes.
+**Resultado atual: contratos e limites testados, laboratórios ativos e painel parcialmente verificado em navegadores reais. Nenhum caso T01–T19 está integralmente aprovado.** O lote inicial abaixo foi uma revisão estática, sem execução de integração; os lotes posteriores registram a evolução. As observações abaixo são sobre o código e os documentos da base, não sobre o trabalho ainda não integrado das outras frentes.
 
 **Atualização do lote 2 (Claude Code, base `87d82c4c359ba6cd1f06fa76ed263abf5a3d4454`):** com delegação expressa da coordenação para `packages/contracts/**` neste lote, Q01–Q03 foram tratados no contrato e cobertos por testes unitários executados; Q04–Q06 permanecem obrigações de consumidor. Ver [Lote 2 — fronteiras estruturais dos contratos](#lote-2--fronteiras-estruturais-dos-contratos). As seções Q01–Q06 abaixo descrevem a base do lote 1 e são preservadas como histórico da revisão.
 
@@ -194,3 +194,25 @@ Verificação documental executada com Node nativo, sem instalar toolchain ou sa
 - Obter snapshot/backup, versões/procedência e frame autorizado com Bridge local seguro antes dos casos correspondentes. Homologar Free/PRO Elements/Pro oficial separadamente. Exigir T03/T04/T06/T08/T12/T13/T14/T15/T16 reais para avaliar o risco central, mantendo os demais critérios do plano.
 
 Este checkpoint encerra o lote de revisão; não autoriza F2, deploy, publicação em cliente, plugin auxiliar, autenticação comercial ou API paga.
+
+## Lote 3 — integração e verificação inicial de navegador pela coordenação
+
+Data 2026-12-01. Unidades integradas por squash: contratos `b6cdf29`, extensão `3e52d02` (build de origem `333a2d5`), importador `b36afd2`, laboratório `3742e27`. As evidências dos lotes anteriores descrevem seus próprios checkouts e momentos.
+
+No checkout de integração: instalação pinada com lockfile, `prepare:wxt`, testes recursivos (123 contratos + 144 extensão + 80 importador = **347 aprovados e 1 ignorado**), typecheck dos três pacotes e build/gate do manifest com código zero. A primeira tentativa sem tipos WXT gerados falhou; a sequência preparada passou. Symlink de arquivo ficou ignorado por privilégio Windows; o teste de junção de diretório foi executado. Fixture e CLI continuam sintéticas, sem frame real.
+
+O laboratório tem WP7.1.5/PHP8.3.37/Core4.4.2: A Free, B Free+PRO Elements4.4.2. Atomic ativo no inventário e paleta Atomic visível no editor. Bootstrap/repetição/check aprovados pela frente responsável; não homologam operações nativas. Credenciais/estado permanecem no checkout operacional de qualidade, ignorados; código e procedência em [POC_LAB](POC_LAB.md).
+
+A coordenação usou Chrome158.0.8127.89 e Edge158.0.4370.45 reais em modo headless, perfis temporários isolados do perfil pessoal, CDP em loopback, extensão desempacotada e autenticação pelo formulário WP nativo. Sem inserir/capturar ou publicar. As chamadas `Extensions.loadUnpacked`/`triggerAction` são APIs de teste do navegador, não APIs de inserção Elementor. Fontes técnicas consultadas em 2026-12-01: [protocolo Extensions](https://github.com/ChromeDevTools/devtools-protocol/blob/master/pdl/domains/Extensions.pdl) e [match patterns Chrome](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns).
+
+| Caso relacionado | Evidência parcial observada | O que falta / problema |
+| --- | --- | --- |
+| T01 | Build aceita nos dois browsers; painel no editor real A; Edge também B; ausência em admin fora do editor | Completar negativos em origens/frames e matriz de capacidades; não aprovado |
+| T02 | Instância única; abrir/reabrir e fechar no Edge; limites visuais da plataforma em 1440/768/390 dentro do viewport | Chrome: foco inicial falso e Escape não concluiu durante overlay de onboarding/carregamento. Edge A: foco não restaurado. Causa não isolada; revisão atribuída à frente Extensão. Manual de teclado/contraste/cleanup pendente |
+| T18 | Parte do painel executada nos dois navegadores; Chrome interrompido em A, Edge cobriu A/B | Regressão completa dos outros casos não executada; não aprovado |
+
+O harness inicial retornou ao ver o texto temporário `Observando…`, medindo tabela cedo demais em A; a screenshot posterior já contém a tabela. Esse registro não é falha comprovada da ponte. Em B/Edge, a tabela veio na medição e mostrou as versões4.4.2. Diagnóstico da página permanece não confiável: o provider real é conhecido pelo inventário do laboratório, não por `elementorPro.config.version`.
+
+T01/T02/T18 são parciais; os demais testes de integração e o gate F1 permanecem abertos. Não houve teste responsivo de template nem comparação Figma, persistência, mídia, globals, undo/redo ou independência. Imagens/perfis/relatórios brutos ficam em área local ignorada, sem segredos nos commits. Não aprovar F2 com essa evidência.
+
+A revisão nativa subsequente começou a ler esses registros e foi interrompida pela resposta de limite de cinco horas do Claude (100%, sem overage, reset informado às23h50 de 2026-12-01, America/Sao_Paulo), antes de nova execução/correção. Checkpoint preservado; não há novo resultado de teste a promover. O Codex continua abaixo do limiar autorizado para novas implementações; a coordenação apenas concluiu preservação e verificações.

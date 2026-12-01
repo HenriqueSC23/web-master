@@ -37,7 +37,7 @@ Proposta de papéis: administrador da plataforma; owner/admin/editor/viewer do w
 | Capturar componente do Elementor | Apenas como usuário autorizado no site e biblioteca | Sim, com capacidades locais e destino pessoal |
 | Promover conteúdo pessoal a oficial | Fluxo separado e explícito, com direitos | Não automaticamente |
 
-Sem billing complexo: direitos iniciais podem ser concedidos administrativamente. Isso não dispensa isolamento SaaS ou validação de entitlement no backend. Política de signup/convites e provedor de login ainda precisam ser escolhidos, sem reduzir o produto a conta única.
+Sem billing complexo: direitos iniciais podem ser concedidos administrativamente. Isso não dispensa isolamento SaaS ou validação de entitlement no backend. Google com convites foi aprovado para a F2; biblioteca de autenticação e detalhes do fluxo serão validados naquela fase, sem reduzir o produto a conta única.
 
 ## 4. Jornadas principais
 
