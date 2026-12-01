@@ -83,9 +83,8 @@ describe('Q07: forced output must preserve files reached by an alias', () => {
     observed = await readFile(outside, 'utf8');
   });
 
-  // Expected failure = a reproduced open issue, NOT an approved safety property.
-  // Setup/reproduction happens in beforeEach so an unrelated setup error cannot count as expected.
-  it.fails('does not truncate an unrelated hard-linked file with --force', () => {
+  // Promoted after the writer fix: the original independent invariant is unchanged.
+  it('does not truncate an unrelated hard-linked file with --force', () => {
     expect(observed).toBe(MARKER);
   });
 });
@@ -101,7 +100,7 @@ describe('Q08: refusal must not leave a stale component beside its new diagnosti
     mixedPair = diagnostic.status === 'refused' && hasComponent;
   });
 
-  it.fails('does not present an old successful component as output of a refused run', () => {
+  it('does not present an old successful component as output of a refused run', () => {
     expect(mixedPair).toBe(false);
   });
 });
