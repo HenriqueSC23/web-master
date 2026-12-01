@@ -1,0 +1,32 @@
+# Dependências, builds e caches
+node_modules/
+.pnpm-store/
+.next/
+.output/
+.wxt/
+.turbo/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Testes e logs gerados
+playwright-report/
+test-results/
+*.log
+
+# Configuração privada e dados locais
+.env
+.env.*
+!.env.example
+!.env.*.example
+/secrets/
+/uploads/
+/storage/
+/backups/
+/tmp/
+/.local/
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
