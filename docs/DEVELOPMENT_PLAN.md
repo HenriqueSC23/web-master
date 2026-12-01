@@ -43,3 +43,7 @@ Claude exige login prévio da assinatura. Se indisponível, preservar o checkpoi
 Docker estava instalado, mas com motor inacessível; Claude estava sem login; Bridge sem arquivo conectado. Preparar o que for independente e pedir somente referência/autenticação necessárias. O listener Bridge precisa ficar restrito ao host antes de extrair conteúdo privado. Não instalar Pro Elements/Pro em cliente nem alterar arquivos originais Figma.
 
 Resultados de Free, PRO Elements e Pro oficial são matrizes distintas. Nunca detectar Pro oficial apenas pela constante de versão que um fork também pode definir. Gates não são fechados com mocks ou nomes de testes sem execução.
+
+## Exceção temporária de executor — 2026-12-01
+
+Após o checkpoint por limite Claude, o responsável autorizou explicitamente continuar usando a janela de cinco horas do GPT/Codex até 100% enquanto a janela de cinco horas do Claude estiver indisponível. A regra de parada aos 50% fica suspensa nesse intervalo. Consultar disponibilidade antes de novo lote e preservar as mesmas áreas, testes e gates; sem reset, créditos extras, overage ou API paga. Transição somente entre unidades limpas, nunca com dois escritores na mesma frente.

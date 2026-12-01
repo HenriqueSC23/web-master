@@ -67,3 +67,7 @@ Princípios compatíveis foram preservados: identidade neutra, revisões indepen
 ## Como registrar decisões futuras
 
 Registrar data, decisão do responsável, contexto, alternativas, consequências e fase autorizada. Não atribuir aprovação à criação de documentação ou à ausência de resposta. Questões rotineiras e reversíveis de um módulo já autorizado podem ser resolvidas sem repetir autorização, preservando limites e decisões.
+
+## Exceção de quota aprovada em 2026-12-01
+
+O responsável solicitou continuar o próximo passo e autorizou usar o limite de cinco horas do GPT/Codex até 100% enquanto a janela de cinco horas do Claude estiver indisponível. Essa instrução posterior substitui temporariamente o limiar de 50%; mantém escopo F1, gates de aprovação e proibição de API paga/crédito extra/overage. A retomada começa pela validação do painel real.
