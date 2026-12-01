@@ -1,0 +1,68 @@
+/* Neutro e provisório: sem paleta/identidade definitiva (DESIGN_GUIDELINES P10). */
+.wm-panel {
+  position: fixed;
+  top: 48px;
+  right: 16px;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  background: #fafaf9;
+  color: #1c1c1b;
+  border: 1px solid #c9c9c6;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font: 13px/1.45 system-ui, sans-serif;
+}
+.wm-panel:focus { outline: none; }
+.wm-panel:focus-visible { outline: 2px solid #1c1c1b; outline-offset: 2px; }
+.wm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #dededb;
+}
+.wm-header h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.wm-body { overflow: auto; padding: 12px; }
+.wm-body h3 { margin: 16px 0 4px; font-size: 13px; font-weight: 600; }
+.wm-body h3:first-of-type { margin-top: 12px; }
+.wm-body p { margin: 0 0 8px; }
+.wm-button {
+  font: inherit;
+  padding: 4px 10px;
+  color: #1c1c1b;
+  background: #ffffff;
+  border: 1px solid #8f8f8b;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.wm-button:hover:not(:disabled) { background: #ededeb; }
+.wm-button:disabled { color: #6b6b68; cursor: default; }
+.wm-button:focus-visible { outline: 2px solid #1c1c1b; outline-offset: 2px; }
+.wm-status { min-height: 1.45em; margin: 8px 0; }
+.wm-table { width: 100%; border-collapse: collapse; }
+.wm-table caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+.wm-table th, .wm-table td {
+  text-align: left;
+  padding: 3px 4px;
+  border-top: 1px solid #dededb;
+  font-weight: normal;
+  vertical-align: top;
+}
+.wm-table code { font: 12px/1.45 ui-monospace, monospace; }
+.wm-ops { margin: 0; }
+.wm-ops dt { font-weight: 600; }
+.wm-ops dd { margin: 0 0 8px; }
+@media (prefers-color-scheme: dark) {
+  .wm-panel { background: #1f1f1e; color: #ececea; border-color: #4a4a48; }
+  .wm-panel:focus-visible, .wm-button:focus-visible { outline-color: #ececea; }
+  .wm-header, .wm-table th, .wm-table td { border-color: #3a3a38; }
+  .wm-button { background: #2a2a29; color: #ececea; border-color: #6b6b68; }
+  .wm-button:hover:not(:disabled) { background: #343432; }
+  .wm-button:disabled { color: #9a9a96; }
+}
