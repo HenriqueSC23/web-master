@@ -1,16 +1,17 @@
 # Checkpoint — frente Extensão e Elementor
 
-Atualizado: 2026-12-01, America/Sao_Paulo. Executor: Claude Code (assinatura existente), worktree `C:\Users\henri\.codex\worktrees\3829\web-master`, branch `feat/poc-extension`, base `e0ed08b`. Escrita limitada a `apps/extension/**`.
+Atualizado: 2026-12-01, America/Sao_Paulo. Executor: Claude Code (assinatura existente), worktree `C:\Users\henri\.codex\worktrees\3829\web-master`, branch `feat/poc-extension`. Unidade 1: `877d04d` (base `e0ed08b`). Unidade 2 (este ajuste): base `b9e7698`, que inclui integration/fase-1 com contratos `b6cdf29`. Escrita limitada a `apps/extension/**`.
 
 ## Estado
 
-**Base WXT/MV3 local implementada e testada em unidade. Não foi carregada em Chrome/Edge nem executada em um editor Elementor real.** Nenhum caso T01–T19 da PoC passou por execução; os testes abaixo cobrem lógica pura e DOM simulado (happy-dom), que não certificam o editor. F1 não está concluída.
+**Base WXT/MV3 local implementada e testada em unidade, restrita às origens de laboratório e com limite de payload. Não foi carregada em Chrome/Edge nem executada em um editor Elementor real.** Nenhum caso T01–T19 da PoC passou por execução; os testes abaixo cobrem lógica pura e DOM simulado (happy-dom), que não certificam o editor. F1 não está concluída.
 
 O que existe:
 
 | Peça | Arquivo | Papel |
 | --- | --- | --- |
-| Predicado do editor | `src/editor-page.ts` | `EDITOR_MATCHES` (manifest) e `checkEditorPage` (runtime, falha fechada com motivo) |
+| Predicado do editor | `src/editor-page.ts` | `LAB_ORIGINS`, `EDITOR_MATCHES` (manifest) e `checkEditorPage` (runtime, falha fechada com motivo) |
+| Limite de mensagens | `src/protocol.ts` (`MESSAGE_LIMITS`, `isWithinMessageLimits`) | `assertBoundedJsonValue` de `@webmaster/contracts` antes de todo schema |
 | Protocolo fechado | `src/protocol.ts`, `src/runtime-constants.ts` | Schemas Zod estritos da ponte e da mensagem runtime |
 | Cliente da ponte (isolado) | `src/bridge-client.ts` | Correlação por id aleatório, timeout 1,5 s, máximo 2 pendentes, resposta única, contadores de rejeição, `dispose` |
 | Host da ponte (MAIN) | `src/bridge-host.ts` | Só `diagnose-environment`; ignora inválidos sem eco; limite 10 req/s; valida a própria saída |
@@ -28,6 +29,29 @@ O que existe:
 - **MAIN:** necessário porque `elementor`, `$e` etc. só existem no mundo da página. Não usa API da extensão nem segredos; responde a um comando fixo.
 - **Confiança:** `window.postMessage` é visível e forjável pela página. Origem/`source`/schema descartam outros frames e mensagens malformadas; o id de correlação **não autentica** a página. A tabela é rotulada "Observado na página (não verificado)". Shadow DOM não é cofre.
 
+### Origem de laboratório (unidade 2)
+
+Origens exatas aceitas: **`http://127.0.0.1:8086`, `http://127.0.0.1:8087`, `http://localhost:8086`, `http://localhost:8087`** — as que a frente de laboratório está preparando. A máquina tem WordPress de outros projetos; porta padrão, qualquer outra porta, https e outros hosts são recusados (`reason: 'origin'`), mesmo com caminho de editor válido.
+
+- Manifest: os match patterns usam porta explícita (Chrome trata porta como curinga só quando omitida), apenas http. WXT derivou os mesmos quatro para `web_accessible_resources` do CSS.
+- Runtime: `checkEditorPage` compara `URL.origin` normalizado com a lista e mantém as checagens anteriores (credenciais, `post.php`, `action=elementor`, `post` único, sem `elementor-preview`, frame de topo). É a fronteira completa caso o match seja mais amplo. Ambos os scripts o executam antes de qualquer efeito: o isolado antes de criar UI/cliente/listener; o MAIN antes de instalar o listener.
+- Clique no ícone continua sendo a única ação que abre o painel.
+- Gate (`scripts/check-manifest.mjs`) exige exatamente essas quatro origens nos dois content scripts e no CSS exposto.
+
+### Limite de payload (unidade 2)
+
+`MESSAGE_LIMITS = { maxBytes: 8192, maxNodes: 128, maxDepth: 8 }`, passado a `assertBoundedJsonValue` (contratos `b6cdf29`, consumidos via `workspace:*`). A maior mensagem legítima (resposta de observação) tem ~26 valores, profundidade 4 e < 1 KiB. Ordem em cada consumidor:
+
+- Host MAIN: mesma janela/origem → canal + `kind: request` → **limite** → schema → rate limit → handler. Falha: silêncio, sem eco.
+- Cliente isolado: mesma janela/origem → canal → **limite** → schema → correlação. Falha: descarta e incrementa contador local `rejected`; nada volta à página.
+- Runtime: remetente (id da extensão, sem `tab`) → **limite** → schema → toggle. Falha: `{ ok: false, reason: 'rejected' }` genérico.
+
+O limite recusa também valores que o Zod aceitaria (objeto com protótipo customizado, propriedade getter — sem invocá-la), além de não-JSON, ciclos, `__proto__`, surrogates isolados. Correlação e rate limit não substituem o limite. Strings longas e campos extras dentro do limite continuam recusados pelo schema estrito. Respostas aceitas seguem não confiáveis e não certificam capacidade.
+
+### Invalidação do script MAIN
+
+Verificado no código instalado do WXT 0.21.5 (`dist/virtual/content-script-main-world-entrypoint.mjs` e tipo `MainWorldContentScriptDefinition.main(): any`): o MAIN é chamado **sem ContentScriptContext**; não há `onInvalidated` suportado nesse mundo (o contexto depende da API da extensão, ausente no MAIN). Portanto o disposer de `installBridgeHost` é usado só nos testes e **não está ligado à invalidação**. Limitação aceita: após recarregar/desativar a extensão, o listener fica até a página recarregar, responde apenas ao comando fechado e não há cliente para consumir. Se a extensão for recarregada sem recarregar a aba, o Chrome não reinjeta scripts declarados; se duas instâncias responderem, o cliente aceita a primeira e conta a outra como `unmatched`. Não foi criado sinal genérico/privilegiado para isso (um sinal pela página seria forjável).
+
 ### Diagnóstico ≠ compatibilidade
 
 Caminhos observados: `elementor`, `elementorCommon`, `$e`, `elementorPro`, `ElementorConfig`, `$e.run`, `elementorCommon.storage`, e versões em `ElementorConfig.version`, `elementor.config.version`, `elementorPro.config.version`. São **candidatos a investigar no laboratório**, escolhidos sem confirmação em uma instalação; não são contrato público. Presença de `elementorPro` não distingue Pro oficial de PRO Elements; nenhum provider é inferido. Atomic/experimentos não são observados (nomes não confirmados).
@@ -36,11 +60,11 @@ Inserir e capturar aparecem como **indisponíveis**, com motivo, sem botão. Nã
 
 ### Manifest gerado (`.output/chrome-mv3/manifest.json`)
 
-`permissions: []`, sem `host_permissions`, `cookies`, `debugger`, `<all_urls>`, `externally_connectable` ou CSP customizada. `minimum_chrome_version: 111` (MAIN declarado). Dois content scripts com `all_frames: false` e matches `http(s)://localhost|127.0.0.1/*wp-admin/post.php*` (qualquer porta; o predicado exige `post.php?post=<id>&action=elementor`, recusa `elementor-preview`, credenciais, frames internos). O WXT expõe `content-scripts/editor.css` como web-accessible com `use_dynamic_url` só para hosts locais, porque `cssInjectionMode: 'ui'` busca o CSS; o gate aceita apenas CSS local.
+`permissions: []`, sem `host_permissions`, `cookies`, `debugger`, `<all_urls>`, `externally_connectable` ou CSP customizada. `minimum_chrome_version: 111` (MAIN declarado). Dois content scripts com `all_frames: false` e matches `http://{127.0.0.1,localhost}:{8086,8087}/*wp-admin/post.php*`. O WXT expõe `content-scripts/editor.css` como web-accessible com `use_dynamic_url` só para essas quatro origens, porque `cssInjectionMode: 'ui'` busca o CSS; o gate aceita apenas CSS nelas.
 
 ### `@webmaster/contracts`
 
-Não consumido: os schemas existentes descrevem pacote de componente e ambiente/provider. Esta unidade não lê pacotes e não pode afirmar provider; usar `environmentSchema` produziria declaração sem evidência. Consumir quando houver leitura de fixture ou decisão de capacidade real. Protocolo da ponte ficou local à extensão; a coordenação decide se promove a contratos.
+Consumido via `workspace:*` apenas para `assertBoundedJsonValue`/`PayloadLimits`. `environmentSchema` continua não usado: a extensão não pode afirmar provider sem evidência. Protocolo da ponte permanece local; a coordenação decide se promove a contratos.
 
 ## Dependências (verificadas no registry em 2026-12-01 com `pnpm view` e instaladas)
 
@@ -52,6 +76,23 @@ Não consumido: os schemas existentes descrevem pacote de componente e ambiente/
 
 Com `PNPM="node C:/Users/henri/.codex/worktrees/wm-integration-fase-1/web-master/.local/tools/pnpm-12.25.1/package/bin/pnpm.mjs"` na raiz do worktree:
 
+### Unidade 2 (origem de laboratório + limite de payload)
+
+| Comando | Resultado |
+| --- | --- |
+| `$PNPM install --ignore-scripts --lockfile=false` | OK, link `@webmaster/contracts <- packages/contracts`; `pnpm-lock.yaml` inalterado |
+| `$PNPM --config.verify-deps-before-run=false --filter @webmaster/extension test` | exit 0; 8 arquivos, **144 testes** |
+| `… typecheck` | exit 0 |
+| `… build` | exit 0; worker 670 B, MAIN 97,2 kB, isolado 331,6 kB; `check-manifest: OK` com as quatro origens |
+| `$PNPM --config.verify-deps-before-run=false --filter @webmaster/contracts test` | 123 testes aprovados (sem alteração em contratos) |
+| Mutações: remover filtro de origem; remover limite no host, cliente e runtime | 18 falhas (16 recusas de origem + 2 de ordem limite→schema); fontes restauradas, 144/144 |
+| Manifest adulterado (`http://localhost:8080`, `https://127.0.0.1:8086`) | gate exit 1 nos dois content scripts; manifest restaurado, OK |
+| `git status` antes do commit | somente `apps/extension/**` |
+
+Novos testes: 4 aceites e 16 recusas de origem (porta padrão, :80, :8080, :8085, :8088, :18086, :808, https nas portas do laboratório, outros hosts), igualdade exata de `EDITOR_MATCHES`; `src/limits.test.ts` com 11 payloads fora do limite × host/cliente/runtime/helper, aceitação das mensagens legítimas, campos extras/strings longas dentro do limite recusados pelo schema, spies provando que o schema não é consultado e recusa de protótipo customizado/getter sem invocação.
+
+### Unidade 1
+
 | Comando | Resultado |
 | --- | --- |
 | `$PNPM install --ignore-scripts --lockfile=false` | OK, 159 pacotes |
@@ -61,7 +102,7 @@ Com `PNPM="node C:/Users/henri/.codex/worktrees/wm-integration-fase-1/web-master
 | Mutação temporária: remover checagem de host e de origem/source | 6 testes falharam como esperado; fontes restauradas e 82/82 novamente |
 | Manifest adulterado (`cookies`, `all_frames: true`, `<all_urls>`) | gate exit 1 com os quatro erros; rebuild limpo voltou a OK |
 
-Cobertura dos testes: predicado (3 aceites, 24 recusas), padrões do manifest, schemas (comando desconhecido, executor genérico, campos extras, versão, id, versão com HTML), ponte cliente/host (correlação, origem explícita, timeout, resposta atrasada/duplicada/forjada de outra origem/frame, malformada, eco da própria requisição, limite de pendentes, dispose, origem opaca, rate limit, erro fechado), observação (getter hostil, sem chamar funções), mensagens runtime (remetente/tab/payload), controlador (instância única, foco, dispose) e painel (foco inicial, Escape, estados, ausência de inserir/capturar).
+Cobertura dos testes da unidade 1: predicado (3 aceites, 24 recusas; substituídos na unidade 2), padrões do manifest, schemas (comando desconhecido, executor genérico, campos extras, versão, id, versão com HTML), ponte cliente/host (correlação, origem explícita, timeout, resposta atrasada/duplicada/forjada de outra origem/frame, malformada, eco da própria requisição, limite de pendentes, dispose, origem opaca, rate limit, erro fechado), observação (getter hostil, sem chamar funções), mensagens runtime (remetente/tab/payload), controlador (instância única, foco, dispose) e painel (foco inicial, Escape, estados, ausência de inserir/capturar).
 
 Fontes consultadas em 2026-12-01: [Chrome — match patterns](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns) (porta curinga por padrão em `http://localhost/*`); [WXT — content scripts](https://wxt.dev/guide/essentials/content-scripts.html) (v0.21.5, `world: 'MAIN'` só Chromium MV3 sem API da extensão) e tipos instalados de `createShadowRootUi`.
 
@@ -74,7 +115,7 @@ Fontes consultadas em 2026-12-01: [Chrome — match patterns](https://developer.
 
 ## Próxima unidade
 
-1. Com laboratório Free e Free + PRO Elements: carregar `.output/chrome-mv3` em Chrome e Edge, executar T01/T02 (inclui preview iframe, outras páginas wp-admin, recarga da extensão) e registrar versões exatas e a observação real.
+1. Com laboratório Free e Free + PRO Elements em `127.0.0.1:8086`/`:8087`: carregar `.output/chrome-mv3` em Chrome e Edge (registrar se é acessado por `127.0.0.1` ou `localhost`; WordPress redireciona para a `siteurl` configurada), executar T01/T02 (inclui preview iframe, outras páginas wp-admin, recarga da extensão) e registrar versões exatas e a observação real.
 2. Confirmar na instalação quais caminhos/versões existem; ajustar a lista fechada com evidência (commit/versão) e investigar a sinalização Atomic.
 3. Só então investigar mecanismo nativo de clipboard/inserção com fixture exportada do próprio editor; consumir `@webmaster/contracts` nesse ponto.
-4. Coordenação: consolidar lockfile com as dependências acima e decidir se o protocolo da ponte migra para contratos.
+4. Coordenação: consolidar lockfile (inclui `@webmaster/contracts: workspace:*` em `apps/extension`) e decidir se o protocolo da ponte migra para contratos. Alterar portas/origens exige mudar `LAB_ORIGINS`, o gate e os testes juntos.

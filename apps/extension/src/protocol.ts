@@ -1,3 +1,4 @@
+import { assertBoundedJsonValue, type PayloadLimits } from '@webmaster/contracts';
 import { z } from 'zod';
 import { PROTOCOL_VERSION, RUNTIME_CHANNEL, TOGGLE_PANEL_MESSAGE } from './runtime-constants';
 
@@ -93,6 +94,26 @@ export const runtimeMessageSchema = z.strictObject({
   type: z.literal('toggle-panel'),
 });
 export type RuntimeMessage = z.infer<typeof runtimeMessageSchema>;
+
+/**
+ * Limite global de toda mensagem da ponte/runtime, aplicado ANTES dos schemas Zod.
+ * A maior mensagem legítima (resposta de observação) tem ~26 valores JSON, profundidade 4 e
+ * menos de 1 KiB; os limites deixam folga sem permitir trabalho grande no parse.
+ */
+export const MESSAGE_LIMITS: Readonly<PayloadLimits> = Object.freeze({ maxBytes: 8 * 1024, maxNodes: 128, maxDepth: 8 });
+
+/**
+ * true somente se o valor é JSON simples dentro de MESSAGE_LIMITS. Falha fechada e genérica:
+ * o motivo não é propagado nem ecoado ao remetente.
+ */
+export function isWithinMessageLimits(value: unknown): boolean {
+  try {
+    assertBoundedJsonValue(value, MESSAGE_LIMITS);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Filtro barato antes do parse: só considera objetos simples marcados com o canal. */
 export function hasChannel(data: unknown, channel: string): data is Record<string, unknown> {

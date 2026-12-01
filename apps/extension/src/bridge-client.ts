@@ -3,6 +3,7 @@ import {
   PROTOCOL_VERSION,
   bridgeResponseSchema,
   hasChannel,
+  isWithinMessageLimits,
   type BridgeCommand,
   type BridgeRequest,
   type Observation,
@@ -18,7 +19,7 @@ export type BridgeResult =
   | { status: 'unavailable' };
 
 export interface BridgeClientStats {
-  /** Mensagens do canal que falharam na validação (formato, campos extras, comando etc.). */
+  /** Mensagens do canal recusadas pelo limite de payload ou pelo schema (formato, campos extras etc.). */
   rejected: number;
   /** Respostas válidas sem requisição pendente: atrasadas, duplicadas ou forjadas sem id ativo. */
   unmatched: number;
@@ -76,6 +77,10 @@ export function createBridgeClient(win: MessageWindow, options: BridgeClientOpti
     // As próprias requisições também chegam aqui; não são respostas nem rejeições.
     if (data.kind === 'request') return;
 
+    if (!isWithinMessageLimits(data)) {
+      counters.rejected += 1;
+      return;
+    }
     const parsed = bridgeResponseSchema.safeParse(data);
     if (!parsed.success) {
       counters.rejected += 1;

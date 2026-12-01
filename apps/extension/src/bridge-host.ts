@@ -3,6 +3,7 @@ import {
   PROTOCOL_VERSION,
   bridgeRequestSchema,
   hasChannel,
+  isWithinMessageLimits,
   observationSchema,
   type BridgeCommand,
   type BridgeResponse,
@@ -23,6 +24,11 @@ export interface BridgeHostOptions {
  * Lado MAIN (contexto da página). Responde somente ao comando fechado; mensagens inválidas,
  * comandos desconhecidos e excesso de requisições são ignorados (falha fechada, sem eco).
  * Não tem acesso a APIs da extensão nem a segredos.
+ *
+ * O disposer retornado serve a testes. No mundo MAIN o WXT 0.21.5 chama `main()` sem
+ * ContentScriptContext (sem `onInvalidated`), então não há sinal suportado de invalidação: após
+ * recarregar/desativar a extensão o listener permanece até a página recarregar, respondendo só
+ * ao comando fechado e sem cliente ativo para consumir a resposta.
  */
 export function installBridgeHost(
   win: MessageWindow,
@@ -39,6 +45,7 @@ export function installBridgeHost(
     if (!isSameWindowMessage(win, event)) return;
     const data: unknown = event.data;
     if (!hasChannel(data, BRIDGE_CHANNEL) || data.kind !== 'request') return;
+    if (!isWithinMessageLimits(data)) return;
     const parsed = bridgeRequestSchema.safeParse(data);
     if (!parsed.success) return;
 

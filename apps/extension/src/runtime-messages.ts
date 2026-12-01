@@ -1,4 +1,4 @@
-import { runtimeMessageSchema } from './protocol';
+import { isWithinMessageLimits, runtimeMessageSchema } from './protocol';
 
 export interface RuntimeSender {
   id?: string;
@@ -19,6 +19,6 @@ export function handleRuntimeMessage(
   deps: { extensionId: string; toggle: () => boolean },
 ): RuntimeReply {
   if (sender.id !== deps.extensionId || sender.tab !== undefined) return { ok: false, reason: 'rejected' };
-  if (!runtimeMessageSchema.safeParse(message).success) return { ok: false, reason: 'rejected' };
+  if (!isWithinMessageLimits(message) || !runtimeMessageSchema.safeParse(message).success) return { ok: false, reason: 'rejected' };
   return { ok: true, open: deps.toggle() };
 }

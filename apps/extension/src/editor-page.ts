@@ -1,30 +1,40 @@
 /**
  * Onde a extensão pode atuar na PoC.
  *
+ * Somente as origens dos laboratórios autorizados (http, portas 8086 e 8087, em 127.0.0.1 e o
+ * equivalente localhost). Outros WordPress locais da máquina, porta padrão, outras portas e https
+ * ficam fora até haver laboratório autorizado.
+ *
  * Duas camadas:
- * 1. `EDITOR_MATCHES` restringe a injeção no manifest a localhost/127.0.0.1 (qualquer porta,
- *    http/https) e caminhos que contenham `wp-admin/post.php`. Match patterns não filtram query.
+ * 1. `EDITOR_MATCHES` restringe a injeção no manifest às mesmas origens com porta explícita e a
+ *    caminhos que contenham `wp-admin/post.php`. Match patterns não filtram query string.
  * 2. `checkEditorPage` é o predicado estrito executado em runtime por ambos os scripts antes de
- *    qualquer efeito (painel ou ponte). Falha fechada com motivo.
+ *    qualquer efeito (painel ou ponte): origem exata da lista, caminho, `action`, `post`, frame
+ *    de topo. Ele completa a fronteira caso o match pattern seja mais amplo. Falha fechada.
  *
  * Passar no predicado indica apenas a URL do editor Elementor no frame de topo. Não prova que o
  * Elementor carregou, qual provider está instalado nem que o Atomic está ativo.
  */
 
-export const EDITOR_MATCHES = [
-  'http://localhost/*wp-admin/post.php*',
-  'https://localhost/*wp-admin/post.php*',
-  'http://127.0.0.1/*wp-admin/post.php*',
-  'https://127.0.0.1/*wp-admin/post.php*',
-] as const;
+export const LAB_ORIGINS: readonly string[] = Object.freeze([
+  'http://127.0.0.1:8086',
+  'http://127.0.0.1:8087',
+  'http://localhost:8086',
+  'http://localhost:8087',
+]);
 
-export const ALLOWED_HOSTS: readonly string[] = ['localhost', '127.0.0.1'];
+export const EDITOR_MATCHES = [
+  'http://127.0.0.1:8086/*wp-admin/post.php*',
+  'http://127.0.0.1:8087/*wp-admin/post.php*',
+  'http://localhost:8086/*wp-admin/post.php*',
+  'http://localhost:8087/*wp-admin/post.php*',
+] as const;
 
 export type EditorPageRejection =
   | 'not-top-frame'
   | 'invalid-url'
   | 'protocol'
-  | 'host'
+  | 'origin'
   | 'credentials'
   | 'path'
   | 'action'
@@ -52,8 +62,9 @@ export function checkEditorPage(href: string, isTopFrame: boolean): EditorPageCh
   }
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return { ok: false, reason: 'protocol' };
-  if (!ALLOWED_HOSTS.includes(url.hostname)) return { ok: false, reason: 'host' };
   if (url.username !== '' || url.password !== '') return { ok: false, reason: 'credentials' };
+  // `URL.origin` normaliza esquema/host/porta (porta padrão some), então a comparação é exata.
+  if (!LAB_ORIGINS.includes(url.origin)) return { ok: false, reason: 'origin' };
   // WordPress pode estar em subdiretório; o arquivo precisa ser exatamente wp-admin/post.php.
   if (!url.pathname.endsWith('/wp-admin/post.php')) return { ok: false, reason: 'path' };
 
