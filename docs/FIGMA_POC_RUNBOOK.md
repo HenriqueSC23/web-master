@@ -1,83 +1,108 @@
 # Figma → Elementor Atomic — runbook e checkpoint da F1
 
-Atualizado em 2026-12-01 (America/Sao_Paulo). Frente Figma/Conversão, com preparação e F1 autorizadas. **Implementação não iniciada:** o preflight de quota encontrou 49% restantes na janela de cinco horas, abaixo do limite operacional aprovado. Este documento preserva o trabalho para continuidade pelo Claude Code com assinatura existente; não comprova conversão nem integração real.
+Atualizado em 2026-12-01 (America/Sao_Paulo). Frente Figma/Conversão, com preparação e F1 autorizadas. Executor desta unidade: Claude Code com assinatura claude.ai Pro (login confirmado pelo responsável no prompt da tarefa), sem API paga. **Unidade entregue:** CLI local e parser limitado de snapshot assistido, com diagnóstico e testes. **Isso não comprova conversão nem integração real:** nenhuma chamada ao Bridge, nenhum frame real e nenhuma importação Elementor foram executados. A F1 não está concluída.
 
 ## 1. Checkpoint desta frente
 
 | Campo | Estado verificado |
 | --- | --- |
 | Worktree | `C:\Users\henri\.codex\worktrees\8beb\web-master` |
-| Branch solicitada | `feat/poc-figma` |
-| Base | `afed06d`, recebida de `integration/fase-1` |
-| Arquivos de produto alterados | Nenhum; `packages/figma-import/` ainda não existe |
-| Entrega deste checkpoint | Somente este runbook; o hash da entrega consta no relatório Git da frente |
-| Quota no preflight | `get_usage_limits`: janela `primary` de 300 minutos, 51% usados / 49% restantes; semanal não determina a parada |
-| Reset informado pelo serviço | 2026-12-01 às 22:31:53, America/Sao_Paulo; não significa implementação agendada nem autorização para compra de créditos |
-| Executor de continuidade | Claude Code com assinatura existente, a ser assumido pela coordenação; login não verificado por esta frente |
-| Frame real | Ausente na entrada desta tarefa; nenhuma consulta de arquivo/frame executada nesta frente |
-| CLI e testes do importador | Não criados, não executáveis e não executados |
+| Branch | `feat/poc-figma`, base `67d805d` (merge de `integration/fase-1`) |
+| Pacote criado | `packages/figma-import/` (`@webmaster/figma-import`) |
+| Dependências | `@webmaster/contracts: workspace:*` (consumidor real de `parsePocComponent`), `zod 4.6.7`, dev `@types/node 24.19.4`; TypeScript/Vitest da raiz |
+| Lockfile | `pnpm-lock.yaml` intacto (instalação com `--lockfile=false`); a coordenação precisa consolidar o lockfile com o novo pacote |
+| Entrada real | Ausente: nenhum frame conectado; apenas fixture **sintética** rotulada |
+| Bridge/MCP | Nenhum MCP herdado ou usado nesta sessão; listener curinga não reavaliado |
+| Elementor | Não executado: saída não foi importada, renderizada, editada, salva nem reaberta |
 
-Regra aplicável: [AGENTS — Coordenação e trabalho paralelo](../AGENTS.md#coordenação-e-trabalho-paralelo) determina que, abaixo de 50% restantes da janela de cinco horas, a frente termine uma unidade segura, produza checkpoint e pare novas implementações Codex. A continuidade operacional está no [plano de execução](DEVELOPMENT_PLAN.md#quota-e-continuidade). Não é necessário pedir novamente aprovação da F1.
+Esta frente não altera [PROJECT_STATUS](PROJECT_STATUS.md), que é propriedade da coordenação. Ao integrar, a coordenação deve registrar a unidade entregue, o lockfile pendente e os bloqueios da seção 7; não classificar o módulo como homologado.
 
-Esta frente não altera [PROJECT_STATUS](PROJECT_STATUS.md), que é propriedade da coordenação. Ao integrar o checkpoint, a coordenação deve registrar ali a parada por quota, a ausência de CLI e a continuidade pendente; não classificar o módulo como entregue.
+## 2. Escopo e base documental
 
-## 2. Escopo autorizado para a continuidade
+Escrita restrita a `packages/figma-import/**` e a este arquivo. Contratos, raiz, lockfile, documentação de estado compartilhado, main e remotos ficam sob coordenação. A frente retorna um commit local para revisão; não faz merge ou push. Base: [README](../README.md), [decisões](DECISIONS.md), [estado](PROJECT_STATUS.md), [plano](DEVELOPMENT_PLAN.md), [Figma/Bridge](FIGMA_INTEGRATION.md), [casos da PoC](PROOF_OF_CONCEPT.md), [contratos](../packages/contracts/src/index.ts), [integração Elementor](ELEMENTOR_INTEGRATION.md) e [RF14](../SPEC.md#rf14--validação-visual-e-responsiva).
 
-Escrita restrita a `packages/figma-import/**` e a este arquivo. Contratos, raiz, lockfile, documentação de estado compartilhado, main e remotos ficam sob coordenação. A frente retorna um commit local para revisão; não faz merge ou push. Base documental obrigatória:
+## 3. Fontes primárias fixadas (consulta 2026-12-01)
 
-- [README](../README.md), [decisões](DECISIONS.md) e [estado](PROJECT_STATUS.md).
-- [Plano de execução](DEVELOPMENT_PLAN.md), [Figma/Bridge](FIGMA_INTEGRATION.md) e [casos da PoC](PROOF_OF_CONCEPT.md).
-- [Contratos existentes](../packages/contracts/src/index.ts), em especial `PocComponent` e `parsePocComponent`.
-- [Integração Elementor](ELEMENTOR_INTEGRATION.md) e [requisitos visuais RF14](../SPEC.md#rf14--validação-visual-e-responsiva).
+| Fonte | Versão/commit | O que fundamenta | Limite |
+| --- | --- | --- | --- |
+| [elementor/elementor](https://github.com/elementor/elementor/tree/ff43c6684968913dbbbeac1f3f6fd30ba8f74bc9) | `ff43c6684968913dbbbeac1f3f6fd30ba8f74bc9`, tag `4.5.0-latest-1796155799` (release marcada *latest* pela API GitHub em 2026-12-01) | Tipos `e-flexbox`, `e-heading`, `e-paragraph`, `e-button`; props `tag`/`title`/`paragraph`/`text` (`escaped-html`); classes locais `e-{id}-{hash}` com variante `desktop`/`state: null`; props de estilo e unidades | Fonte de repositório; não é a versão instalada em laboratório nem API pública de inserção. Há cadeia de migrações `html → html-v2 → html-v3 → escaped-html`: outra versão pode exigir outro formato |
+| Arquivos Elementor lidos | `modules/atomic-widgets/elements/{flexbox,atomic-heading,atomic-paragraph,atomic-button,atomic-image}/*.php`, `prop-types/{escaped-html,dimensions,html-v3}-prop-type.php`, `styles/style-schema.php`, `styles/size-constants.php`, `tests/elements-regression/tests/templates/atomic/e_*.json` | Os templates de regressão oficiais mostram a serialização real de widgets (`elType: widget`, `widgetType`, `version: "0.0"`, `editor_settings: []`) e documento (`version: "0.4"`) | Templates envolvem widgets em `container` clássico; raiz `e-flexbox` segue a [documentação de estrutura Atomic](https://developers.elementor.com/docs/data-structure/atomic-elements), que mostra aninhamento livre de elementos de layout |
+| [gethopp/figma-mcp-bridge](https://github.com/gethopp/figma-mcp-bridge/blob/17c62e44236aed32e1f180f35549287a7b17f253/plugin/src/main/serializer.ts) | `17c62e44236aed32e1f180f35549287a7b17f253` (declara 0.0.29) | Formato `SerializedNode` de `get_node`/`get_selection`/`get_design_context`: `styles.autoLayout`, `styles.padding`, fills com cor hex, campos de texto; `get_design_context` trunca em `depth` (padrão 2) com `childCount` | Instalação local é 0.0.22, não auditada contra esse commit |
 
-Objetivo pendente: CLI local assistida que consuma snapshots retornados pelo Bridge existente, normalize apenas o subconjunto necessário e gere um `PocComponent` com uma seção Elementor Atomic editável. Limitar a Auto Layout linear, texto, botão e imagem quando houver dados suficientes; diagnosticar recursos ausentes ou sem mapeamento. Sem árvore universal, screenshot de página como conteúdo, widget HTML gigante, backend comercial ou autenticação.
+Lacunas comprovadas no serializer fixado: não emite `layoutPositioning`, `layoutGrow`, `layoutAlign`, `layoutSizing*`, variáveis vinculadas nem bytes de imagem; omite `padding` quando todos os lados são 0 e filtra filhos invisíveis.
 
-## 3. Primeiro lote para o executor que assumir
+## 4. Unidade implementada
 
-1. Confirmar branch/base e propriedade de escrita; ler as instruções vigentes. Se o executor for Codex, consultar a janela de cinco horas antes de qualquer nova implementação; se for Claude, confirmar login da assinatura sem ativar API paga. Não iniciar outro executor nesta frente enquanto o anterior estiver escrevendo.
-2. Conferir Node 24 e pnpm pelas versões declaradas na raiz. Criar somente o pacote necessário, com `@webmaster/contracts: workspace:*` e dependências de teste/versionamento explícitas conforme a raiz; a coordenação consolida o lockfile. Não inventar comandos executáveis neste runbook antes de existirem e serem testados.
-3. Inventariar as ferramentas Bridge efetivamente disponíveis no executor e ler seus schemas. Sessões Claude não herdam automaticamente os MCPs do Codex. Preservar snapshots JSON locais já autorizados como alternativa de entrada assistida, sem instalar/forkar outro Bridge.
-4. Investigar fontes oficiais do Elementor Atomic e fixar a versão/commit consultado para os elementos e propriedades realmente gerados. Registrar data, caminhos e limites. Esta frente ainda não fez essa pesquisa de implementação; nomes de props não foram homologados. Fonte de branch não equivale a API pública ou versão instalada.
-5. Implementar parser de snapshot, diagnóstico, conversão restrita e CLI. Validar o pacote final com `parsePocComponent`; validação estrutural do contrato não demonstra que o documento renderiza no Elementor. Toda saída inicial mantém `evidence.status: unverified`.
-6. Criar fixtures sintéticas claramente rotuladas e testes Vitest de regras e rejeições; executar typecheck e testes. Anotar comandos reais, versões, resultado e caminhos de evidências neste documento, sem substituir testes reais por mocks de integração.
-7. Retornar commit e relatório para a coordenação, preservando bloqueios. Quando houver frame e laboratório, executar o fluxo real abaixo antes de qualquer alegação de conversão validada.
+### Entrada: snapshot assistido v1
 
-## 4. Entrada e diagnóstico a implementar
+Envelope estrito `webmaster.figma-assisted-snapshot` (`src/snapshot.ts`):
 
-Preservar proveniência explícita: ferramenta/opções, versão conhecida do par Bridge/plugin, data, arquivo e nó selecionados, caráter sintético ou real. Não presumir que a resposta resumida de `get_design_context` contenha todos os campos de `get_node`, estilos ou variáveis. Não inferir compatibilidade de snapshot sem examinar os dados reais serializados.
+- `provenance`: `kind` `synthetic` ou `bridge`, rótulo, data, ferramenta (`get_node`/`get_design_context`/`get_selection` ou `synthetic-fixture`) e opções, versões Bridge quando conhecidas, `fileKey` e seleção `{nodeId, confirmedBy}`. Sintético exige `synthetic-fixture` + `fixture`; Bridge exige ferramenta de leitura, `fileKey` e seleção confirmada pelo usuário.
+- `root`: nó no formato do serializer fixado. **Campos não emitidos por ele são rejeitados**, em vez de reconhecidos por suposição.
+- `annotations`: semântica indicada pelo usuário por nó (`heading` com nível 1–6, `paragraph`, `button`).
+- `assets`: arquivos locais por `nodeId`, caminho relativo e origem (`original`, `derived-export`, `manual`). Hash e MIME declarados pelo cliente não são aceitos.
+- `mobile`: `absent` ou `frame` (frame mobile ainda é recusado).
 
-O contrato atual aceita origem `synthetic`/`figma`/`elementor`, documento Elementor, assets relativos com SHA-256, tokens, requisitos e evidências. Ele não valida profundamente a árvore Elementor. Diagnóstico detalhado e metadados adicionais podem ficar em arquivo local ao lado do pacote, sem alterar o contrato compartilhado por conta própria. Registrar separadamente erros que impedem geração e perdas que exigem revisão manual.
+Limites do leitor: 2 MiB, UTF-8 válido, objeto JSON, 1000 nós, profundidade 24, 200 filhos por nó e 5000 caracteres por texto; nós e profundidade são medidos antes da validação de schema.
 
-| Dado | Regra e lacuna obrigatória |
-| --- | --- |
-| Auto Layout | Mapear apenas linear comprovado; denunciar ausência, posicionamento absoluto, layout não suportado e dados insuficientes |
-| Texto | Preservar conteúdo editável e propriedades suportadas; denunciar fonte/peso ausente, estilos mistos e semântica inferida |
-| Botão | Exigir indicação assistida quando semântica/ação não estiverem presentes; não inventar URL ou navegação |
-| Imagem | `imageHash` ou screenshot não é arquivo original; listar originais não recuperados e distinguir derivado autorizado |
-| Assets | Caminhos relativos seguros, bytes e hash conferidos, limites e formatos; nenhuma URL temporária/privada como mídia final |
-| Fontes | Listar famílias/pesos e binários não fornecidos; não presumir licença ou extrair fonte do sistema |
-| Tokens | Preservar apenas valores/vínculos disponíveis; registrar aliases/modos/definições ausentes |
-| Mobile | Referência ausente resulta em adaptação declarada, nunca reprodução de um frame inexistente |
-| Não suportado | Listar nós/propriedades ignorados e impacto; não achatá-los silenciosamente em imagem ou HTML |
+### Mapeamento comprovado em fonte (não em laboratório)
 
-Testes pendentes devem cobrir mapeamento linear e conteúdo editável, campos ausentes, preservação da origem sintética, diagnósticos de fontes/assets/mobile, nós e estruturas sem suporte, limites de entrada e caminhos inválidos. Validar que `lab-verified` nunca nasce automaticamente de geração ou aprovação do schema.
+| Figma (serializer) | Saída Atomic | Regras |
+| --- | --- | --- |
+| `FRAME`/`COMPONENT`/`INSTANCE` com `autoLayout` `HORIZONTAL`/`VERTICAL` | `e-flexbox` | `flex-direction`, `justify-content`, `align-items`, `gap` (exceto `SPACE_BETWEEN`), `padding` sempre explícito (o base style do `e-flexbox` tem 10px), fundo sólido, raio uniforme |
+| `TEXT` anotado `heading` | `e-heading` com `tag` h1–h6 | Conteúdo escapado como `escaped-html`; quebras viram `<br>` |
+| `TEXT` sem anotação ou `paragraph` | `e-paragraph` | Sem anotação gera aviso `semantic-inferred` |
+| Frame com Auto Layout e um único `TEXT`, anotado `button` | `e-button` | Fundo, padding, raio e tipografia; sem `link`/ação inventados |
+| Tipografia | `font-family`, `font-weight` (100–900), `font-size` px, `line-height` px/%, `letter-spacing` px/em, `text-align`, `text-decoration`, cor | Itálico inferido do nome do estilo é informado |
 
-## 5. Fluxo real, dependente de ambiente e frame
+Recusa geração (erro): grid, wrap, frame sem Auto Layout, tipos sem mapeamento (vetor, grupo, elipse etc.), **qualquer fill de imagem**, subárvore truncada (`childCount`), estilos de texto mistos, texto vazio/ausente, anotação inválida ou órfã, raiz não container, seleção divergente da raiz, frame mobile, asset inválido ou sem nó de imagem, id inválido e rejeição pelo contrato compartilhado.
 
-1. A coordenação valida restrição do transporte Bridge ao host e compatibilidade servidor/plugin antes de usar dados privados. O listener curinga documentado não foi corrigido ou reavaliado nesta frente. Não expor MCP por túnel, internet ou VPS.
-2. O usuário indica URL e conecta arquivo/frame próprio autorizado. Consultar ferramentas de leitura presentes, escolher explicitamente arquivo/nó e guardar snapshot limitado na área local ignorada. Lista vazia não comprova acesso. Não alterar o original Figma.
-3. Recuperar dados/estilos/variáveis e assets somente por capacidades comprovadas. Registrar lacunas, licenças e o que foi fornecido manualmente; screenshot serve de referência visual, sem substituir conteúdo editável.
-4. Executar a CLI quando implementada e revisar pacote/diagnóstico. Saída não renderizada permanece `unverified`. Guardar dados privados e evidências locais fora dos commits.
-5. Entregar pacote à frente Extensão/Elementor. Importar em laboratório com versões exatas e capacidades conhecidas, com mídia/fontes persistidas no WordPress. Testar edição pelo painel nativo, salvar/reabrir, transporte e independência. Não escrever `_elementor_data` diretamente.
-6. Comparar geometria, tipografia, cores, mídia e responsividade com a referência nas larguras da PoC, além de foco, teclado, semântica, contraste e reduced motion aplicáveis. Registrar adaptações e casos não executados.
-7. Associar resultados aos casos T03–T08 e T11–T18 de [PROOF_OF_CONCEPT](PROOF_OF_CONCEPT.md#7-casos-de-teste), em especial T14. Resultados Free, PRO Elements e Pro oficial são separados; ausência de laboratório/Pro não vira sucesso presumido.
+Perdas reportadas (aviso, exigem revisão): efeitos, strokes, opacidade de camada, rotação, blend, raios por canto, fills não sólidos/múltiplos, tamanho fixo não emitido, alinhamento vertical de texto, referência de estilo sem definição, fontes sem binário/licença, mobile ausente, lacunas do serializer e versão Bridge não auditada.
 
-## 6. Evidências e bloqueios deste checkpoint
+**Imagem:** o `e-image` exige mídia do WordPress (`image-src` com id/URL do site, conforme template oficial). `imageHash` ou screenshot não é o arquivo original. O CLI verifica o arquivo local fornecido: contenção de caminho e symlink, arquivo regular, até 10 MiB, MIME por assinatura PNG/JPEG/WebP, SVG recusado e SHA-256 calculado. Mesmo assim, recusa o payload até o adaptador da frente Extensão fazer upload e remapeamento.
 
-Executado nesta frente: leitura das instruções/documentos/contratos; inspeção local de `git status --short --branch`, `git log -3 --oneline` e arquivos de configuração; consulta de quota; criação de `feat/poc-figma`; preparação deste documento. As verificações documentais e o commit devem constar no relatório final com seus resultados reais.
+### Saída
 
-Verificação documental local executada com Python, sem instalar ferramenta: 13 links locais/âncoras válidos, nenhum fence aberto ou caractere de substituição. Nova consulta após o lote documental: 57% usados / 43% restantes na janela de 300 minutos, mantendo a parada de implementação.
+- `<id>.diagnostic.json`, sempre: status `generated-unverified` ou `refused`, `elementorExecution: not-executed`, SHA-256/bytes/nós/profundidade da entrada, proveniência, commits das fontes, erros/avisos/info por nó, mapeamento e faltas (fontes, imagens, mobile, semântica inferida, referências de token).
+- `<id>.component.json`, somente sem erros: `PocComponent` validado por `parsePocComponent`, família `atomic`, provider `free`, `features` com os tipos usados, `tokens: {}`, `assets: []` e `evidence.status: unverified`. `lab-verified` nunca é gerado.
+- Não sobrescreve arquivos sem `--force`; `--id` inválido nunca vira nome de arquivo.
 
-Não executado: pesquisa nova de fonte oficial Atomic; chamadas Bridge; extração de frame/assets; implementação de parser/conversor/CLI; instalação de dependências; testes Vitest/typecheck; importação Elementor; verificação visual; persistência/independência; autenticação Claude; mudança de configuração Bridge; deploy.
+## 5. Comandos executados e resultados
 
-Bloqueios para concluir o módulo: executor disponível conforme política de quota; pesquisa e implementação Atomic pendentes; frame Figma autorizado ainda não conectado na entrada; transporte Bridge a validar antes de conteúdo privado; laboratório real e evidências sob coordenação. O checkpoint não fecha F1 nem solicita avanço de fase.
+Node 24.11.1; pnpm 12.25.1 pela distribuição local pinada (`node <worktree-integração>/.local/tools/pnpm-12.25.1/package/bin/pnpm.mjs`). Shim global Corepack não usado.
+
+```text
+pnpm install --ignore-scripts --lockfile=false   # 41 pacotes reutilizados; hash de pnpm-lock.yaml inalterado
+pnpm --filter @webmaster/figma-import typecheck  # tsc --noEmit: sem erros
+pnpm --filter @webmaster/figma-import test       # 2 arquivos; 52 passaram, 1 ignorado
+pnpm --filter @webmaster/contracts test          # 7 passaram (inalterado)
+node src/cli.ts convert --input src/fixtures/synthetic-hero.snapshot.json --out <tmp>
+  # generated-unverified: 0 errors, 8 warnings, 4 info; exit 0
+  # repetição sem --force: exit 1 (recusa sobrescrever); URL como --input: exit 1
+```
+
+Teste ignorado: rejeição de symlink que escapa do diretório. O Windows desta máquina não permite criar symlink sem privilégio, e o teste se marca como *skipped*, não aprovado. A contenção por `realpath` está implementada, mas esse caminho não foi exercitado aqui.
+
+Os testes do CLI executam processo Node real, com type stripping, sobre arquivos temporários. A fixture `src/fixtures/synthetic-hero.snapshot.json` (SHA-256 `dc50fdaf…3b8d1c`) é sintética e não foi extraída do Figma. A imagem PNG 1×1 dos testes também é gerada.
+
+## 6. Fluxo real, dependente de ambiente e frame
+
+1. A coordenação valida restrição do transporte Bridge ao host e compatibilidade servidor/plugin antes de usar dados privados. Não expor MCP por túnel, internet ou VPS.
+2. O usuário indica arquivo/frame próprio autorizado. Ler com `get_node` (preferível a `get_design_context`, que trunca), escolher explicitamente `fileKey`/`nodeId` e montar o envelope com `kind: bridge`, versões e seleção confirmada. Guardar snapshot e assets em área local ignorada (`/.local/` ou `/tmp/`), fora dos commits. Não alterar o original.
+3. Anotar semântica de títulos e botões. Fornecer assets autorizados como arquivos locais e registrar licenças fora do pacote.
+4. Executar `node packages/figma-import/src/cli.ts diagnose|convert`. Revisar erros e perdas; corrigir na cópia autorizada, não no original.
+5. Entregar o pacote à frente Extensão/Elementor. Importar em laboratório com versões exatas, testar edição, salvar/reabrir, mídia/fontes persistidas e independência, sem escrever `_elementor_data`. Conferir se a versão instalada usa `escaped-html` (ver seção 3).
+6. Comparar visual/responsividade e acessibilidade conforme T03–T08 e T11–T18 de [PROOF_OF_CONCEPT](PROOF_OF_CONCEPT.md#7-casos-de-teste), em especial T14. Free, PRO Elements e Pro oficial são resultados separados.
+
+## 7. Limitações e bloqueios
+
+- Nenhum dado real: o formato Bridge foi conferido no código do commit fixado, não em resposta da instalação 0.0.22. O primeiro snapshot real pode revelar diferenças; nesse caso o leitor rejeitará os campos, sem adivinhar.
+- Saída Atomic estruturalmente baseada em fonte; a renderização, edição e o readback no Elementor não foram testados. `isInner: false` em flexbox aninhado e raiz `e-flexbox` sem container clássico seguem a documentação, mas não foram observados em export real.
+- Somente variante `desktop`; mobile é adaptação a fazer, não reprodução. Tamanhos fixos não são emitidos.
+- Imagens, SVG, bordas, sombras, grid, wrap, posicionamento absoluto e rich text misto estão fora desta unidade e recusam geração ou viram perda declarada.
+- Tokens/variáveis: o serializer não traz vínculos; `tokens` permanece vazio.
+- Bloqueios do módulo: frame Figma autorizado conectado; transporte Bridge restrito; laboratório Elementor; consolidação do lockfile pela coordenação.
+
+## 8. Próxima unidade sugerida
+
+Com frame autorizado e Bridge restrito: capturar um snapshot real com `get_node`, comparar campo a campo com o serializer fixado e ajustar o leitor somente com essa evidência. Sem frame: a frente Extensão pode importar o pacote sintético em laboratório Free para verificar estrutura, edição e readback. Depois, mapear bordas/sombras já evidenciadas nos templates oficiais e definir o contrato de remapeamento de mídia com a frente Extensão.
