@@ -119,3 +119,9 @@ python infra/poc/test_snapshot.py
 Usar `--lab-dir` somente com o checkout operacional que já possui os segredos. Sem ele, o diretório `infra/poc` do script é usado. Serializar a captura com testes de navegador/escritas no editor: os sites ficam brevemente indisponíveis. Arquivos SQL, arquivos WordPress (inclusive configuração privada) e o manifesto ficam em `.local/snapshots/<UTC>/`, ignorados. Não publicar esses artefatos.
 
 Captura real `20261201T225052740415Z`: código zero, quatro artefatos (SQL e tar.gz de cada site), hashes conferidos, headers MariaDB e presença do WordPress no tar confirmados, gzip verificado sem extração. Os quatro serviços retornaram saudáveis na primeira tentativa. Quatro testes Python, sem Docker real, cobrem repetição limitada de recuperação após timeout, falha limitada e recusa de cleanup de helper alheio. **Restauração não ensaiada**; integridade e captura não certificam restore. CLI externa, processo morto à força ou host interrompido ainda podem exigir recuperação manual do projeto.
+
+## Renovação do snapshot — 2026-12-02
+
+Antes de retomar a hero pelo Claude, os quatro contêineres existentes do projeto `webmaster-poc` foram iniciados; não houve novo bootstrap nem novos segredos. A coordenação executou `python infra/poc/snapshot.py capture --lab-dir <checkout operacional>/infra/poc` pela integração.
+
+Snapshot privado `20261202T204237873985Z`: quatro artefatos SQL/arquivos, captura completa e quatro serviços saudáveis após a primeira tentativa de recuperação. Preserva a página25 da hero e biblioteca de fontes32 anteriores à adaptação. Backup e manifesto continuam em `infra/poc/.local/snapshots/` do checkout operacional, ignorados; não publicar esses dados. Restore ainda não ensaiado. A nova captura não implica repetição dos testes unitários Python do lote anterior.

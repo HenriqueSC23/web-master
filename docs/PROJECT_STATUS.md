@@ -1,12 +1,12 @@
 # WebMaster — estado do projeto
 
-Atualizado em 2026-12-01, America/Sao_Paulo. Progresso observado; requisitos em [SPEC](../SPEC.md), decisões em [DECISIONS](DECISIONS.md) e sequência no [plano aprovado](DEVELOPMENT_PLAN.md).
+Atualizado em 2026-12-02, America/Sao_Paulo. Progresso observado; requisitos em [SPEC](../SPEC.md), decisões em [DECISIONS](DECISIONS.md) e sequência no [plano aprovado](DEVELOPMENT_PLAN.md).
 
 ## Estado atual
 
 **Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT de diagnóstico, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
 
-**F1 não está concluída.** Inserção/captura nativas, mídia/tokens, salvar/reabrir, independência, comparação visual e frame Figma real permanecem sem validação. Nenhum caso T01–T19 foi integralmente aprovado. O recorte de diagnóstico/foco/fechamento do painel passou nas quatro combinações reais, com cobertura parcial de T01/T02/T18; testes unitários não fecham esse gate.
+**F1 não está concluída.** A hero real extraída pelo Bridge já tem montagem Atomic assistida, mídia/fontes locais, adaptação responsiva, save/reabertura e edição de texto com undo/redo no laboratório B. Isso não prova inserção pelo botão/clipboard da extensão, captura, globals, transporte entre sites ou a matriz completa. Nenhum caso T01–T19 foi integralmente aprovado em toda a matriz. O painel passou no recorte Chrome/Edge × Free/PRO Elements; a hero foi exercitada em Chrome/B. [Prova e limites](../apps/extension/ASSISTED_HERO.md).
 
 O briefing vigente é SaaS comercial + extensão principal + Atomic First. As recomendações antigas contraditórias foram superadas por decisões explícitas do responsável.
 
@@ -24,7 +24,7 @@ As entregas foram revisadas e integradas por squash, preservando as branches das
 
 Foram usadas até três sessões Claude simultâneas, com papéis e áreas separados, permissões em modo auto e sem bypass. API paga, créditos extras e overage não foram ativados; os eventos observados indicaram `isUsingOverage: false`. A última consulta Codex deste lote encontrou 12% restantes. **A revisão nativa foi interrompida quando o Claude atingiu 100% da janela de cinco horas**, com reset informado às23h50 de 2026-12-01 (America/Sao_Paulo); nenhuma correção funcional dessa revisão foi concluída. A disponibilidade do executor é consultada na retomada; não existe monitoramento fora de um coordenador ativo.
 
-## Retomada GPT autorizada — lote atual
+## Retomada GPT autorizada — lote de 2026-12-01
 
 O responsável autorizou continuar a F1 usando GPT/Codex até 100% da janela de cinco horas enquanto Claude não estiver disponível; exceção registrada em AGENTS/plano/decisões (`9793d66`). Sem reset, crédito extra, overage ou API paga. O preflight encontrou 98% restante e a última consulta antes da integração final encontrou 30%. As três frentes Codex retomaram os mesmos worktrees, sem escritor Claude ativo. A interrupção descrita acima pertence ao lote anterior.
 
@@ -56,13 +56,15 @@ pnpm --filter @webmaster/extension build
 | Pacote/verificação | Resultado |
 | --- | --- |
 | Contratos | 123 testes aprovados |
-| Extensão | 150 testes aprovados em lógica e DOM simulado |
+| Extensão | 177 testes aprovados; lógica, DOM simulado e helpers assistidos |
 | Importador | 92 aprovados, 2 ignorados por privilégio Windows de symlink de arquivo; hard links e junções exercitados |
-| Total dos pacotes | **365 aprovados e 2 ignorados**, 14 arquivos de testes |
+| Total dos pacotes | **392 aprovados e 2 ignorados**; execução integrada de 2026-12-02 |
 | QA independente | 9 testes normais aprovados, 0 falhas esperadas, 3 arquivos; typecheck aprovado |
 | Recuperação/ownership do backup | 4 testes Python aprovados, sem Docker nesses testes unitários |
 | Typecheck dos três pacotes | Código zero |
 | Build WXT + gate de manifest | Código zero; permissões vazias e origens de laboratório conferidas |
+
+Reexecutados em 2026-12-02: 392 testes de pacotes aprovados/2 ignorados, nove QA, typechecks e build/gate. Os quatro testes Python de backup pertencem ao lote anterior, com código inalterado; não foram repetidos nesta unidade.
 
 A primeira tentativa de testes num checkout limpo falhou por ausência de `.wxt/tsconfig.json`; `prepare:wxt` gerou os tipos e a sequência completa acima passou. Essa preparação foi incluída nos comandos do README. Um teste ignorado não é aprovação. A instalação com `--frozen-lockfile --ignore-scripts` também passou após consolidar o lockfile. A checagem documental do lote anterior conferiu 20 Markdown e 99 links/âncoras locais, sem erros; diff/whitespace aprovado e as seis senhas geradas do laboratório não aparecem nos arquivos versionados.
 
@@ -101,7 +103,7 @@ Na F0, a pasta inicial não tinha Git; o responsável autorizou inicialização,
 
 ## Próximas ações autorizadas
 
-Continuar F1: após a unidade de painel concluída no recorte atual, investigar clipboard/comando nativo com fixture exportada do editor, validar captura, globals/mídia, salvar/reabrir e independência. Fazer snapshot dos volumes antes de escritas de teste. Obter frame próprio autorizado e restringir Bridge para T14. Registrar casos completos e falhas reais no relatório, sem mocks substituindo editor.
+Próxima unidade proposta da F1: transporte nativo pela extensão/clipboard com fixture exportada do editor, captura, remapeamento de mídia/globals e conflitos. A hero autorizada e o Bridge local já foram usados; ampliar a prova assistida não equivale a homologar o transporte. Registrar matriz, segurança e falhas reais. Encerrado este módulo da hero, apresentar o resultado ao responsável e aguardar a próxima unidade, preservando autorizações posteriores.
 
 Ao fechar F1, apresentar evidências e aguardar aprovação para F2. Não reabrir decisões já aprovadas. Login Google com convites pertence à F2; não há auth/banco comercial neste lote.
 
@@ -129,4 +131,18 @@ Checagem documental deste lote: 23 arquivos Markdown e 127 links/âncoras locais
 
 O responsável forneceu o frame281:78 e solicitou implementação de sua hero usando especificamente o Bridge. O documento está conectado. O listener foi restringido e verificado em127.0.0.1:1994 antes da extração; hero281:79 e referência foram lidas, assets originais recuperados com SHA-1 correspondente e exports derivados separados. [Registro do experimento](FIGMA_HERO_TEST.md). A restrição anterior pendente foi resolvida para este listener local, sem auditoria de toda a instalação/plugin.
 
-A montagem nativa assistida no laboratório B está em execução pela frente Extensão. Não há ainda resultado validado de render/persistência desta hero neste registro. Arquivos Neue Machina licenciados continuam pendentes; snapshots/assets permanecem privados e ignorados. F1 não concluída.
+A montagem inicial de 33 Atomic foi ampliada para 42 elementos com nove grupos semânticos e variantes nativas. Dez imagens e Neue Machina 400/800 persistem no WordPress B; o responsável confirmou possuir licença e autorizou mantê-las na biblioteca. A autorização não é licença de redistribuição pública. Dados/fontes/assets continuam privados e ignorados.
+
+## Retomada Claude — hero e revisão em 2026-12-02
+
+O responsável pediu continuar pelo Claude. Claude Code 2.1.278 autenticado via `claude.ai`/Pro executou a implementação; uma segunda sessão Claude revisou os commits fixos do baseline. Eventos consultados: janela disponível e `isUsingOverage:false`; sem API paga, reset ou crédito extra. A coordenação revisou, integrou em `6b610e6` e executou a regressão no checkout integrado.
+
+Backup privado anterior à nova mutação: `20261202T204237873985Z`, quatro artefatos SQL/arquivos, completo e quatro serviços saudáveis após recuperação; restore não ensaiado. Página 5 (baseline), página 25 (hero) e biblioteca de fontes 32 preservadas. Somente a própria raiz identificada da página 25 foi substituída por comandos nativos de delete/import; Publish por clique real, save/reabertura e frontend verificados. Sem `_elementor_data` direto, widget HTML, screenshot como conteúdo ou alteração no Figma original.
+
+Oito larguras (390, 767, 768, 1024, 1025, 1280, 1440 e 1920 px) foram medidas após salvar/reabrir. A coordenação repetiu o frontend anonimamente: sete controles/foco, dez imagens locais e dois pesos de fonte em cada largura, sem rolagem horizontal ou corte de texto/controle. Menus têm piso de 12 px no desktop; tablet/mobile usam 14 px. O excesso vertical dos glifos nas caixas de entrelinha curta não produz corte nos casos medidos. [Repetição coordenadora](../apps/extension/evidence/coordinator-hero-2026-12-02.json).
+
+[Prova responsiva sanitizada](../apps/extension/evidence/responsive-hero-2026-12-02.json) e [método detalhado](../apps/extension/ASSISTED_HERO.md). O resultado nativo é limitado ao Chrome headless/B (Core + PRO Elements 4.4.2). Mobile/tablet são adaptações declaradas. A fidelidade integral, contraste/alternativas de imagem e a matriz Free/Edge/Pro oficial continuam pendentes. Destinos dos botões não vieram no design; não foram inventados.
+
+A edição de texto do CTA pelo controle nativo, undo/redo, save/reabertura e restauração do texto foram observadas. T05 segue parcial sem gap/tipografia pelos controles; T11 não prova undo/redo da inserção. Abrir o painel persistiu um link vazio sem URL na prova inicial; a reimportação responsiva posterior removeu esse resíduo. Não houve promessa de hash da árvore inalterado.
+
+Q10/Q11 do helper e divergências de evidência foram revisados neste lote; resolução e testes constam no [relatório](POC_TEST_REPORT.md). A tentativa legada ao Google Fonts foi bloqueada, enquanto os pesos locais carregaram; não foi demonstrada dependência operacional desse domínio. Inserção pela extensão, captura, globals e remapeamento entre sites continuam pendentes. F1 e os gates posteriores permanecem abertos.

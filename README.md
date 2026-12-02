@@ -2,7 +2,7 @@
 
 SaaS comercial para criar sites com uma biblioteca própria de componentes, templates, design systems e recursos reutilizáveis. O primeiro produto é **WebMaster Elementor**: plataforma web central, extensão Chromium integrada ao editor e fluxo assistido Figma → Elementor Atomic.
 
-**Estado em 2026-12-01:** Fase 0 concluída e plano de execução aprovado. Preparação operacional e Fase 1 — PoC local em andamento na branch de integração, com contratos e frentes isoladas. A plataforma comercial, autenticação e banco SaaS permanecem fora desta fase. O remoto é [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master); main recebe somente entregas aprovadas.
+**Estado em 2026-12-02:** Fase 0 concluída e plano de execução aprovado. Preparação operacional e Fase 1 — PoC local em andamento na branch de integração, com contratos e frentes isoladas. A plataforma comercial, autenticação e banco SaaS permanecem fora desta fase. O remoto é [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master); main recebe somente entregas aprovadas.
 
 ## Decisões já aprovadas
 
@@ -69,10 +69,10 @@ pnpm test:poc
 pnpm typecheck:poc
 ```
 
-No checkout integrado: **365 testes de pacotes aprovados, 2 ignorados**, mais 9 testes de QA e 4 de backup aprovados, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
+No checkout integrado: **392 testes de pacotes aprovados, 2 ignorados**, mais 9 testes de QA aprovados e 4 de backup do lote anterior, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
 
 Carregar `apps/extension/.output/chrome-mv3` como extensão local no navegador de teste. Ela só atua nos editores dos laboratórios 8086/8087 e abre pelo ícone. Não há inserção/captura habilitada. CLI e formato de snapshot: [runbook Figma](docs/FIGMA_POC_RUNBOOK.md). Bootstrap e operação dos dois WordPress: [laboratório](docs/POC_LAB.md). Credenciais não são versionadas.
 
 ## Continuidade
 
-A F1 segue em andamento pelo [plano aprovado](docs/DEVELOPMENT_PLAN.md). Claude Code Pro foi autenticado e retomou as três frentes após o limiar Codex; com Claude indisponível, o responsável autorizou continuar GPT até100% da janela de cinco horas. Laboratórios Free e Free + PRO Elements estão ativos; Pro oficial exige homologação própria. O painel passou na matriz Chrome/Edge × Free/PRO Elements, incluindo foco, teclado, fechamento e remoção ([evidências](apps/extension/NATIVE_PANEL.md)). Três regressões de segurança/foco foram corrigidas e verificadas independentemente; snapshot privado capturado, sem restore ensaiado. Inserção/captura, mídia/tokens, persistência/independência e frame real Figma continuam pendentes. O Bridge ainda precisa de transporte restrito antes de dados privados. Não há plataforma comercial nem MVP concluído.
+A F1 segue em andamento pelo [plano aprovado](docs/DEVELOPMENT_PLAN.md). Claude Code Pro retomou a implementação e a revisão em 2026-12-02, pela assinatura existente. O painel passou na matriz Chrome/Edge × Free/PRO Elements ([evidências](apps/extension/NATIVE_PANEL.md)). A hero real do Figma Bridge foi montada com elementos Atomic, imagens/fontes locais e adaptação responsiva salva/reaberta no laboratório B; edição de texto e undo/redo foram exercitados ([prova e limites](apps/extension/ASSISTED_HERO.md)). Clipboard/botão de inserção da extensão, captura, globals, transporte entre sites e a matriz completa da hero continuam pendentes. Snapshot privado renovado; restore ainda não ensaiado. Não há plataforma comercial nem MVP concluído.

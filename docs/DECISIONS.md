@@ -49,13 +49,13 @@ O responsável também aprovou: coordenação neste chat; três frentes isoladas
 
 Não é necessário implementar login, billing ou futura IA para executar a PoC sem backend. Demais gates de aprovação permanecem.
 
-## Fatos locais e informações ainda necessárias
+## Fatos locais e informações ainda necessárias — atualização F1 em 2026-12-02
 
-- Bridge instalado declara versão 0.0.22; upstream consultado declara 0.0.29. Não houve atualização, fork ou alteração da configuração.
-- Consulta de arquivos conectados retornou lista vazia. Precisa de Figma Desktop/plugin e um frame real autorizado para F1.
-- Código local e listener observado não restringem a porta 1994 a loopback. Não houve teste de acessibilidade pela internet; restringir transporte/firewall antes da PoC com dados privados.
+- Bridge instalado 0.0.22, sem atualização/fork. Ajuste local reversível e helper restringiram o listener a 127.0.0.1 antes da extração; conferir bind real em cada nova sessão. [Registro](FIGMA_HERO_TEST.md).
+- A consulta inicial vazia foi superada: arquivo conectado e hero 281:79 do frame 281:78 fornecido pelo responsável foram lidos pelo Bridge, sem modificar original.
+- Listener do experimento confirmado em loopback; isso não autentica clientes locais nem comprova segurança de toda a instalação. Não houve exposição pública/túnel/firewall novo.
 - VPS fornecida por prints: 1 vCPU, 4 GB RAM, 50 GB disco, Ubuntu 24.04 LTS, Campinas, backup semanal. Serviços concorrentes, Docker/proxy existentes, destino de backup externo e custo de renovação não foram verificados.
-- Precisamos escolher laboratórios WordPress, versões Elementor/Core/Pro, tema/PHP e permissões de edição/mídia; não solicitar senhas em documentos do repositório.
+- Laboratórios locais Free e Free + PRO Elements 4.4.2 registrados em [POC_LAB](POC_LAB.md). Pro oficial continua pendente. Segredos ficam fora do Git; não solicitar senhas em documentos.
 - Definir direitos de uso/redistribuição do primeiro acervo, domínio/subdomínios e responsável operacional antes de publicar conteúdo real.
 
 ## Propostas anteriores superadas
