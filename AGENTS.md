@@ -49,7 +49,7 @@ MVP inclui conversão assistida Figma, captura pessoal, coleções, projetos/tok
 - Arquivo final contém bytes efetivamente validados, com chave nova imutável; staging e publicação idempotentes e reconciliáveis. Arquivos privados nunca viram públicos por conhecer o caminho.
 - Assets, fontes, estilos e dependências necessários devem persistir no WordPress. URLs privadas/temporárias ou API WebMaster no frontend final reprovam independência.
 - Não escrever `_elementor_data` diretamente nem manipular só o DOM renderizado para simular elementos reais. APIs internas ficam em adaptadores com detecção/testes por capacidade.
-- MCP local nunca deve ser exposto à internet. A instalação inspecionada do Bridge usa listener curinga; não presumir loopback pelo comportamento de uma versão upstream. Tratar antes de usar dados privados na PoC, sem alterar configuração durante F0.
+- MCP local nunca deve ser exposto à internet. O Bridge instalado0.0.22 usava listener curinga; na F1 recebeu ajuste local reversível para127.0.0.1 e helper temporário, ver docs/FIGMA_HERO_TEST.md. Confirmar o bind real antes de cada nova extração; atualização/reinício pode mudar o estado. Bind local não é autenticação de clientes. Usar o Bridge conforme pedido do responsável, sem trocar pelo MCP oficial por conveniência.
 - Não enviar designs/dados de cliente à IA sem necessidade e consentimento aplicável. Não incluir segredos, arquivos privados ou assets pagos em logs, fixtures e commits.
 
 ## Figma, conversão e previews

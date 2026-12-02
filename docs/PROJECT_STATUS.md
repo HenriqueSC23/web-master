@@ -124,3 +124,9 @@ Verificação integrada final: frozen-lockfile, 365 testes de pacotes aprovados/
 Próxima unidade: fixture Atomic produzida pelo editor real e fluxo nativo de clipboard/inserção, com guardas semânticas/capacidades antes de escrever. Snapshot inicial disponível; renovar conforme os dados mudarem. Mídia/globals, persistência/independência e frame Figma real continuam pendentes. Sem avanço F2.
 
 Checagem documental deste lote: 23 arquivos Markdown e 127 links/âncoras locais válidos; sem fences/encoding/conflitos. Nenhuma das seis senhas geradas do laboratório aparece nos arquivos versionados. Perfis, backups e dados brutos continuam ignorados.
+
+## Novo caso real — hero por Figma Bridge
+
+O responsável forneceu o frame281:78 e solicitou implementação de sua hero usando especificamente o Bridge. O documento está conectado. O listener foi restringido e verificado em127.0.0.1:1994 antes da extração; hero281:79 e referência foram lidas, assets originais recuperados com SHA-1 correspondente e exports derivados separados. [Registro do experimento](FIGMA_HERO_TEST.md). A restrição anterior pendente foi resolvida para este listener local, sem auditoria de toda a instalação/plugin.
+
+A montagem nativa assistida no laboratório B está em execução pela frente Extensão. Não há ainda resultado validado de render/persistência desta hero neste registro. Arquivos Neue Machina licenciados continuam pendentes; snapshots/assets permanecem privados e ignorados. F1 não concluída.
