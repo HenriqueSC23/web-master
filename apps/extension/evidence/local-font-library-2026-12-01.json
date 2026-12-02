@@ -1,6 +1,7 @@
 {
   "date": "2026-12-01",
-  "license": "user-confirmed-commercial-web-use",
+  "license": "user-confirmed-license-keep-in-library",
+  "licenseBasis": "Responsavel declarou no chat da frente: \"possuo licenca, pode manter na biblioteca\". Nenhum escopo de uso alem disso foi declarado ou inferido.",
   "library": {
     "provider": "pro-elements",
     "coreVersion": "4.4.2",
@@ -79,6 +80,87 @@
         "sameOrigin": true,
         "expectedBytesMatch": true
       }
-    ]
+    ],
+    "externalFontAttempt": {
+      "origin": "https://fonts.googleapis.com",
+      "blocked": true,
+      "localWeightsLoadedWithoutIt": true,
+      "note": "Tentativa legada observada e bloqueada; os pesos locais carregaram sem essa conexao. Nao e dependencia operacional observada neste render; a origem da tentativa nao foi isolada."
+    },
+    "viewportsAfterFonts": {
+      "source": "private .local/hero/independent-render.json (same post-font run, 2026-12-01 22:16 -03)",
+      "metric": "clippedButtons = buttons with left<0 or right>innerWidth; root still had overflow:hidden, so scrollWidth equal to width did not prove absence of clipping",
+      "observed": [
+        {
+          "width": 1920,
+          "scrollWidth": 1920,
+          "clippedButtons": 0
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "clippedButtons": 2
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "clippedButtons": 6
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "clippedButtons": 7
+        }
+      ],
+      "supersededBy": "evidence/responsive-hero-2026-12-02.json"
+    },
+    "keyboardAfterFonts": {
+      "viewport": 1920,
+      "labels": "region role derived by matching the focused element position to the saved button geometry; design text omitted",
+      "order": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "tag": "BUTTON",
+          "outline": "auto 1px"
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "tag": "BUTTON",
+          "outline": "auto 1px"
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "tag": "BUTTON",
+          "outline": "auto 1px"
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "tag": "BUTTON",
+          "outline": "auto 1px"
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "tag": "BUTTON",
+          "outline": "auto 1px"
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "tag": "BUTTON",
+          "outline": "auto 1px"
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "tag": "BUTTON",
+          "outline": "auto 1px"
+        }
+      ]
+    }
   }
 }

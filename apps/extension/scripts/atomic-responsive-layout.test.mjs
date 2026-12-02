@@ -107,3 +107,54 @@ test('generated group ids never collide with existing ids', () => {
   assert.equal(root.elements[0].id, 'c0ffee01');
   assert.throws(() => buildResponsiveLayout(sample(), plan(), { idFactory: () => 'aaaaaaa1' }), /unique id/);
 });
+
+const custom = value => ({ $$type: 'size', value: { size: value, unit: 'custom' } });
+// Evaluates the only custom form the helper may emit, to check what it resolves to at a viewport width.
+const resolve = (prop, viewport) => {
+  const match = /^max\((\d+(?:\.\d+)?)px, (\d+(?:\.\d+)?)vw\)$/.exec(prop.value.size);
+  assert(match, `unexpected custom size ${prop.value.size}`);
+  return Math.max(Number(match[1]), Number(match[2]) * viewport / 100);
+};
+
+test('minFontPx emits a strict max(px, vw) floor that equals the design at the design width', () => {
+  const [root] = buildResponsiveLayout(sample(), plan({ elements: { aaaaaaa1: { minFontPx: 12 } } }), { idFactory: ids }).content;
+  const desktop = byBreakpoint(root.elements[0].elements[0], 'desktop');
+  assert.deepEqual(desktop['font-size'], custom('max(12px, 0.8333vw)'));
+  // Box grows with the same ratio (12/16) so a floored label still fits its box.
+  assert.deepEqual(desktop.width, custom('max(75px, 5.2083vw)'));
+  assert.deepEqual(desktop.height, custom('max(12px, 0.8333vw)'));
+  assert.ok(Math.abs(resolve(desktop['font-size'], 1920) - 16) < 0.01);
+  assert.equal(resolve(desktop['font-size'], 1025), 12);
+  assert.equal(resolve(desktop['font-size'], 1440), 12);
+});
+
+test('minFontPx is refused when it is not a finite floor below the design font size', () => {
+  for (const minFontPx of [16, 20, 7, 33, Number.NaN, '12px']) {
+    assert.throws(() => buildResponsiveLayout(sample(), plan({ elements: { aaaaaaa1: { minFontPx } } }), { idFactory: ids }), /Invalid minFontPx/, String(minFontPx));
+  }
+  // An element without a px font size cannot receive a font floor.
+  assert.throws(() => buildResponsiveLayout(sample(), plan({ elements: { aaaaaaa3: { minFontPx: 12 } } }), { idFactory: ids }), /Invalid minFontPx/);
+});
+
+test('desktopFlow turns a group into a native flex row; members keep design offsets as top margins', () => {
+  const [root] = buildResponsiveLayout(sample(), plan({ groups: { header: { tag: 'header', desktopFlow: { justify: 'space-between', gap: 24 }, minWidthPx: 200, members: ['aaaaaaa1', 'aaaaaaa2'] } } }), { idFactory: ids }).content;
+  const header = byBreakpoint(root.elements[0], 'desktop');
+  assert.equal(header.display.value, 'flex');
+  assert.equal(header['justify-content'].value, 'space-between');
+  assert.deepEqual(header.gap.value, { size: 1.25, unit: 'vw' });
+  assert.deepEqual(header.width, custom(`max(200px, ${round(340 / 19.2)}vw)`));
+  const first = byBreakpoint(root.elements[0].elements[0], 'desktop');
+  assert.equal(first.position.value, 'static');
+  assert.equal(first['inset-inline-start'], undefined);
+  // First member sits 10 px below the group top (40 vs 30) in the design.
+  assert.deepEqual(first.margin.value['block-start'].value, { size: round(10 / 19.2), unit: 'vw' });
+});
+
+test('desktop flow options are validated', () => {
+  const withHeader = header => plan({ groups: { header: { members: ['aaaaaaa1', 'aaaaaaa2'], ...header } } });
+  for (const header of [{ desktopFlow: { justify: 'center', gap: 0 } }, { desktopFlow: { justify: 'flex-start', gap: -1 } }, { desktopFlow: { justify: 'flex-start', gap: '8px' } }, { minWidthPx: 100 }, { desktopFlow: { justify: 'flex-start', gap: 0 }, minWidthPx: Number.NaN }]) {
+    assert.throws(() => buildResponsiveLayout(sample(), withHeader(header), { idFactory: ids }), /Invalid/, JSON.stringify(header));
+  }
+  // A width floor above the design width would change the composition at the design width.
+  assert.throws(() => buildResponsiveLayout(sample(), withHeader({ desktopFlow: { justify: 'flex-start', gap: 0 }, minWidthPx: 341 }), { idFactory: ids }), /above design width/);
+});

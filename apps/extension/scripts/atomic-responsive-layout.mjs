@@ -27,6 +27,8 @@ const TAGS = new Set(['div', 'header', 'section', 'aside']);
 const UNITS = new Set(['px', '%', 'vw', 'vh', 'em', 'rem']);
 const DESKTOP_SCALED = new Set(['width', 'height', 'inset-block-start', 'inset-inline-start', 'font-size', 'line-height', 'border-radius']);
 const AUTO_HEIGHT_WIDGETS = new Set(['e-heading', 'e-paragraph']);
+const FLOORED = ['font-size', 'line-height', 'width', 'height'];
+const FLOW_JUSTIFY = new Set(['flex-start', 'space-between']);
 const MAX_ELEMENTS = 150;
 const MAX_GROUPS = 30;
 const MAX_DEPTH = 4;
@@ -35,6 +37,13 @@ const fail = message => { throw new Error(message); };
 const round = value => Math.round(value * 10000) / 10000;
 const str = value => ({ $$type: 'string', value });
 const sizeOf = (size, unit) => ({ $$type: 'size', value: { size, unit } });
+const auto = () => ({ $$type: 'size', value: { size: '', unit: 'auto' } });
+// The only "custom" size this helper emits: max(<finite px>, <finite vw>), built from validated numbers.
+// It uses the native custom unit of the installed size control; no free CSS text is accepted.
+const fluidFloor = (floorPx, scaledVw) => {
+  if (!Number.isFinite(floorPx) || floorPx <= 0 || floorPx > 10000 || !Number.isFinite(scaledVw) || scaledVw <= 0 || scaledVw > 1000) fail('Invalid fluid floor');
+  return { $$type: 'size', value: { size: `max(${round(floorPx)}px, ${round(scaledVw)}vw)`, unit: 'custom' } };
+};
 
 function parseSize(raw, label) {
   if (raw === 'auto') return { $$type: 'size', value: { size: '', unit: 'auto' } };
@@ -129,8 +138,17 @@ export function buildResponsiveLayout(tree, plan, { idFactory = () => randomByte
     if (!Array.isArray(group.members) || !group.members.length) fail(`Group ${key} needs members`);
     if (!TAGS.has(group.tag ?? 'div')) fail(`Unsupported tag for ${key}`);
     if (group.z !== undefined && (!Number.isInteger(group.z) || group.z < 0 || group.z > 1000)) fail(`Invalid z for ${key}`);
+    const flow = group.desktopFlow;
+    if (flow !== undefined && (!flow || !FLOW_JUSTIFY.has(flow.justify) || !Number.isFinite(flow.gap) || flow.gap < 0 || flow.gap > 400)) fail(`Invalid desktop flow for ${key}`);
+    if (group.minWidthPx !== undefined && (!flow || !Number.isFinite(group.minWidthPx) || group.minWidthPx < 1)) fail(`Invalid minWidthPx for ${key}`);
   }
-  for (const id of Object.keys(plan.elements ?? {})) if (!boxes.has(id)) fail(`Unknown element ${id}`);
+  for (const [id, spec] of Object.entries(plan.elements ?? {})) {
+    if (!boxes.has(id)) fail(`Unknown element ${id}`);
+    if (spec.minFontPx === undefined) continue;
+    // A floor only makes sense below the design size; at the design width max() returns the design value.
+    const font = localStyle(root.elements.find(node => node.id === id)).variants[0].props['font-size']?.value;
+    if (!Number.isFinite(spec.minFontPx) || spec.minFontPx < 8 || spec.minFontPx > 32 || font?.unit !== 'px' || !(spec.minFontPx < font.size)) fail(`Invalid minFontPx for ${id}`);
+  }
   // Text boxes measured in the design tool can be a few px shorter than the real font metrics.
   // A text block starts at its box top either way, so auto height keeps position and removes overflow.
   const autoHeight = new Set(plan.autoHeightWidgets ?? []);
@@ -174,29 +192,47 @@ export function buildResponsiveLayout(tree, plan, { idFactory = () => randomByte
     fail('Could not allocate a unique id');
   };
 
-  const build = (ref, origin, inherited) => {
+  // Inside a desktop flow group, members are static flex items; their vertical design offset becomes a top margin.
+  const flowPlacement = (box, origin) => ({ position: str('static'), margin: { $$type: 'dimensions', value: { 'block-start': vw(box.y - origin.y), 'inline-end': sizeOf(0, 'px'), 'block-end': sizeOf(0, 'px'), 'inline-start': sizeOf(0, 'px') } } });
+  const build = (ref, origin, inherited, inFlow = false) => {
     const box = bbox(ref);
-    const position = { 'inset-inline-start': vw(box.x - origin.x), 'inset-block-start': vw(box.y - origin.y) };
+    const position = inFlow ? flowPlacement(box, origin) : { 'inset-inline-start': vw(box.x - origin.x), 'inset-block-start': vw(box.y - origin.y) };
     if (boxes.has(ref)) {
-      const source = byId.get(ref), style = localStyle(source), desktop = { ...style.variants[0].props };
+      const source = byId.get(ref), style = localStyle(source), desktop = { ...style.variants[0].props }, designPx = {};
       for (const key of DESKTOP_SCALED) {
         const value = desktop[key]?.value;
         if (desktop[key]?.$$type !== 'size' || value?.unit !== 'px') continue;
         // Hairlines keep their px thickness so they do not vanish when the composition scales down.
         if (key === 'height' && value.size <= 4) continue;
+        designPx[key] = value.size;
         desktop[key] = vw(value.size);
       }
+      if (inFlow) { delete desktop['inset-inline-start']; delete desktop['inset-block-start']; delete desktop['z-index']; }
       Object.assign(desktop, position);
-      if (autoHeight.has(source.widgetType)) desktop.height = { $$type: 'size', value: { size: '', unit: 'auto' } };
+      if (autoHeight.has(source.widgetType)) desktop.height = auto();
       const override = plan.elements?.[ref];
+      if (override?.minFontPx !== undefined) {
+        const ratio = override.minFontPx / designPx['font-size'];
+        for (const key of FLOORED) if (designPx[key] !== undefined && desktop[key]?.value?.unit === 'vw') desktop[key] = fluidFloor(designPx[key] * ratio, desktop[key].value.size);
+      }
       if (override?.desktop) Object.assign(desktop, toAtomicProps(override.desktop, `${ref}.desktop`));
       if (desktop.overflow && desktop.overflow.value !== 'visible') delete desktop.overflow;
       const spec = merge(inherited, override);
       return { ...structuredClone(source), styles: { [style.id]: { ...style, variants: [{ ...style.variants[0], props: desktop }, ...variantsFrom(spec, ref)] } } };
     }
     const group = groups[ref], id = nextId(), styleId = `e-${id}-local`;
-    const desktop = { position: str('absolute'), ...position, width: vw(box.w), height: vw(box.h), padding: sizeOf(0, 'px'), margin: sizeOf(0, 'px'), ...(group.z !== undefined ? { 'z-index': { $$type: 'number', value: group.z } } : {}) };
-    const elements = group.members.map(member => build(member, box, group.children));
+    const flow = group.desktopFlow;
+    const desktop = inFlow
+      ? { ...position, width: auto(), height: auto(), padding: sizeOf(0, 'px') }
+      : { position: str('absolute'), ...position, width: vw(box.w), height: vw(box.h), padding: sizeOf(0, 'px'), margin: sizeOf(0, 'px') };
+    if (group.z !== undefined && !inFlow) desktop['z-index'] = { $$type: 'number', value: group.z };
+    if (group.minWidthPx !== undefined && !inFlow) {
+      // Floor must not exceed the design width, so max() still equals the design at the design width.
+      if (group.minWidthPx > box.w) fail(`minWidthPx above design width for ${ref}`);
+      desktop.width = fluidFloor(group.minWidthPx, desktop.width.value.size);
+    }
+    if (flow) Object.assign(desktop, { display: str('flex'), 'flex-direction': str('row'), 'flex-wrap': str('wrap'), 'justify-content': str(flow.justify), 'align-items': str('flex-start'), gap: vw(flow.gap), height: auto() });
+    const elements = group.members.map(member => build(member, box, group.children, Boolean(flow)));
     return { id, elType: 'e-flexbox', isInner: false, version: '0.0', settings: { classes: { $$type: 'classes', value: [styleId] }, ...(group.tag && group.tag !== 'div' ? { tag: str(group.tag) } : {}) }, elements, editor_settings: [], styles: { [styleId]: { id: styleId, label: 'local', type: 'class', variants: [{ meta: { breakpoint: 'desktop', state: null }, props: desktop, custom_css: null }, ...variantsFrom(merge(inherited, group), ref)] } } };
   };
 
@@ -216,7 +252,7 @@ export function buildResponsiveLayout(tree, plan, { idFactory = () => randomByte
       groups: keys.length,
       breakpoints: ['desktop', ...BREAKPOINTS],
       notes: [
-        'Desktop keeps the design composition and scales it proportionally with the viewport width (vw).',
+        'Desktop keeps the design composition and scales it proportionally with the viewport width (vw); declared desktop-flow groups become native flex rows and minFontPx floors stop text and its box from shrinking below the floor.',
         'Tablet/mobile are operator-declared adaptations; the source design has no such frames.',
         'Requires import, native save, reopen and rendered verification before any claim.',
       ],

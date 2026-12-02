@@ -1,4 +1,23 @@
 {
+  "historical": true,
+  "historyNote": "Artefato anterior a instalacao das fontes licenciadas e a adaptacao responsiva. Medicoes preservadas como observadas na epoca; nao reescritas.",
+  "supersededFields": {
+    "anonymous.fontResources": "0 na epoca; apos a biblioteca local, 2 recursos WOFF2 da propria origem (ver evidence/local-font-library-2026-12-01.json)",
+    "limitations.font-binaries-not-provided": "superado pela biblioteca local B; licenca declarada pelo usuario",
+    "limitations.responsive-clipping": "superado no laboratorio B por evidence/responsive-hero-2026-12-02.json",
+    "keyboard": "rotulos por passo indisponiveis nos dados brutos sobreviventes desta execucao; ordem rotulada observada apos fontes, mesma arvore, em evidence/local-font-library-2026-12-01.json"
+  },
+  "supersededBy": [
+    "evidence/local-font-library-2026-12-01.json",
+    "evidence/responsive-hero-2026-12-02.json"
+  ],
+  "provenance": {
+    "builder": "apps/extension/scripts/bridge-atomic-layers.mjs",
+    "builderBlobAt8b56e76": "6914ca562b49b27bb29f10106975589699e46159",
+    "note": "prepared.json privado foi gerado as 21:36 -03, antes do commit 8b56e76 (21:45). Reexecucao em memoria em 2026-12-02 com o blob de 8b56e76 e com o builder corrigido (Q10/Q11) reproduziu o mesmo conteudo normalizado (IDs aleatorios ignorados). As validacoes novas nao geraram retroativamente o modelo.",
+    "privatePointer": "apps/extension/.local/hero/{prepare.mjs,prepared.json,reopened.json} (ignorado)"
+  },
+  "externalFontAttempt": "fonts.googleapis.com tentado e bloqueado; nao e dependencia operacional observada",
   "date": "2026-12-01",
   "status": "partial-desktop-native-test",
   "environment": {

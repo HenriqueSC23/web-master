@@ -2,7 +2,7 @@
 
 **Resultado: uma HERO desktop real foi inserida, salva e reaberta no Elementor do laboratório B, com 33 elementos Atomic e dez imagens locais.** O frontend foi capturado em 1920 × 900, anonimamente, após remover a extensão e bloquear origens externas. Isso conclui um experimento assistido; fidelidade integral e a F1 continuam sem aprovação.
 
-**Atualização 2026-12-02:** a mesma página recebeu adaptação responsiva com variantes nativas tablet/mobile, salva pelo editor e reaberta; os sete controles ficaram visíveis e acessíveis em 1920/1440/768/390. Também foi executada a prova T05 de edição/undo/redo/restauração. Limites em [Responsividade e T05](#responsividade-e-t05--2026-12-02).
+**Atualização 2026-12-02:** a mesma página recebeu adaptação responsiva com variantes nativas tablet/mobile, salva pelo editor e reaberta; os sete controles ficaram visíveis e acessíveis em 1920/1440/1280/1025/1024/768/767/390. Uma segunda revisão do mesmo dia adicionou um piso de legibilidade de 12 px na faixa 1025–1439. A prova T05 continua **parcial**: só cobriu o texto do CTA. A composição desktop é aproximada, e a revisão visual contra o Figma continua pendente. Limites em [Responsividade e T05](#responsividade-e-t05--2026-12-02).
 
 - [Frontend local](http://127.0.0.1:8087/?page_id=25)
 - [Editor local](http://127.0.0.1:8087/wp-admin/post.php?post=25&action=elementor)
@@ -76,16 +76,17 @@ Verificação anônima em Chrome 158.0.8127.89, com a extensão removida e orige
 
 Executor Claude Code, branch `feat/poc-extension`, base `97ecfaf`. Mesmo laboratório B (Core 4.4.2 + PRO Elements 4.4.2), Chrome 158.0.8127.89 headless, Node 24.11.1. Breakpoints ativos lidos no próprio site por `wp eval` da API `breakpoints->get_breakpoints_config()`: tablet ≤ 1024 e mobile ≤ 767; laptop, tablet_extra, mobile_extra e widescreen desativados. A configuração do kit não foi alterada.
 
-**Variantes nativas usadas.** Conferidas nos arquivos instalados: `modules/atomic-widgets/styles/styles-renderer.php` envolve cada variante `meta.breakpoint` na media query do breakpoint ativo. `style-schema.php` e `size-constants.php` aceitam `vw`, `%` e `auto` em tamanhos, além de `order`, `gap` com `layout-direction` e `flex-wrap`. `flexbox.php` aceita a tag `header`. Não houve widget HTML, CSS customizado (`custom_css` nulo em todas as variantes), CSS remoto, screenshot como conteúdo nem escrita direta em `_elementor_data`.
+**Variantes nativas usadas.** Conferidas nos arquivos instalados: `modules/atomic-widgets/styles/styles-renderer.php` envolve cada variante `meta.breakpoint` na media query do breakpoint ativo. `style-schema.php` e `size-constants.php` aceitam `vw`, `%` e `auto` em tamanhos, além de `order`, `gap` com `layout-direction` e `flex-wrap`. `flexbox.php` aceita a tag `header`. A unidade `custom` do controle nativo de tamanho é emitida como `size` cru tanto pelo PHP (`Size_Transformer`) quanto pelo `editor-canvas.js`, e o `editor-controls.js` oferece essa unidade no controle. Não houve widget HTML, CSS customizado (`custom_css` nulo em todas as variantes), CSS remoto, screenshot como conteúdo nem escrita direta em `_elementor_data`.
 
 **Reestruturação.** O helper [atomic-responsive-layout.mjs](scripts/atomic-responsive-layout.mjs) recebe a árvore salva/reaberta, plana e absoluta, junto com um plano assistido privado. Ele agrupa as 32 camadas em nove `e-flexbox` semânticos: cabeçalho com tag `header`, menu, palco, mensagem, avatares, estatísticas e três itens de estatística. As camadas e seus IDs são preservados. Validações estritas exigem que cada camada seja colocada uma única vez e recusam ciclos, IDs desconhecidos, props fora da allowlist, unidades inválidas, `display: none` e `overflow` diferente de `visible`. Limites: 150 camadas, 30 grupos e profundidade 4. O status permanece `unverified` até ser conferido no editor e no render. É montagem assistida, não conversor universal.
 
-- **Desktop (> 1024):** a composição 1920 × 900 é mantida e escalada proporcionalmente em `vw`. A raiz passou a ter largura 100%, altura 46,875vw e nenhum `overflow: hidden`. Títulos e parágrafos usam altura `auto`, o que não desloca o texto, e linhas de 2 px mantêm a espessura.
+- **Desktop (> 1024):** a composição 1920 × 900 é escalada proporcionalmente em `vw`. A raiz passou a ter largura 100%, altura 46,875vw e nenhum `overflow: hidden`. Títulos e parágrafos usam altura `auto`, o que não desloca o texto, e linhas de 2 px mantêm a espessura.
+- **Piso de legibilidade (segunda revisão):** cabeçalho e menu passaram a ser linhas flex nativas no desktop (`space-between` e gap). O deslocamento vertical do design virou margem superior, e as posições em 1920 se mantêm. O menu, o botão do cabeçalho, o CTA e os rótulos das estatísticas usam `minFontPx: 12`. O helper emite fonte, entrelinha e caixa como `max(<px>px, <vw>vw)` na mesma proporção, de modo que em 1920 o valor é o do design e abaixo de 1440 ele não cai além do valor legível da referência. O contêiner do cabeçalho tem piso de 720 px, por isso em 1025 ele avança cerca de 37 px além da coluna do CTA. Isso é desvio declarado da composição, não reprodução. O kit e os breakpoints globais não foram alterados.
 - **Tablet (≤ 1024) e mobile (≤ 767):** são **adaptações declaradas**, não reprodução de frames inexistentes. Usam fluxo flex nativo: cabeçalho com menu em linha própria, título sobreposto à pessoa como no desktop, mensagem com avatares e CTA, e estatísticas. No tablet, estatísticas e mensagem ficam lado a lado, como no desktop; no mobile ficam em uma coluna, com a mensagem antes das estatísticas. A ordem do DOM e do Tab não muda.
 
 Mutação: somente a raiz `bf5d55f4` da página 25 foi substituída, após conferir o ID no editor, por `document/elements/delete` + `document/elements/import`, como no harness anterior. O salvamento foi feito por clique real no Publish nativo, aguardando `isSaving=false` e `isChanged=false`, sem alertas. Depois do reload, o editor tinha a mesma estrutura do preparado: 42 elementos, com 42 variantes desktop, 42 tablet e 27 mobile. Árvore anterior preservada em `.local/hero/before-responsive.json`. Página 5, fonte 32 e attachments não foram alterados; página 5 respondeu HTTP 200.
 
-**Render anônimo verificado** sem extensão, com origens externas bloqueadas (só `fonts.googleapis.com` tentou e foi bloqueada) e `prefers-reduced-motion: reduce`. Neue Machina 400/800 carregou e as duas media queries da raiz estavam presentes. Resultados em 1920, 1440, 1280, 1025, 1024, 768 e 390 px:
+**Render anônimo verificado** sem extensão, com origens externas bloqueadas (só `fonts.googleapis.com` tentou e foi bloqueada) e `prefers-reduced-motion: reduce`. Neue Machina 400/800 carregou e as duas media queries da raiz estavam presentes. Resultados da segunda revisão, depois de salvar e reabrir, em 1920, 1440, 1280, 1025, 1024, 768, 767 e 390 px:
 
 | Critério | Resultado |
 | --- | --- |
@@ -94,25 +95,45 @@ Mutação: somente a raiz `bf5d55f4` da página 25 foi substituída, após confe
 | `scrollWidth` do documento | igual à largura em todas |
 | Elementos fora da raiz / sobreposição entre textos e botões | 0 / 0 |
 | Dez imagens locais carregadas, visíveis, mesma origem | 10/10; avatares 64/48/52/44 px circulares |
-| Tab do topo: 7 botões em ordem visual, `:focus-visible`, dentro do viewport | 7/7 em todas (anel nativo `auto 1px`) |
-| Menor fonte de botão / de texto não decorativo | 1920: 16/20 px; 1440: 12/15; ≤ 1024: 14/16 |
+| Tab do topo: ordem menu-1…menu-5, botão do cabeçalho, CTA; `:focus-visible`; dentro do viewport | 7/7 em todas (anel nativo `auto 1px`) |
+| Menor fonte de botão / de texto não decorativo | 1920: 16/20 px; 1440: 12/15; 1280: 12/13,3; 1025: 12/12; ≤ 1024: 14/16 |
+| Tamanhos `custom` persistidos após reabrir | 26, todos na forma `max(Npx, Nvw)` |
 
-Comparação de pixels feita no próprio Chrome, apenas informativa e sem limiar de aprovação: render 1920 contra o render anterior, diferença média 0,02 e 0% de pixels com Δ > 40, então a composição desktop foi preservada. Render 1440 contra a referência Figma 1440 × 675: diferença média 13,25 e 8,58% de pixels com Δ > 40, por sombras e métricas tipográficas já conhecidas.
+Na primeira revisão (`a7cd093`), o menor texto do menu era 8,54 px em 1025 e 10,67 px em 1280, o que reprovava a legibilidade nessa faixa. A segunda revisão substituiu a raiz de novo porque a saída visual abaixo de 1440 mudou.
+
+Comparação de pixels feita no próprio Chrome, apenas informativa e sem limiar de aprovação: o render 1920 contra o **render Elementor anterior de 2026-12-01**, e não contra o Figma, teve diferença média 0,02 e 0% de pixels com Δ > 40. Isso significa que a reestruturação não mudou o desktop já existente. Contra a referência Figma 1440 × 675, a diferença média foi 13,26 e 8,59% dos pixels tiveram Δ > 40. As diferenças tipográficas e verticais em relação ao Figma continuam, e não há fidelidade integral.
 
 **Limites desta unidade.**
 
-- Entre 1025 e 1439 px, o desktop continua escalando a composição: o menor texto do menu fica com 10,67 px em 1280 e 8,54 px em 1025. Isso não atende legibilidade nessa faixa. Corrigir exige habilitar o breakpoint laptop no kit, uma configuração global do site, não alterada aqui, ou outra decisão de layout.
+- Na faixa 1025–1439, os textos com piso ficam em 12 px, enquanto o título e as imagens continuam escalando. A composição nessa faixa é uma adaptação, com o cabeçalho mais largo que a coluna do CTA em 1025.
 - Os glifos ultrapassam verticalmente as caixas com line-height 100% do design, como 431 px de conteúdo em uma caixa de 400 no H1. Não há corte nem sobreposição.
 - Logo, avatares e pessoa continuam com `alt=""`; alternativas textuais e contraste sobre a textura não foram homologados. O foco usa o anel nativo do Chrome, sem medição de contraste.
 - O preview do editor em modo tablet/mobile não foi capturado. A prova responsiva é o readback das variantes persistidas mais o render público.
 
-**T05 executado** no editor, em viewport 1600 × 1000, com entradas reais via CDP:
+**T05 parcial**, executado na primeira revisão (`a7cd093`) no editor, em viewport 1600 × 1000, com entradas reais via CDP. Só cobriu o texto do CTA; gap e tipografia pelos controles continuam pendentes. Undo/redo de edição de texto não prova undo/redo da inserção, então T11 também continua parcial neste recorte.
 
 1. O CTA foi selecionado por clique no preview e o controle de texto do painel (TipTap/ProseMirror) recebeu clique. Com `End` e digitação de ` T05`, modelo e preview mudaram.
 2. Um clique no título do painel retirou o foco do campo, que foi para BODY. `Ctrl+Z` restaurou exatamente o valor original e `Ctrl+Shift+Z` reaplicou a edição.
 3. Publish e reabertura persistiram a edição, que também apareceu no HTML público.
 4. Com `Ctrl+A`, o texto original foi digitado de volta pelo mesmo controle. Depois de Publish e reabertura, o valor ficou idêntico ao original e o HTML público voltou ao texto original.
-5. Resíduo real: abrir o painel do botão fez o editor nativo persistir `link: {isTargetBlank: null}` no CTA, sem URL. O botão continua renderizado como `<button>`, mas o hash da árvore difere do anterior apenas nesse elemento. Não foi limpo por comando interno.
+5. Resíduo real: abrir o painel do botão fez o editor nativo persistir `link: {isTargetBlank: null}` no CTA, sem URL. O botão continua renderizado como `<button>`, mas o hash da árvore difere do anterior apenas nesse elemento. Não foi limpo por comando interno; a reimportação da segunda revisão o removeu, e as configurações atuais do CTA são `classes` e `text`. O T05 não foi repetido depois disso.
+
+## Revisão independente Q10/Q11 — 2026-12-02
+
+A revisão de `8b56e76` + `a34bf8a` apontou defeitos em [bridge-atomic-layers.mjs](scripts/bridge-atomic-layers.mjs). Correções feitas no builder desktop:
+
+- **Q10:** todo número que chega a uma prop emitida agora é validado como finito e dentro de limites: `fontSize` 1–1000, `cornerRadius` 0–10000, `strokeWeight` 0–1000, `lineHeight` por unidade (`PERCENT` 1–1000, `PIXELS` 1–10000) e opacidade de pintura 0–1. `fontWeight` só aceita 100–900 em múltiplos de 100, como número ou string. Strings CSS, `NaN` e `Infinity` são recusados. Isso é validação do helper; não foi testado se o save do Elementor recusaria esses valores.
+- **Q11:** formas e preenchimentos não suportados geram perda por nó, em vez de sumir: preenchimento de retângulo/frame, vetor, preenchimento não sólido de texto ou botão, preenchimento da raiz, traço em imagem, opacidade de nó e `lineHeight` AUTO aproximado. O relatório diz `lossesExhaustive: false`, porque campos que o helper não inspeciona (efeitos, blend, constraints, auto layout) não são listados.
+- **Observações menores:** só pinturas visíveis são usadas, e a opacidade da pintura entra no alfa da cor. O fundo da raiz fica na origem local (0,0), como os filhos. CRLF vira uma única quebra, e U+2028/U+2029 também viram quebra.
+- **Mídia:** o mapa id/URL é declarado pelo operador. A checagem de URL só limita a origem/caminho declarados e não prova que o attachment ID é aquele arquivo; com input não confiável, é preciso conferir cada attachment no WordPress.
+- **Fontes:** o aviso fixo "font binaries not supplied" foi removido. Agora, só quando há famílias referenciadas, o helper avisa que disponibilidade e licença precisam de verificação externa.
+
+**Proveniência do modelo:** o `prepared.json` privado foi gerado às 21:36 (-03), antes do commit `8b56e76` (blob `6914ca5`). Reexecutado em memória, o builder de `8b56e76` e o builder corrigido reproduzem o mesmo conteúdo normalizado (IDs aleatórios ignorados). As validações novas não geraram o modelo retroativamente. Para o input real, a única diferença é o relato de 7 traços omitidos nos avatares. Por isso a página 25 não foi reconstruída por causa de Q10/Q11.
+
+**Evidências públicas corrigidas:**
+- [Fontes](evidence/local-font-library-2026-12-01.json): rótulo `user-confirmed-license-keep-in-library`; tentativa a `fonts.googleapis.com` bloqueada, com os pesos locais carregando sem ela; e viewports e ordem de Tab rotulada da execução pós-fontes, tirados dos dados brutos existentes.
+- [HERO histórica](evidence/assisted-native-hero-2026-12-01.json): marcada como histórico anterior às fontes. As medições foram preservadas e os campos superados apontam para os artefatos posteriores; os rótulos de Tab dessa execução não sobreviveram nos dados brutos.
+- [Responsiva](evidence/responsive-hero-2026-12-02.json): SHAs dos helpers, ambiente, ponteiro privado, segunda revisão, T05/T11 parciais e o significado de cada comparação de pixels.
 
 ## Comandos, artefatos e continuidade
 
@@ -127,7 +148,7 @@ git diff --check
 
 Resultado: 158 testes Vitest aprovados, incluindo oito regressões do helper; typecheck e syntax check aprovados. pnpm usado pela distribuição local pinada da coordenação, conforme [verificação anterior](NATIVE_PANEL.md). Nenhuma dependência, contrato, lockfile, infraestrutura ou documento de estado compartilhado foi alterado por esta frente.
 
-Em 2026-12-02, os mesmos comandos de `test`, `typecheck` e `node --check` foram executados também para `atomic-responsive-layout.mjs`. Resultado: **166 testes aprovados** (158 anteriores + oito novos do helper responsivo, com entradas sintéticas que não certificam editor nem render), typecheck aprovado e `git diff --check` limpo. Comandos locais da unidade, com scripts privados não versionados:
+Em 2026-12-02, os mesmos comandos de `test`, `typecheck` e `node --check` foram executados também para `atomic-responsive-layout.mjs`. Resultado: **166 testes aprovados** (158 anteriores + oito novos do helper responsivo, com entradas sintéticas que não certificam editor nem render), typecheck aprovado e `git diff --check` limpo. Nas correções da revisão, a suíte foi para **177 testes aprovados** (+7 regressões do builder e +4 das opções `minFontPx`, `desktopFlow` e `minWidthPx`); typecheck, `node --check` e `git diff --check` foram repetidos. Comandos locais da unidade, com scripts privados não versionados:
 
 ```powershell
 node apps/extension/.local/hero/responsive-prepare.mjs
@@ -142,4 +163,4 @@ Material privado preservado em `apps/extension/.local/hero/`: `prepare.mjs`, `me
 
 Um pacote privado autocontido foi preparado em `.local/hero/package-uBIka3/`: dez PNGs individuais (10.981.937 bytes), SHA-256 dos bytes copiados, manifesto privado com procedência, árvore de entrada e árvore reaberta. Não contém a screenshot de referência nem binários de fontes. É material do caso local B; IDs precisam de remapeamento para outro site e não há selo de pacote comercial homologado. `package-location.json` aponta para esse diretório.
 
-A coordenação deve integrar os commits após revisão e registrar em PROJECT_STATUS/POC_TEST_REPORT: resultado nativo assistido, fontes locais verificadas no laboratório B, paste/botão da extensão pendentes, ações não configuradas, responsividade adaptada e verificada no laboratório B com o limite da faixa 1025–1439 px, e T05 com resíduo de `link` vazio. Próxima decisão sugerida: habilitar ou não o breakpoint laptop no kit do laboratório e repetir a verificação. F1 e gates posteriores permanecem abertos; sem deploy, push, merge ou modificação de cliente.
+A coordenação deve integrar os commits após revisão e registrar em PROJECT_STATUS/POC_TEST_REPORT: resultado nativo assistido, fontes locais verificadas no laboratório B, paste/botão da extensão pendentes, ações não configuradas, responsividade adaptada e verificada no laboratório B, com piso de 12 px em 1025–1439, T05 e T11 parciais, e Q10/Q11 resolvidos no builder. Composição aproximada; a revisão visual contra o Figma continua pendente. F1 e gates posteriores permanecem abertos; sem deploy, push, merge ou modificação de cliente.

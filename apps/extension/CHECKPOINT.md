@@ -1,10 +1,18 @@
 # Checkpoint — frente Extensão e Elementor
 
+## HERO responsiva e revisão Q10/Q11 — 2026-12-02
+
+Executor Claude Code, sobre `97ecfaf`. A página 25 do laboratório B recebeu variantes nativas tablet/mobile e reestruturação semântica com o helper [atomic-responsive-layout.mjs](scripts/atomic-responsive-layout.mjs). Uma segunda revisão acrescentou o piso de legibilidade de 12 px em 1025–1439, com o cabeçalho em flex nativo e tamanhos `custom` estritos `max(px, vw)`. Cada revisão foi salva pelo Publish nativo e reaberta. Render anônimo em 1920/1440/1280/1025/1024/768/767/390: 7/7 controles visíveis, alcançáveis e com foco por Tab rotulado; sem corte, overflow ou sobreposição; menor texto de 12 px. Kit e breakpoints globais não foram alterados.
+
+Q10/Q11 resolvidos em [bridge-atomic-layers.mjs](scripts/bridge-atomic-layers.mjs): validação finita e com limites dos estilos emitidos, `fontWeight` estrito e perdas por nó declaradas não exaustivas. Também foram corrigidas pinturas visíveis/opacidade, a origem do fundo, as quebras de linha e os avisos de mídia/fonte. O modelo da página 25 é reproduzido pelo builder de `8b56e76` e pelo atual, então não foi reconstruído por causa dessas correções. JSON públicos corrigidos (licença, histórico, Tab rotulado, Google Fonts bloqueado). Suíte com 177 testes aprovados.
+
+Limites: composição desktop aproximada (o 1920 igual ao render anterior, não ao Figma) e revisão visual pendente. Tablet/mobile são adaptações. T05 e T11 continuam parciais: só a edição de texto do CTA foi provada, sem gap, tipografia ou undo da inserção. Faltam ações dos botões, alt text e contraste, Edge/Free/Pro oficial e transporte. Detalhes em [ASSISTED_HERO.md](ASSISTED_HERO.md#responsividade-e-t05--2026-12-02) e na [evidência responsiva](evidence/responsive-hero-2026-12-02.json).
+
 ## Fontes — atualização posterior de 2026-12-01
 
 O responsável confirmou possuir licença e autorizou manter as fontes na biblioteca. Neue Machina 400/800 foram registradas na biblioteca nativa do laboratório B (`elementor_font` 32), com WOFF2 servidos pelo próprio WordPress. Prova anônima, extensão removida e origens externas bloqueadas: ambos os pesos `loaded`, fontes efetivamente usadas com `isCustomFont=true` e bytes servidos iguais aos preparados. Binários, registros operacionais e procedência somente em `.local/hero/fonts/`, ignorado; sem arquivos de fonte no Git.
 
-Método e comandos em [ASSISTED_HERO.md](ASSISTED_HERO.md#fontes-licenciadas-na-biblioteca-b); [evidência das fontes](evidence/local-font-library-2026-12-01.json). A pendência de fontes no laboratório B está resolvida neste recorte; responsividade, ações, transporte para outro site, clipboard/botão e matriz completa continuam pendentes. As referências a fontes ainda ausentes nas unidades abaixo são históricas.
+Método e comandos em [ASSISTED_HERO.md](ASSISTED_HERO.md#fontes-licenciadas-na-biblioteca-b); [evidência das fontes](evidence/local-font-library-2026-12-01.json). A pendência de fontes no laboratório B está resolvida neste recorte. O frontend ainda tenta `fonts.googleapis.com`; no teste a tentativa foi bloqueada e os pesos locais carregaram sem ela, sem dependência operacional observada; responsividade, ações, transporte para outro site, clipboard/botão e matriz completa continuam pendentes. As referências a fontes ainda ausentes nas unidades abaixo são históricas.
 
 ## HERO nativa assistida — unidade posterior de 2026-12-01
 
