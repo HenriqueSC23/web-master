@@ -11,7 +11,7 @@ const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').rep
 /** media maps node IDs/image hashes to WordPress attachments already imported by the operator. */
 export function buildAtomicLayers(root, media, { roles = {} } = {}) {
   if (roles[root.id]) throw new Error('Root role must remain a layout container');
-  const losses = ['Desktop absolute layout only; mobile absent, font binaries not supplied.', 'Shadows, clipping and image transforms require separate review; node-specific derived images can preserve a crop.'];
+  const losses = ['Desktop absolute layout only; responsive variants need a separate assisted plan (atomic-responsive-layout.mjs).', 'Font families are referenced by name only; this helper never handles font files, and usage rights must be confirmed per input before installing them.', 'Shadows, clipping and image transforms require separate review; node-specific derived images can preserve a crop.'];
   const visited = new Set();
   const validate = (node, depth = 0) => {
     if (!node || typeof node !== 'object' || visited.has(node) || visited.size >= 500 || depth > 20) throw new Error('Invalid or excessive layer tree');

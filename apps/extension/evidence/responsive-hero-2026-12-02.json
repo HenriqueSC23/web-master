@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-02",
+  "status": "responsive-adaptation-verified-in-lab-b-with-limits",
+  "environment": {
+    "browser": "Chrome/158.0.8127.89",
+    "site": "B",
+    "core": "4.4.2",
+    "provider": "pro-elements",
+    "companion": "4.4.2",
+    "activeBreakpoints": {
+      "tablet": "max 1024",
+      "mobile": "max 767",
+      "others": "disabled (laptop, tablet_extra, mobile_extra, widescreen)"
+    }
+  },
+  "frontend": "http://127.0.0.1:8087/?page_id=25",
+  "mechanism": {
+    "replaceOwnRoot": "document/elements/delete + document/elements/import (root id checked)",
+    "save": "native Publish button, real CDP click",
+    "reopen": "editor reloaded, structure compared"
+  },
+  "helper": "scripts/atomic-responsive-layout.mjs (assisted plan; private plan not versioned)",
+  "nativeTree": {
+    "root": 1,
+    "types": {
+      "e-flexbox": 13,
+      "e-image": 10,
+      "e-button": 7,
+      "e-heading": 1,
+      "e-paragraph": 11
+    },
+    "htmlTags": {
+      "header": 1,
+      "h1": 1
+    },
+    "variantsByBreakpoint": {
+      "desktop": 42,
+      "tablet": 42,
+      "mobile": 27
+    },
+    "reopenedSameShapeAsPrepared": true,
+    "importAccepted": true,
+    "saveAlerts": 0,
+    "noHtmlWidget": true,
+    "customCss": false
+  },
+  "adaptation": {
+    "desktop": "design composition scaled proportionally (vw); identical at 1920",
+    "tablet": "declared adaptation: native flex flow, groups header/stage/aside/stats",
+    "mobile": "declared adaptation: single column, message+CTA before stats",
+    "sourceHasMobileFrame": false
+  },
+  "anonymous": {
+    "extensionLoaded": false,
+    "externalOriginsBlocked": true,
+    "blockedOrigins": [
+      "https://fonts.googleapis.com"
+    ],
+    "reducedMotion": true,
+    "fonts": [
+      {
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "weight": "800",
+        "status": "loaded"
+      }
+    ],
+    "mediaRulesForRoot": [
+      "(max-width: 1024px)",
+      "(max-width: 767px)"
+    ]
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 900,
+      "scrollWidth": 1920,
+      "rootHeight": 900,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 16,
+      "minNonDecorativeTextPx": 20,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10,
+        "inViewport": 10
+      },
+      "keyboard": {
+        "tabs": 7,
+        "buttonsFocused": 7,
+        "focusVisible": 7,
+        "inViewportWhenFocused": 7,
+        "outline": [
+          "auto 1px"
+        ]
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "rootHeight": 675,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 12,
+      "minNonDecorativeTextPx": 15,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10,
+        "inViewport": 10
+      },
+      "keyboard": {
+        "tabs": 7,
+        "buttonsFocused": 7,
+        "focusVisible": 7,
+        "inViewportWhenFocused": 7,
+        "outline": [
+          "auto 1px"
+        ]
+      }
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "rootHeight": 600,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 10.67,
+      "minNonDecorativeTextPx": 13.33,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10,
+        "inViewport": 10
+      },
+      "keyboard": {
+        "tabs": 7,
+        "buttonsFocused": 7,
+        "focusVisible": 7,
+        "inViewportWhenFocused": 7,
+        "outline": [
+          "auto 1px"
+        ]
+      }
+    },
+    {
+      "width": 1025,
+      "height": 800,
+      "scrollWidth": 1025,
+      "rootHeight": 480,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 8.54,
+      "minNonDecorativeTextPx": 10.68,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10,
+        "inViewport": 10
+      },
+      "keyboard": {
+        "tabs": 7,
+        "buttonsFocused": 7,
+        "focusVisible": 7,
+        "inViewportWhenFocused": 7,
+        "outline": [
+          "auto 1px"
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "rootHeight": 1510,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 14,
+      "minNonDecorativeTextPx": 18,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10,
+        "inViewport": 10
+      },
+      "keyboard": {
+        "tabs": 7,
+        "buttonsFocused": 7,
+        "focusVisible": 7,
+        "inViewportWhenFocused": 7,
+        "outline": [
+          "auto 1px"
+        ]
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "rootHeight": 1294,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 14,
+      "minNonDecorativeTextPx": 18,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10,
+        "inViewport": 10
+      },
+      "keyboard": {
+        "tabs": 7,
+        "buttonsFocused": 7,
+        "focusVisible": 7,
+        "inViewportWhenFocused": 7,
+        "outline": [
+          "auto 1px"
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "rootHeight": 1291,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 14,
+      "minNonDecorativeTextPx": 16,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10,
+        "inViewport": 10
+      },
+      "keyboard": {
+        "tabs": 7,
+        "buttonsFocused": 7,
+        "focusVisible": 7,
+        "inViewportWhenFocused": 7,
+        "outline": [
+          "auto 1px"
+        ]
+      }
+    }
+  ],
+  "pixelComparison": [
+    {
+      "label": "1440-vs-figma-reference",
+      "sizeA": [
+        1440,
+        675
+      ],
+      "sizeB": [
+        1440,
+        900
+      ],
+      "compared": [
+        1440,
+        675
+      ],
+      "meanAbsDiff": 13.25,
+      "pixelsOver40": 8.58
+    },
+    {
+      "label": "1920-vs-previous-render",
+      "sizeA": [
+        1920,
+        900
+      ],
+      "sizeB": [
+        1920,
+        900
+      ],
+      "compared": [
+        1920,
+        900
+      ],
+      "meanAbsDiff": 0.02,
+      "pixelsOver40": 0
+    }
+  ],
+  "t05": {
+    "element": "e-button (CTA)",
+    "control": "panel text control (TipTap/ProseMirror), real click + typed suffix",
+    "checks": {
+      "editChangedModel": true,
+      "undoRestoredOriginal": true,
+      "redoReappliedEdit": true,
+      "persistedAfterReopen": true,
+      "restoredValueEqual": true,
+      "treeHashEqual": false
+    },
+    "focusBeforeUndo": {
+      "tag": "BODY",
+      "editable": false,
+      "input": false
+    },
+    "undo": "Ctrl+Z",
+    "redo": "Ctrl+Shift+Z",
+    "frontendShowedEditAfterSave": true,
+    "frontendRestored": true,
+    "residual": "Opening the button panel made the native editor persist an empty link prop {isTargetBlank:null} on the CTA; no URL/action; still renders as <button>. Tree hash therefore differs only on this element.",
+    "diffElements": 1
+  },
+  "limits": [
+    "1025-1439 px desktop band scales with the composition: smallest menu text 8.54 px at 1025 and 10.67 px at 1280 (12 px at 1440). Fix needs an enabled laptop breakpoint (site kit setting, not changed).",
+    "Vertical glyph ink exceeds tight 100% line-height boxes (design value); not clipped.",
+    "Mobile/tablet are adaptations, not a reproduction of absent frames.",
+    "Button actions/destinations absent in the design; none invented.",
+    "Pixel diff is informational, not an approval threshold; shadows/type metrics differ.",
+    "Only Chrome headless; Edge, Free, official Pro and transport to another site untested."
+  ]
+}
