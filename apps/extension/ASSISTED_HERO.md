@@ -46,11 +46,29 @@ Tentativas anteriores também foram registradas:
 
 A composição desktop foi observada visualmente no render real, incluindo sobreposição de texto/modelo, contorno, avatares circulares e separadores. **Não há selo de fidelidade total, pixel diff aprovado ou benchmark.** Persistem diferenças de métricas tipográficas, sombras, contornos finos e recorte/posicionamento dos avatares. A estrutura está achatada em camadas nativas; não preserva todos os agrupamentos semânticos do Figma.
 
-Não foram fornecidos binários licenciados das fontes. Foi declarada a família do design para teste local; isso depende da máquina ou de fallback e não comprova que a fonte correta está no WordPress. No teste isolado, `fonts.googleapis.com` foi bloqueado e nenhum recurso de fonte foi carregado pela rede. Fontes precisam de arquivos/direitos e instalação local homologada antes de afirmar portabilidade visual. Não houve extração de fontes do sistema nem download arbitrário de binários.
+**Atualização das fontes:** o responsável forneceu o diretório dos arquivos, confirmou possuir licença e autorizou mantê-los na biblioteca. Regular 400 e Ultrabold 800 foram instalados na biblioteca nativa do laboratório B e verificados como fontes web locais no render. A seção abaixo descreve o método e a evidência. A primeira captura, anterior a essa instalação, não tinha fontes web e permanece como histórico privado. Não houve extração de fontes do sistema nem download arbitrário de binários.
 
 O frame mobile não existe. A montagem usa posições desktop: em 1440/768/390 px ficaram fora do viewport, respectivamente, **2/6/7 botões**. O documento não mostrou overflow horizontal porque o conteúdo é cortado. Isso é **falha de responsividade**, não aprovação por scrollWidth. Uma adaptação exige outro trabalho explícito; não foi inventada reprodução mobile.
 
-O teste com `prefers-reduced-motion: reduce` não inclui animação adicionada por este helper. A verificação de teclado/semântica foi parcial; contraste sobre a textura fotográfica e alternativas textuais completas não foram homologados. T05 por edição nos controles, undo/redo, transporte entre sites, globals e a matriz completa de browsers/providers continuam pendentes. Remover a extensão e bloquear origens externas validou apenas o recorte de frontend/mídia desta página, com a limitação de fontes acima.
+O teste com `prefers-reduced-motion: reduce` não inclui animação adicionada por este helper. A verificação de teclado/semântica foi parcial; contraste sobre a textura fotográfica e alternativas textuais completas não foram homologados. T05 por edição nos controles, undo/redo, transporte entre sites, globals e a matriz completa de browsers/providers continuam pendentes. Remover a extensão e bloquear origens externas validou o recorte de frontend/mídia/fontes desta página no laboratório B; transporte para outro site ainda não foi testado.
+
+## Fontes licenciadas na biblioteca B
+
+Autorização posterior do responsável em 2026-12-01: confirmou possuir licença e permitiu conservar as fontes na biblioteca. O registro de direitos aqui é essa confirmação do usuário. Os arquivos licenciados e a origem privada permanecem somente em área ignorada.
+
+Instalação efetiva: [família na biblioteca nativa](http://127.0.0.1:8087/wp-admin/post.php?post=32&action=edit), `elementor_font` 32, família Neue Machina, pesos 400/800 e estilo normal. OTFs fornecidos foram preparados em WOFF2 com FontTools/Brotli já instalados; comparação CFF, cmap e ordem dos 547 glifos preservou o conteúdo verificado. Os WOFF2 têm 32.984 e 31.440 bytes. Nenhuma dependência de workspace foi adicionada.
+
+Foi usado o uploader nativo WordPress no contexto específico `elementor-admin-font-upload`, com sessão/capacidades e nonce permanecendo na página. As duas variações foram preenchidas no formulário gerado pelo módulo e salvas pelo botão Publish. Não houve alteração de plugin, executor na extensão, permissão global de upload ou configuração de banco por SQL. O schema foi conferido nos arquivos instalados do PRO Elements 4.4.2: `modules/assets-manager/asset-types/fonts-manager.php` e `fonts/custom-fonts.php`. Este resultado usa a biblioteca do provider B; não homologa Free ou Pro oficial.
+
+Verificação anônima em Chrome 158.0.8127.89, com a extensão removida e origens externas bloqueadas:
+
+- Dois `FontFace` Neue Machina com pesos 400/800 e estado `loaded`.
+- `CSS.getPlatformFontsForNode` confirmou `isCustomFont: true`, `NeueMachina-Regular` no texto e `NeueMachina-Ultrabold` no H1; portanto a prova não depende de inferir a fonte a partir de `font-family` computado.
+- Dois recursos WOFF2 da própria origem B, HTTP 200, MIME `font/woff2`; SHA-256 dos bytes servidos igual aos arquivos preparados.
+- Dez imagens locais continuaram completas e o desktop 1920 × 900 continuou sem corte de botões. As falhas de responsividade menores continuam pendentes.
+- A tentativa legada a `fonts.googleapis.com` foi bloqueada; os dois pesos locais carregaram mesmo assim. Não se declarou ausência de tentativas externas.
+
+[Evidência sanitizada das fontes](evidence/local-font-library-2026-12-01.json). Operação e binários em `.local/hero/fonts/`, incluindo `registry.private.json`, originais OTF, WOFF2, `library.private.json`, `native-library.mjs`, `native-verify.mjs` e `render-proof.private.json`. A captura atual está em `.local/hero/frontend.png`; a anterior foi preservada em `.local/hero/fonts/before-fonts.png`. Comandos reais: Python com `fontTools.ttLib.TTFont` para preparação/comparação; `node apps/extension/.local/hero/fonts/native-library.mjs ... --font-library install` para upload/salvamento; `node apps/extension/.local/hero/fonts/native-verify.mjs ... --render-only yes` para prova no navegador. Não houve mudança em código de produto, portanto não foi repetida a suíte de aplicação nesta unidade de dados/documentação.
 
 ## Comandos, artefatos e continuidade
 
@@ -69,4 +87,4 @@ Material privado preservado em `apps/extension/.local/hero/`: `prepare.mjs`, `me
 
 Um pacote privado autocontido foi preparado em `.local/hero/package-uBIka3/`: dez PNGs individuais (10.981.937 bytes), SHA-256 dos bytes copiados, manifesto privado com procedência, árvore de entrada e árvore reaberta. Não contém a screenshot de referência nem binários de fontes. É material do caso local B; IDs precisam de remapeamento para outro site e não há selo de pacote comercial homologado. `package-location.json` aponta para esse diretório.
 
-A coordenação deve integrar o commit após revisão e registrar em PROJECT_STATUS/POC_TEST_REPORT: resultado nativo assistido, paste/botão da extensão pendentes, fontes sem portabilidade, ações não configuradas e responsividade reprovada no recorte. F1 e gates posteriores permanecem abertos; sem deploy, push, merge ou modificação de cliente.
+A coordenação deve integrar os commits após revisão e registrar em PROJECT_STATUS/POC_TEST_REPORT: resultado nativo assistido, fontes locais verificadas no laboratório B, paste/botão da extensão pendentes, ações não configuradas e responsividade reprovada no recorte. F1 e gates posteriores permanecem abertos; sem deploy, push, merge ou modificação de cliente.

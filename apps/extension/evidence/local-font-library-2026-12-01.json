@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-01",
+  "license": "user-confirmed-commercial-web-use",
+  "library": {
+    "provider": "pro-elements",
+    "coreVersion": "4.4.2",
+    "companionVersion": "4.4.2",
+    "origin": "http://127.0.0.1:8087",
+    "fontPostId": 32,
+    "family": "Neue Machina",
+    "weights": [
+      400,
+      800
+    ],
+    "registration": "native-font-form",
+    "upload": "native-font-upload-context"
+  },
+  "conversion": {
+    "input": "otf",
+    "output": "woff2",
+    "existingFontTools": true,
+    "outlineCffPreserved": true,
+    "cmapPreserved": true,
+    "glyphOrderPreserved": true
+  },
+  "render": {
+    "browser": "Chrome/158.0.8127.89",
+    "frontend": "http://127.0.0.1:8087/?page_id=25",
+    "anonymous": true,
+    "extensionRemoved": true,
+    "externalOriginsBlocked": true,
+    "blockedOrigins": [
+      "https://fonts.googleapis.com"
+    ],
+    "fontResources": 2,
+    "imagesComplete": true,
+    "fontFaces": [
+      {
+        "family": "Neue Machina",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "Neue Machina",
+        "weight": "800",
+        "status": "loaded"
+      }
+    ],
+    "samples": [
+      {
+        "weight": 800,
+        "customFont": true,
+        "postScriptNames": [
+          "NeueMachina-Ultrabold"
+        ]
+      },
+      {
+        "weight": 400,
+        "customFont": true,
+        "postScriptNames": [
+          "NeueMachina-Regular"
+        ]
+      }
+    ],
+    "bytes": [
+      {
+        "weight": 400,
+        "status": 200,
+        "mime": "font/woff2",
+        "bytes": 32984,
+        "sameOrigin": true,
+        "expectedBytesMatch": true
+      },
+      {
+        "weight": 800,
+        "status": 200,
+        "mime": "font/woff2",
+        "bytes": 31440,
+        "sameOrigin": true,
+        "expectedBytesMatch": true
+      }
+    ]
+  }
+}

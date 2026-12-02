@@ -1,5 +1,11 @@
 # Checkpoint — frente Extensão e Elementor
 
+## Fontes — atualização posterior de 2026-12-01
+
+O responsável confirmou possuir licença e autorizou manter as fontes na biblioteca. Neue Machina 400/800 foram registradas na biblioteca nativa do laboratório B (`elementor_font` 32), com WOFF2 servidos pelo próprio WordPress. Prova anônima, extensão removida e origens externas bloqueadas: ambos os pesos `loaded`, fontes efetivamente usadas com `isCustomFont=true` e bytes servidos iguais aos preparados. Binários, registros operacionais e procedência somente em `.local/hero/fonts/`, ignorado; sem arquivos de fonte no Git.
+
+Método e comandos em [ASSISTED_HERO.md](ASSISTED_HERO.md#fontes-licenciadas-na-biblioteca-b); [evidência das fontes](evidence/local-font-library-2026-12-01.json). A pendência de fontes no laboratório B está resolvida neste recorte; responsividade, ações, transporte para outro site, clipboard/botão e matriz completa continuam pendentes. As referências a fontes ainda ausentes nas unidades abaixo são históricas.
+
 ## HERO nativa assistida — unidade posterior de 2026-12-01
 
 No laboratório B, uma HERO de frame real foi montada com 33 elementos Atomic, dez attachments locais, salva pela UI nativa e reaberta. Página final: `http://127.0.0.1:8087/?page_id=25`. O frontend foi capturado sem login/extensão e com origens externas bloqueadas. Escrita limitada a `apps/extension/**`; só o laboratório B recebeu mutações autorizadas. Figma foi lido pelo Bridge pela coordenação; nenhum original alterado.
