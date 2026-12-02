@@ -6,7 +6,7 @@ Atualizado em 2026-12-01, America/Sao_Paulo. Progresso observado; requisitos em 
 
 **Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT de diagnóstico, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
 
-**F1 não está concluída.** Inserção/captura nativas, mídia/tokens, salvar/reabrir, independência, comparação visual e frame Figma real permanecem sem validação. Nenhum caso T01–T19 foi integralmente aprovado. Há verificações parciais de painel em editores reais, descritas abaixo; testes unitários não fecham esse gate.
+**F1 não está concluída.** Inserção/captura nativas, mídia/tokens, salvar/reabrir, independência, comparação visual e frame Figma real permanecem sem validação. Nenhum caso T01–T19 foi integralmente aprovado. O recorte de diagnóstico/foco/fechamento do painel passou nas quatro combinações reais, com cobertura parcial de T01/T02/T18; testes unitários não fecham esse gate.
 
 O briefing vigente é SaaS comercial + extensão principal + Atomic First. As recomendações antigas contraditórias foram superadas por decisões explícitas do responsável.
 
@@ -23,6 +23,12 @@ O limiar aprovado foi acionado quando a janela de cinco horas do Codex ficou aba
 As entregas foram revisadas e integradas por squash, preservando as branches das frentes. `main` continua na entrega documental aprovada. O [PR #1](https://github.com/HenriqueSC23/web-master/pull/1) é rascunho da F1; não há merge, release comercial ou deploy.
 
 Foram usadas até três sessões Claude simultâneas, com papéis e áreas separados, permissões em modo auto e sem bypass. API paga, créditos extras e overage não foram ativados; os eventos observados indicaram `isUsingOverage: false`. A última consulta Codex deste lote encontrou 12% restantes. **A revisão nativa foi interrompida quando o Claude atingiu 100% da janela de cinco horas**, com reset informado às23h50 de 2026-12-01 (America/Sao_Paulo); nenhuma correção funcional dessa revisão foi concluída. A disponibilidade do executor é consultada na retomada; não existe monitoramento fora de um coordenador ativo.
+
+## Retomada GPT autorizada — lote atual
+
+O responsável autorizou continuar a F1 usando GPT/Codex até 100% da janela de cinco horas enquanto Claude não estiver disponível; exceção registrada em AGENTS/plano/decisões (`9793d66`). Sem reset, crédito extra, overage ou API paga. O preflight encontrou 98% restante e a última consulta antes da integração final encontrou 30%. As três frentes Codex retomaram os mesmos worktrees, sem escritor Claude ativo. A interrupção descrita acima pertence ao lote anterior.
+
+Entregas deste lote: cleanup após remoção da extensão e foco profundo em Shadow DOM aberto corrigidos; harness nativo reproduzível; writer local protegido contra aliases/par recusado; raio zero preservado; pesquisa de APIs nativas4.4.2; nove regressões independentes e snapshot privado de laboratório. A unidade atual do painel está concluída no recorte documentado; F1 permanece aberta.
 
 ## Código e limites observados
 
@@ -50,13 +56,15 @@ pnpm --filter @webmaster/extension build
 | Pacote/verificação | Resultado |
 | --- | --- |
 | Contratos | 123 testes aprovados |
-| Extensão | 144 testes aprovados em lógica e DOM simulado |
-| Importador | 80 aprovados, 1 ignorado: symlink de arquivo sem privilégio Windows; junção de diretório foi exercitada |
-| Total | **347 aprovados e 1 ignorado**, 13 arquivos de testes |
+| Extensão | 150 testes aprovados em lógica e DOM simulado |
+| Importador | 92 aprovados, 2 ignorados por privilégio Windows de symlink de arquivo; hard links e junções exercitados |
+| Total dos pacotes | **365 aprovados e 2 ignorados**, 14 arquivos de testes |
+| QA independente | 9 testes normais aprovados, 0 falhas esperadas, 3 arquivos; typecheck aprovado |
+| Recuperação/ownership do backup | 4 testes Python aprovados, sem Docker nesses testes unitários |
 | Typecheck dos três pacotes | Código zero |
 | Build WXT + gate de manifest | Código zero; permissões vazias e origens de laboratório conferidas |
 
-A primeira tentativa de testes num checkout limpo falhou por ausência de `.wxt/tsconfig.json`; `prepare:wxt` gerou os tipos e a sequência completa acima passou. Essa preparação foi incluída nos comandos do README. Um teste ignorado não é aprovação. A instalação com `--frozen-lockfile --ignore-scripts` também passou após consolidar o lockfile. A checagem documental conferiu 20 Markdown e 99 links/âncoras locais, sem erros; diff/whitespace aprovado e as seis senhas geradas do laboratório não aparecem nos arquivos versionados.
+A primeira tentativa de testes num checkout limpo falhou por ausência de `.wxt/tsconfig.json`; `prepare:wxt` gerou os tipos e a sequência completa acima passou. Essa preparação foi incluída nos comandos do README. Um teste ignorado não é aprovação. A instalação com `--frozen-lockfile --ignore-scripts` também passou após consolidar o lockfile. A checagem documental do lote anterior conferiu 20 Markdown e 99 links/âncoras locais, sem erros; diff/whitespace aprovado e as seis senhas geradas do laboratório não aparecem nos arquivos versionados.
 
 ## Laboratórios reais
 
@@ -73,7 +81,7 @@ O bootstrap real e sua repetição terminaram com código zero; o modo check e a
 
 PRO Elements declara testes até Core 4.4.0; a combinação instalada 4.4.2 carrega, mas compatibilidade funcional está pendente. B não comprova suporte a Elementor Pro oficial. Cookies não são isolados por porta; T16 exige perfis separados por site. Os segredos herdam ACLs Windows; não houve promessa de chmod efetivo no host.
 
-## Checagem inicial em navegadores reais
+## Checagem inicial em navegadores reais — histórico anterior
 
 A coordenação carregou a build `333a2d5` em Chrome 158.0.8127.89 e Edge 158.0.4370.45, headless, com perfis temporários isolados, CDP local em loopback e formulários WordPress nativos. A build foi aceita nos dois navegadores. Não houve instalação no perfil pessoal do usuário, inserção/captura, edição ou publicação de documento.
 
@@ -93,6 +101,32 @@ Na F0, a pasta inicial não tinha Git; o responsável autorizou inicialização,
 
 ## Próximas ações autorizadas
 
-Continuar F1: isolar pendências do painel, investigar clipboard/comando nativo com fixture exportada do editor, validar captura, globals/mídia, salvar/reabrir e independência. Fazer snapshot dos volumes antes de escritas de teste. Obter frame próprio autorizado e restringir Bridge para T14. Registrar casos completos e falhas reais no relatório, sem mocks substituindo editor.
+Continuar F1: após a unidade de painel concluída no recorte atual, investigar clipboard/comando nativo com fixture exportada do editor, validar captura, globals/mídia, salvar/reabrir e independência. Fazer snapshot dos volumes antes de escritas de teste. Obter frame próprio autorizado e restringir Bridge para T14. Registrar casos completos e falhas reais no relatório, sem mocks substituindo editor.
 
 Ao fechar F1, apresentar evidências e aguardar aprovação para F2. Não reabrir decisões já aprovadas. Login Google com convites pertence à F2; não há auth/banco comercial neste lote.
+
+## Evidências finais da retomada — 2026-12-01
+
+A [matriz nativa](../apps/extension/NATIVE_PANEL.md) passou 4/4: Chrome158.0.8127.89 e Edge158.0.4370.45 × Free/PRO Elements4.4.2, perfis temporários isolados por par, entrada real CDP. Foco inicial/restaurado, Tab/Shift+Tab sem prisão, Escape/Fechar/ícone, diagnóstico terminal, ausência fora do editor/iframe, viewport, semântica/contraste claro-escuro/reduced motion e remoção após navegar/desinstalar foram observados. Modelo vazio com hash inalterado; nenhuma edição/publicação. [JSON sanitizado](../apps/extension/evidence/native-panel-2026-12-01.json) versionado; dados brutos ignorados.
+
+`onInvalidated` sozinho não monitorava o contexto WXT; a consulta periódica pelo wrapper agora limpa painel/ponte. Foco profundo em Shadow DOM aberto foi corrigido em unidade; a matriz real usou a busca nativa no DOM principal. Raízes fechadas/iframe não certificados. T01/T02/T18 continuam parciais, sem extrapolação para todas as jornadas.
+
+A coordenação repetiu Chrome/Free na build integrada: smoke aprovado e SHA-256 agregado igual ao da matriz4/4 (`5fd93980dbb5de448e30805235abb935b4188e802fc439e715e10388c32e6a3d`). Uma primeira tentativa usou a build anterior por engano; após rebuild, a repetição passou. O harness agora aguarda diagnóstico terminal e readiness; não foi isolada a causa individual de cada medição antiga.
+
+Q07/Q08/Q09 foram resolvidos nos invariantes reexecutados pela QA e no integrado: hard link não truncado; conversão recusada preserva o par anterior; input profundo recupera foco. O writer segue sem transação multi-arquivo ou garantia contra filesystem hostil concorrente; [limites](../packages/figma-import/OUTPUT_SAFETY.md). A regressão inicial integrada teve EPERM no rename Windows; teste direcionado, nova regressão e sondagem limitada da frente passaram. Causa desconhecida; sem retry/fallback especulativo.
+
+A [pesquisa nativa](ELEMENTOR_NATIVE_RESEARCH.md) confronta fonte/arquivos instalados4.4.2 e distingue clipboard/template/pacote. Paste/import têm remapeamento que create isolado não comprova. É inspeção estática; raio zero explícito foi corrigido no conversor com teste, saída unverified.
+
+Snapshot privado real `20261201T225052740415Z` no checkout operacional: SQL+arquivos de cada site, hashes/gzip conferidos e quatro serviços saudáveis após recuperação. [Comandos e limites](POC_LAB.md#snapshot-local-antes-das-escritas--lote-2026-12-01). Restore não ensaiado. Os arquivos contêm configuração privada e não são publicados.
+
+Verificação integrada final: frozen-lockfile, 365 testes de pacotes aprovados/2 ignorados, 9 QA normais, 4 Python, typechecks e build/gate aprovados. Os scripts reais de QA agora são `pnpm test:poc` e `pnpm typecheck:poc`; backup: `python infra/poc/test_snapshot.py`. A nova falha transitória e as primeiras tentativas não foram omitidas nem promovidas a sucesso.
+
+Próxima unidade: fixture Atomic produzida pelo editor real e fluxo nativo de clipboard/inserção, com guardas semânticas/capacidades antes de escrever. Snapshot inicial disponível; renovar conforme os dados mudarem. Mídia/globals, persistência/independência e frame Figma real continuam pendentes. Sem avanço F2.
+
+Checagem documental deste lote: 23 arquivos Markdown e 127 links/âncoras locais válidos; sem fences/encoding/conflitos. Nenhuma das seis senhas geradas do laboratório aparece nos arquivos versionados. Perfis, backups e dados brutos continuam ignorados.
+
+## Novo caso real — hero por Figma Bridge
+
+O responsável forneceu o frame281:78 e solicitou implementação de sua hero usando especificamente o Bridge. O documento está conectado. O listener foi restringido e verificado em127.0.0.1:1994 antes da extração; hero281:79 e referência foram lidas, assets originais recuperados com SHA-1 correspondente e exports derivados separados. [Registro do experimento](FIGMA_HERO_TEST.md). A restrição anterior pendente foi resolvida para este listener local, sem auditoria de toda a instalação/plugin.
+
+A montagem nativa assistida no laboratório B está em execução pela frente Extensão. Não há ainda resultado validado de render/persistência desta hero neste registro. Arquivos Neue Machina licenciados continuam pendentes; snapshots/assets permanecem privados e ignorados. F1 não concluída.

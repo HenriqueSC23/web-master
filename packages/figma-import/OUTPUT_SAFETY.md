@@ -36,3 +36,18 @@ node node_modules/typescript/bin/tsc --noEmit -p packages/figma-import/tsconfig.
 Resultados iniciais: **11 testes aprovados e 1 ignorado**, typecheck código zero. O ignorado é symlink de arquivo por privilégio Windows; hard links e junções de diretório foram exercitados, sem skip. Cobertura: ambos os nomes com hard link, preservação dos bytes do alias e do outro arquivo, sobrescrita regular, recusa de diretório, recusa de componente antigo com/sem diagnóstico e force, diagnóstico de recusa isolado e junções no diretório/ancestral.
 
 Regressão completa: **92 testes aprovados e 2 ignorados**, em três arquivos; ambos os skips são de symlink de arquivo por privilégio Windows (um já existia). Typecheck e `git diff --check` terminaram com código zero. Isso não homologa inserção/captura/clipboard Elementor, mídia/globals, persistência ou frame Figma real.
+
+## Investigação posterior — ocorrência isolada de EPERM no Windows
+
+Na integração `a859e05`, a coordenação relatou uma falha no caso `can force a new refusal diagnostic when no old component exists`: `EPERM` no `rename` do temporário sobre o diagnóstico existente. Na mesma execução, 91 testes passaram e dois foram ignorados. A coordenação repetiu o arquivo direcionado no mesmo checkout e informou 11 aprovados/um ignorado, código zero. Esses dois resultados são relato da coordenação, não execuções desta frente.
+
+Nesta frente, no código `e7178af`, foram executados em Windows com Node **24.11.1** / libuv **1.51.0**:
+
+- `node node_modules/vitest/vitest.mjs run packages/figma-import/src/outputs.test.ts`: **11 aprovados/um ignorado**, código zero.
+- Sondagem própria via `node --input-type=module -`, limitada a **200 chamadas sequenciais** de `writeOutputs` em diretório temporário canônico exclusivo, usando o diagnóstico de recusa real da fixture sintética com mobile não suportado: uma criação e 199 substituições com force, **nenhuma falha observada**. O diretório foi removido somente após conferir caminho absoluto, pai, nome e ausência de symlink/alias. Isso não testa todos os locks, cargas ou processos do Windows.
+- `node node_modules/vitest/vitest.mjs run packages/figma-import/src`: **92 aprovados/dois ignorados**, código zero.
+- `node node_modules/typescript/bin/tsc --noEmit -p packages/figma-import/tsconfig.json`: código zero.
+
+Contexto de fonte primária, consultado em 2026-12-01: o [libuv incluído no Node v24.11.1, fs.c L2266–2273](https://github.com/nodejs/node/blob/v24.11.1/deps/uv/src/win/fs.c#L2266) usa `MoveFileExW` com substituição do destino e propaga erro Win32 se falhar; esse trecho não repete a operação. A documentação Microsoft de [CreateFileW, compartilhamento de arquivos](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) explica que handles abertos e modos de compartilhamento podem impedir operações de exclusão/rename. Esse contexto **não identifica a causa do incidente**: não foi medido handle concorrente, antivírus/Defender, ACL ou outro processo causador.
+
+A falha não se mostrou persistente nas repetições observadas. Não foi reproduzido um defeito de fechamento de handle e não foi acrescentado retry especulativo, fallback de truncamento/unlink ou relaxamento de guardas. Se `rename` falhar novamente, a chamada continua propagando o erro; valem os limites de saída parcial e TOCTOU acima. Preservar o erro concreto e o par de arquivos para investigação controlada caso a ocorrência volte a aparecer; sucesso posterior não transforma a falha inicial em teste aprovado.
