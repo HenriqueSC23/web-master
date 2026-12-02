@@ -1,5 +1,13 @@
 # Checkpoint — frente Extensão e Elementor
 
+## HERO nativa assistida — unidade posterior de 2026-12-01
+
+No laboratório B, uma HERO de frame real foi montada com 33 elementos Atomic, dez attachments locais, salva pela UI nativa e reaberta. Página final: `http://127.0.0.1:8087/?page_id=25`. O frontend foi capturado sem login/extensão e com origens externas bloqueadas. Escrita limitada a `apps/extension/**`; só o laboratório B recebeu mutações autorizadas. Figma foi lido pelo Bridge pela coordenação; nenhum original alterado.
+
+Resultado e comandos: [ASSISTED_HERO.md](ASSISTED_HERO.md); [evidência sanitizada](evidence/assisted-native-hero-2026-12-01.json). Pacote, scripts operacionais, mapas de mídia, dados do design e screenshot real estão somente em `.local/hero/` ignorado. O Git contém helper genérico e oito testes, sem imagens/fontes ou conteúdo do design.
+
+Limites: paste retornou false; foi usado `document/elements/import` assistido, não um botão da extensão. Fontes sem binários licenciados/portabilidade; botões sem destinos; conteúdo cortado em larguras menores; fidelidade não aprovada. T05 completo, undo/redo e matriz Free/Edge da HERO pendentes. A coordenação registra essas evidências/bloqueios em PROJECT_STATUS/POC_TEST_REPORT. F1 continua aberta. As seções abaixo preservam o histórico anterior do painel.
+
 ## Estado atual — retomada Codex em 2026-12-01
 
 Branch `feat/poc-extension`, base `28caa28`, mesmo worktree. A exceção de quota autorizada em `9793d66` permitiu concluir esta unidade enquanto Claude estava indisponível; sem reset, créditos, overage ou API paga. Escrita somente em `apps/extension/**`.
