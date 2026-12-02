@@ -4,6 +4,8 @@ Data: 2026-12-01, America/Sao_Paulo. Lote inicial da frente independente de Qual
 
 **Resultado atual: Q07/Q08/Q09 resolvidos nos invariantes verificados; 9 testes normais aprovados, sem falhas esperadas ou ignorados, e typecheck QA aprovado no [lote 5](#lote-5--validação-final-de-q07q09).** Nenhum T01–T19 integralmente aprovado; T01/T02/T15/T18 continuam parciais. Os lotes anteriores preservam seus próprios estados, bases e limitações; suas contagens não substituem o resultado atual.
 
+**Lote 6 (2026-12-02):** revisão estática da HERO assistida (`8b56e76`/`a34bf8a`), com Q10/Q11 registrados como P3 do helper; baseline histórico, sem reexecução. Ver [lote 6](#lote-6--revisão-estática-da-hero-assistida-extensão).
+
 **Atualização do lote 2 (Claude Code, base `87d82c4c359ba6cd1f06fa76ed263abf5a3d4454`):** com delegação expressa da coordenação para `packages/contracts/**` neste lote, Q01–Q03 foram tratados no contrato e cobertos por testes unitários executados; Q04–Q06 permanecem obrigações de consumidor. Ver [Lote 2 — fronteiras estruturais dos contratos](#lote-2--fronteiras-estruturais-dos-contratos). As seções Q01–Q06 abaixo descrevem a base do lote 1 e são preservadas como histórico da revisão.
 
 ## Escopo e interrupção por quota
@@ -335,3 +337,53 @@ Ambos encerraram com código 0. Não houve instalação, build, repetição das 
 Escritas: somente `tests/poc/package-boundaries.test.ts`, `tests/poc/focus-lifecycle.test.ts` e este relatório. Produto, contratos, infra, root, lockfile e estado compartilhado preservados. SHA-256 do lockfile permanece `174128ac04d3b3d95585c2c5c4088d2f38cc6d1a38ff4ea1661726d9833159c5`. Backup/restore ficam sob documentação da coordenação; QA não os revalidou nesta unidade. Este resultado encerra o lote de revisão Q07–Q09, **não F1**; commit informado no retorno final, sem push/merge/rebase.
 
 Checagem documental final: 33 links/âncoras locais válidos, 19 IDs únicos na matriz, quatro casos parciais, oito tabelas consistentes, fences/encoding e diff sem erro. Nenhum `it.fails` restante nos testes QA. Quota final consultada: 32% restante na janela de cinco horas; exceção de executor mantida, sem reset/créditos extras.
+
+## Lote 6 — revisão estática da HERO assistida (Extensão)
+
+Data: 2026-12-02, America/Sao_Paulo. Claude Code, assinatura existente, sem API paga/overage/reset. **Revisão estática + probes sintéticos em memória**; não é integração reexecutada nem nova execução de navegador/laboratório.
+
+Fonte exata, lida por `git show <sha>:<caminho>` da branch `feat/poc-extension`: `8b56e76f7a367ea0d08c7cf29070b2706b2674f8` (helper `apps/extension/scripts/bridge-atomic-layers.mjs`, teste, `ASSISTED_HERO.md`, `CHECKPOINT.md`, `evidence/assisted-native-hero-2026-12-01.json`) e `a34bf8ad5cdef4fbb0d83072c9dac8f122e6b5ec` (atualização de fontes e `evidence/local-font-library-2026-12-01.json`). Esses arquivos não existem na base deste worktree (`415ef8a`); por isso são citados por SHA, sem links relativos. Linhas abaixo referem-se ao helper em `8b56e76`.
+
+Este lote é **baseline histórico** desses commits. Responsividade desktop-only e botões sem ação já eram falhas declaradas pela frente e estão em correção por outro executor; não são achados novos e nenhuma versão posterior foi avaliada.
+
+### Método e o que não foi executado
+
+- Probes: o conteúdo do helper em `8b56e76` foi importado como módulo `data:` em Node e chamado com árvores sintéticas, sem gravar arquivos nem usar dados do design. Os resultados mostram o que **o helper produz**; não demonstram aceitação no schema, save ou render do Elementor 4.4.2.
+- Não executados por QA: suíte Vitest da extensão, typecheck, import/save/readback, render anônimo, Docker e browser. Os "158 testes aprovados", a persistência na página 25 e as provas de fonte continuam **relato da frente**, não reexecução QA.
+- O comando interno `document/elements/import` é assinatura da versão 4.4.2, não API pública.
+
+### Achados
+
+| ID | Local (`8b56e76`) | Observação | Efeito delimitado |
+| --- | --- | --- | --- |
+| **Q10 — P3: estilos numéricos e `fontWeight` sem validação** | helper, 47, 50, 61, 66, 67, 78 | Só `fontFamily` (22) e cores (5–8) são validados. `fontSize`, `fontWeight`, `cornerRadius`, `strokeWeight` e `lineHeight.value` seguem crus para props `size`/`string`. Probe: `fontWeight: "400;}*{display:none"` e `fontSize: "16px;}body{x:y"` foram aceitos na saída; `lineHeight.value: NaN` virou `size: null` após serialização. O teste "rejects … CSS injection" cobre apenas `font-family`. | Integridade do modelo nativo: o helper pode emitir props fora do tipo esperado. **Payload aceito pelo helper não comprova aceitação nem execução no schema real do Elementor**; não se afirma exploração CSS. Operador local assistido; entrada vem do Bridge do próprio operador. Recomenda-se validar números finitos/limites e `fontWeight` por allowlist, com teste negativo. |
+| **Q11 — P3: perdas visuais silenciosas** | helper, 14–15, 47, 66, 81–84, 86–89 | Retângulos/frames com preenchimento apenas sólido, vetores sem stroke e preenchimento sólido da raiz não geram elemento; texto com gradiente cai em `#ffffff`. Probe: raiz vermelha + retângulo verde + vetor + texto em gradiente gerou 1 elemento (texto `#ffffff`) e só as 2 perdas genéricas fixas. | `report.losses` não lista essas omissões, embora seja o relato de perdas do helper. Limite do **helper assistido**, não do pipeline Figma inteiro. Registrar perda por nó ou recusar tipo não suportado. |
+
+### Observações de baixa gravidade (não numeradas)
+
+- **Origem do fundo** (86–89): o fundo da raiz usa `bounds.x/y` da própria raiz, enquanto os filhos partem de 0. Probe com raiz em (500, 300): fundo em 500/300, filho em 0. Sem efeito visível relatado no caso real (raiz presumivelmente na origem); limite do helper.
+- **Cor de texto/botão** (47, 66): escolhe o primeiro paint `SOLID` mesmo com `visible:false` e ignora `opacity` do paint. Probe: paint oculto `#ff0000` foi usado. Limite do helper, não falha do pipeline.
+- **Quebras** (9): `\r\n` vira `<br><br>`; `\u2029` não vira quebra.
+- **Mídia ID/URL** (55–62): a URL é conferida contra a origem/uploads do lab B, mas não entra na saída e não é vinculada ao `image.id` emitido (probe: `id: 999999` aceito). É mapa local do operador, **referência não atestada**; verificar que o attachment existe e corresponde é obrigação do importador antes de qualquer uso com entrada não confiável.
+- **Perda fixa desatualizada** (14): continua dizendo "font binaries not supplied" depois de `a34bf8a`.
+
+### Inconsistências de evidência/relato
+
+- `local-font-library-2026-12-01.json`, campo `license: "user-confirmed-commercial-web-use"`: a confirmação do responsável foi "possuo licença, pode manter na biblioteca". O rótulo amplia o escopo para uso comercial web. Basta alinhar o rótulo ao texto confirmado; não há pedido de nova licença ou aprovação.
+- `assisted-native-hero-2026-12-01.json`: `fontResources: 0` e `font-binaries-not-provided` foram superados por `a34bf8a`, mas o JSON não traz marcação de histórico. O `CHECKPOINT.md` faz a ressalva; o JSON não.
+- Google Fonts: o frontend fez tentativa a `fonts.googleapis.com`, bloqueada no teste; os dois pesos locais carregaram mesmo assim. Logo, **dependência operacional desse domínio não foi demonstrada**. Resta apenas uma tentativa de rede externa não explicada, que pode ser registrada como observação de independência, sem reabrir a pendência de fontes.
+- A ordem de Tab descrita ("cinco itens do menu, botão do header, CTA") não aparece no JSON público, que registra 7× `BUTTON` com `focusVisible` sem identificar cada passo. A frase "1920 × 900 continuou sem corte de botões" após as fontes também não tem campo de viewport no JSON de fontes.
+- Contagens conferidas por leitura: `nativeTree` 4 + 10 + 1 + 11 + 7 = 33; oito testes no arquivo do helper, coerentes com o relato. Material privado é ignorado por `apps/extension/.gitignore` (`.local/`); nenhum binário de fonte/imagem versionado nesses commits.
+
+### Evidências mínimas para integrar como prova parcial (sem fechar F1)
+
+1. Registro do SHA do helper efetivamente usado para gerar o pacote, versões (Elementor/PRO Elements 4.4.2, WordPress, Chrome, Node) e ponteiro privado para os artefatos (`.local/hero/`); hashes públicos do design privado **não** são exigidos.
+2. Saída registrada da suíte/typecheck no SHA integrado, se a coordenação quiser promovê-la de relato a execução verificada.
+3. JSON de evidência alinhados: rótulo de licença conforme a confirmação, campos de fonte superados marcados como históricos, tentativa externa bloqueada anotada.
+4. Q10/Q11 como pendências conhecidas do helper (ou corrigidas com teste negativo), sem bloquear a prova parcial.
+
+Persistência, render e fontes seguem relatados pela frente, não reexecutados por QA. Responsividade e ações dos controles permanecem falhas declaradas, em correção. F1 permanece aberta.
+
+### Escopo deste lote
+
+Escrita: somente este relatório. Sem alteração de scripts, testes, produto, `PROJECT_STATUS`, `README`, laboratório ou worktrees de outras frentes. Commit local; sem push/merge.
