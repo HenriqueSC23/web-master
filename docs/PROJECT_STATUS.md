@@ -165,3 +165,8 @@ Snapshot privado renovado `20261203T211714777954Z`: quatro artefatos SQL/arquivo
 Build integrada recompilada e comparada à build da matriz; 500 testes de pacotes + nove QA aprovados, dois skips Windows declarados, typechecks e gate de manifesto aprovados. Dependências, lockfile, contratos e infraestrutura não foram alterados. Acessibilidade/responsividade completas do novo fluxo não foram homologadas; T05 de gap/tipografia, clipboard, mídia/globals, Pro oficial e preview de biblioteca continuam pendentes. A F1 segue aberta; aguardar revisão desta unidade antes da seguinte.
 
 Checagem final deste lote: 26 Markdown e 182 links/âncoras locais válidos; diff sem erros de whitespace. Nenhuma das seis senhas locais do laboratório aparece nos arquivos versionados. Dados brutos, perfis, fontes/assets privados e snapshots continuam ignorados.
+
+
+## Teste manual informado pelo responsável — 2026-12-03
+
+Em 2026-12-03, após as orientações de recarregar a extensão/aba e testar a página B69, o responsável informou: “fiz o teste e funcionou”. Registro de teste manual relatado pelo usuário sobre a entrega `92defa8`/`0a0fcbf`; não é uma nova execução automatizada da coordenação. Não foram detalhadas as ações exercitadas, a versão do navegador ou todas as etapas de captura/undo/save; esses itens não são presumidos a partir da confirmação. A matriz técnica e seus limites continuam os do lote 8. F1 permanece aberta; próxima unidade proposta: clipboard entre sites de laboratório.

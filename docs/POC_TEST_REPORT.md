@@ -483,3 +483,8 @@ pnpm typecheck:poc
 Primeiras tentativas foram preservadas: uma execução coordenadora apontou o checkout anterior e não encontrou os novos testes; depois uma expectativa antiga de código de erro e tipos inválidos de fixtures de teste falharam; o texto antigo do painel também exigiu ajuste. Foram corrigidos antes das execuções finais. Mocks não substituíram navegador real; cinco mutation probes da frente foram restaurados, sem promover isso a aprovação universal.
 
 T03/clipboard, mídia/fontes, globals, T05 de gap/tipografia, acessibilidade completa, Pro oficial e preview de biblioteca seguem pendentes. Captura atual é temporária e restrita à F01 compatível; não homologa F05 completa ou biblioteca pessoal. F1 aberta; esta unidade é entregue para revisão antes da seguinte.
+
+
+### Retorno do responsável após atualização local
+
+Em 2026-12-03, após as orientações de recarregar a extensão/aba e testar a página B69, o responsável informou: “fiz o teste e funcionou”. Registro de teste manual relatado pelo usuário sobre a entrega `92defa8`/`0a0fcbf`; não é uma nova execução automatizada da coordenação. Não foram detalhadas as ações exercitadas, a versão do navegador ou todas as etapas de captura/undo/save; esses itens não são presumidos a partir da confirmação. A matriz técnica e seus limites continuam os do lote 8. F1 permanece aberta; próxima unidade proposta: clipboard entre sites de laboratório.
