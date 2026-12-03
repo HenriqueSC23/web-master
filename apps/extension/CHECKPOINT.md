@@ -1,5 +1,13 @@
 # Checkpoint — frente Extensão e Elementor
 
+## Inserção e captura nativa — 2026-12-03
+
+Claude retomou em `feat/poc-extension`, após merge da integração `d88b014`. Criou a fixture Atomic nativa sintética F01 e o canal ISOLADO → worker → MAIN empacotado para inserção e captura temporária. Ao atingir 100% da janela de cinco horas, deixou o checkpoint local `0378b83`; a coordenação concluiu as correções de QA/guardas sob a exceção autorizada, sem API paga/overage.
+
+285 testes da extensão, typecheck/build e matriz real Chrome/Edge × Free/PRO Elements aprovados na frente. Build final `450822f753eb57be087775987cd95b519372b2764e69743f70d2af8ea5c4e562`. Quatro recursos protegidos preservados. [Método, teste manual e limites](NATIVE_INSERTION.md); [evidência sanitizada](evidence/native-insertion-2026-12-03.json). A regressão integrada será registrada em PROJECT_STATUS/POC_TEST_REPORT pela coordenação.
+
+Só páginas próprias explicitamente autorizadas; hero25 protegida. Captura permanece só na aba. Clipboard, imagens/fontes, globals/variáveis e Pro oficial pendentes. A F1 continua aberta; nenhum avanço de fase. As seções abaixo preservam os lotes anteriores.
+
 ## HERO responsiva e revisão Q10/Q11 — 2026-12-02
 
 Executor Claude Code, sobre `97ecfaf`. A página 25 do laboratório B recebeu variantes nativas tablet/mobile e reestruturação semântica com o helper [atomic-responsive-layout.mjs](scripts/atomic-responsive-layout.mjs). Uma segunda revisão acrescentou o piso de legibilidade de 12 px em 1025–1439, com o cabeçalho em flex nativo e tamanhos `custom` estritos `max(px, vw)`. Cada revisão foi salva pelo Publish nativo e reaberta. Render anônimo em 1920/1440/1280/1025/1024/768/767/390: 7/7 controles visíveis, alcançáveis e com foco por Tab rotulado; sem corte, overflow ou sobreposição; menor texto de 12 px. Kit e breakpoints globais não foram alterados.

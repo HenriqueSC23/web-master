@@ -71,10 +71,10 @@ describe('Panel', () => {
     expect(q('table')).toBeNull();
   });
 
-  it('não oferece inserir nem capturar e explica a indisponibilidade', () => {
+  it('sem cliente nativo não oferece operações de componentes', () => {
     render(() => new Promise(() => {}));
     const labels = [...shadow.querySelectorAll('button')].map(b => b.textContent);
     expect(labels).toEqual(['Fechar', 'Observar ambiente']);
-    expect(shadow.textContent).toContain('nenhum mecanismo nativo de inserção foi validado');
+    expect(shadow.textContent).toContain('As operações de componentes não estão disponíveis nesta página.');
   });
 });

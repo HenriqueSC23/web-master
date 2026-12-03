@@ -1,6 +1,7 @@
 import { createRoot, type Root } from 'react-dom/client';
 import { createBridgeClient } from '../../src/bridge-client';
 import { EDITOR_MATCHES, checkEditorPage } from '../../src/editor-page';
+import { createNativeClient } from '../../src/native/client';
 import { createPanelController } from '../../src/panel-controller';
 import { handleRuntimeMessage } from '../../src/runtime-messages';
 import { Panel } from '../../src/panel/Panel';
@@ -17,6 +18,8 @@ export default defineContentScript({
     if (!page.ok) return;
 
     const bridge = createBridgeClient(window);
+    // Canal privilegiado separado da ponte postMessage: só runtime.sendMessage ao worker.
+    const native = createNativeClient({ postId: page.postId, send: message => browser.runtime.sendMessage(message) });
     const ui = await createShadowRootUi<Root>(ctx, {
       name: 'webmaster-panel',
       position: 'inline',
@@ -31,6 +34,7 @@ export default defineContentScript({
             postId={page.postId}
             onClose={() => controller.close()}
             diagnose={() => bridge.request('diagnose-environment')}
+            native={native}
           />,
         );
         return root;
@@ -56,6 +60,7 @@ export default defineContentScript({
     ctx.onInvalidated(() => {
       controller.dispose();
       bridge.dispose();
+      native.dispose();
       browser.runtime.onMessage.removeListener(listener);
     });
 
