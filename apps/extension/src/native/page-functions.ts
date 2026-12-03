@@ -33,7 +33,10 @@ export function inspectTargetInPage(input: InspectInput): InspectOutput {
   try {
     const w = window as unknown as Record<string, any>;
     const url = new URL(w.location.href);
-    if (url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
+    if (!['http://127.0.0.1:8086', 'http://127.0.0.1:8087', 'http://localhost:8086', 'http://localhost:8087'].includes(url.origin) ||
+        url.pathname !== '/wp-admin/post.php' || url.hash || [...url.searchParams.keys()].some(k => k !== 'post' && k !== 'action') ||
+        url.searchParams.getAll('post').length !== 1 || url.searchParams.getAll('action').length !== 1 ||
+        url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
       return { ok: false, code: 'location' };
     }
     const el = w.elementor;
@@ -74,8 +77,8 @@ export interface InsertInput {
   postId: number;
   target: PageTarget;
   /**
-   * Árvore já reconstruída pelo sanitizador no service worker, como texto JSON: a conversão de
-   * argumentos/resultados do `executeScript` não preserva `null` dentro de objetos.
+   * Árvore reconstruída pelo sanitizador, transportada como JSON para manter o roundtrip
+   * observado no laboratório. A causa da divergência anterior de objetos/null não foi isolada.
    */
   treeJson: string;
   maxIds: number;
@@ -89,6 +92,7 @@ export type InsertOutput =
       before: string[];
       after: string[];
       idsBefore: string[];
+      stylesBefore: string[];
       returned: string[];
       /** JSON canônico do elemento inserido (o que o save serializa), ou null. */
       insertedJson: string | null;
@@ -104,7 +108,10 @@ export async function insertTreeInPage(input: InsertInput): Promise<InsertOutput
     const w = window as unknown as Record<string, any>;
     const href = w.location.href;
     const url = new URL(href);
-    if (url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
+    if (!['http://127.0.0.1:8086', 'http://127.0.0.1:8087', 'http://localhost:8086', 'http://localhost:8087'].includes(url.origin) ||
+        url.pathname !== '/wp-admin/post.php' || url.hash || [...url.searchParams.keys()].some(k => k !== 'post' && k !== 'action') ||
+        url.searchParams.getAll('post').length !== 1 || url.searchParams.getAll('action').length !== 1 ||
+        url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
       return { ok: false, code: 'location' };
     }
     const el = w.elementor;
@@ -150,15 +157,24 @@ export async function insertTreeInPage(input: InsertInput): Promise<InsertOutput
     };
     const childIds = (c: any): string[] | null => {
       const models = c?.model?.get?.('elements')?.models;
-      return Array.isArray(models) ? models.map((m: any) => String(m.get('id'))) : null;
+      return Array.isArray(models) && models.length <= input.maxIds ? models.map((m: any) => String(m.get('id'))) : null;
     };
+    const stylesBefore: string[] = [];
     const allIds = (): string[] | null => {
       const out: string[] = [];
       const stack = [...(doc.container.model.get('elements')?.models ?? [])];
       while (stack.length) {
         const m = stack.pop();
-        out.push(String(m.get('id')));
+        const id = String(m.get('id'));
+        if (id.length > 64) return null;
+        out.push(id);
         if (out.length > input.maxIds) return null;
+        const styles = m.get('styles') ?? {};
+        for (const key in styles) {
+          if (!Object.hasOwn(styles, key)) continue;
+          if (key.length > 64 || stylesBefore.length >= input.maxIds * 4) return null;
+          stylesBefore.push(key);
+        }
         stack.push(...(m.get('elements')?.models ?? []));
       }
       return out;
@@ -170,6 +186,10 @@ export async function insertTreeInPage(input: InsertInput): Promise<InsertOutput
     const idsBefore = allIds();
     if (!before || !idsBefore) return { ok: false, code: 'target' };
     const index = before.length;
+    if (new TextEncoder().encode(input.treeJson).byteLength > 64 * 1024) return { ok: false, code: 'target' };
+    // Margem conservadora para metadados/IDs regenerados: recusa documentos/payloads grandes antes da chamada.
+    const estimated = JSON.stringify({ before, after: [...before, 'f'.repeat(16)], idsBefore, stylesBefore, returned: ['f'.repeat(16)], insertedJson: input.treeJson });
+    if (new TextEncoder().encode(estimated).byteLength * 2 > 80 * 1024) return { ok: false, code: 'target' };
     const tree = JSON.parse(input.treeJson);
 
     ran = true;
@@ -190,12 +210,15 @@ export async function insertTreeInPage(input: InsertInput): Promise<InsertOutput
     const returned = (Array.isArray(result) ? result : [result])
       .map((c: any) => (c && typeof c.id === 'string' ? c.id : null))
       .filter((id: string | null): id is string => id !== null);
-    if (after.length === before.length) return { ok: false, code: 'no-change' };
+    if (after.length === before.length && before.every((id, i) => after[i] === id)) return { ok: false, code: 'no-change' };
     const newId = after[index];
     const insertedModel = newId ? el.getContainer(newId)?.model?.toJSON?.({ remove: ['defaultEditSettings', 'editSettings'] }) : undefined;
     // JSON canônico (o que o save serializa), transportado como texto.
     const insertedJson = insertedModel === undefined ? null : JSON.stringify(insertedModel);
-    return { ok: true, documentId: doc.id, index, before, after, idsBefore, returned, insertedJson };
+    if (insertedJson !== null && new TextEncoder().encode(insertedJson).byteLength > 64 * 1024) return { ok: false, code: 'exception-after-run' };
+    const output = { ok: true as const, documentId: doc.id, index, before, after, idsBefore, stylesBefore, returned, insertedJson };
+    if (new TextEncoder().encode(JSON.stringify(output)).byteLength > 80 * 1024) return { ok: false, code: 'exception-after-run' };
+    return output;
   } catch {
     return { ok: false, code: ran ? 'exception-after-run' : 'exception-before-run' };
   }
@@ -210,13 +233,16 @@ export interface CaptureInput {
 
 export type CaptureOutput =
   | { ok: true; documentId: number; sourceId: string; treeJson: string }
-  | { ok: false; code: 'location' | 'capability' | 'document' | 'selection' | 'too-large' | 'exception' };
+  | { ok: false; code: 'location' | 'capability' | 'document' | 'selection' | 'too-large' | 'unsupported' | 'exception' };
 
 export function captureSelectionInPage(input: CaptureInput): CaptureOutput {
   try {
     const w = window as unknown as Record<string, any>;
     const url = new URL(w.location.href);
-    if (url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
+    if (!['http://127.0.0.1:8086', 'http://127.0.0.1:8087', 'http://localhost:8086', 'http://localhost:8087'].includes(url.origin) ||
+        url.pathname !== '/wp-admin/post.php' || url.hash || [...url.searchParams.keys()].some(k => k !== 'post' && k !== 'action') ||
+        url.searchParams.getAll('post').length !== 1 || url.searchParams.getAll('action').length !== 1 ||
+        url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
       return { ok: false, code: 'location' };
     }
     const el = w.elementor;
@@ -242,12 +268,30 @@ export function captureSelectionInPage(input: CaptureInput): CaptureOutput {
       const [m, depth] = stack.pop()!;
       count += 1;
       if (count > input.maxElements || depth > input.maxDepth) return { ok: false, code: 'too-large' };
+      const type = m?.get?.('elType') === 'widget' ? m?.get?.('widgetType') : m?.get?.('elType');
+      const keysByType: Record<string, string[]> = {
+        'e-flexbox': ['classes', 'tag'], 'e-div-block': ['classes', 'tag'],
+        'e-heading': ['classes', 'tag', 'title'], 'e-paragraph': ['classes', 'paragraph'], 'e-button': ['classes', 'text', 'link'],
+      };
+      if (typeof type !== 'string' || !Object.hasOwn(keysByType, type)) return { ok: false, code: 'unsupported' };
+      const rawSettings = m.get('settings');
+      const settings = typeof rawSettings?.toJSON === 'function' ? rawSettings.toJSON() : rawSettings?.attributes ?? rawSettings ?? {};
+      for (const key of Object.keys(settings)) {
+        if (key === '_element_id' && settings[key] === '') continue;
+        if (!keysByType[type]!.includes(key)) return { ok: false, code: 'unsupported' };
+        if (key === 'link') {
+          const link = settings[key];
+          if (!link || Object.keys(link).length !== 2 || link.$$type !== 'link' || !link.value ||
+              Object.keys(link.value).length !== 1 || !Object.hasOwn(link.value, 'isTargetBlank') || link.value.isTargetBlank !== null) return { ok: false, code: 'unsupported' };
+        }
+      }
       for (const child of m?.get?.('elements')?.models ?? []) stack.push([child, depth + 1]);
     }
     // toJSON padrão remove htmlCache; também remove estado de UI do editor.
     const tree = c.model.toJSON({ remove: ['defaultEditSettings', 'editSettings'] });
     const text = JSON.stringify(tree);
-    if (typeof text !== 'string' || text.length > input.maxBytes) return { ok: false, code: 'too-large' };
+    if (typeof text !== 'string' || text.length > input.maxBytes || new TextEncoder().encode(text).byteLength > input.maxBytes) return { ok: false, code: 'too-large' };
+    if (w.location.href !== url.href || el.documents.getCurrent() !== doc) return { ok: false, code: 'document' };
     return { ok: true, documentId: doc.id, sourceId: c.id, treeJson: text };
   } catch {
     return { ok: false, code: 'exception' };

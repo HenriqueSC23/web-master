@@ -6,6 +6,11 @@ import { LAB_ORIGINS, checkEditorPage } from '../editor-page';
  * a autorização real continua sendo a sessão/capacidades WordPress do usuário.
  */
 export const PROTECTED_POST_IDS: ReadonlySet<number> = new Set([5, 25, 32]);
+/** Páginas próprias registradas em .local/insert/ownership.txt; piloto, não autorização SaaS. */
+export const PILOT_POST_IDS: Readonly<Record<string, ReadonlySet<number>>> = Object.freeze({
+  '8086': new Set([8, 9, 10]),
+  '8087': new Set([57, 58, 59, 69, 70]),
+});
 
 export interface NativeSender {
   id?: string;
@@ -44,6 +49,6 @@ export function checkNativeSender(sender: NativeSender, extensionId: string): Se
     return { ok: false, reason: 'url' };
   }
   if (urlOrigin !== sender.origin) return { ok: false, reason: 'origin' };
-  if (PROTECTED_POST_IDS.has(page.postId)) return { ok: false, reason: 'protected-post' };
+  if (PROTECTED_POST_IDS.has(page.postId) || !PILOT_POST_IDS[new URL(sender.url).port]?.has(page.postId)) return { ok: false, reason: 'protected-post' };
   return { ok: true, tabId, documentId: sender.documentId, origin: sender.origin, postId: page.postId };
 }

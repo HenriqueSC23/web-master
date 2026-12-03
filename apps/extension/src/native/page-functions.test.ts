@@ -166,3 +166,22 @@ describe('captureSelectionInPage', () => {
     expect(capture({ postId: 58, maxElements: 40, maxDepth: 6, maxBytes: 65536 })).toEqual({ ok: false, code: 'document' });
   });
 });
+
+
+it('funções MAIN recusam caminho/origem alterados, não apenas os parâmetros post/action', async () => {
+  for (const href of ['http://127.0.0.1:8087/not-editor?post=58&action=elementor', 'http://example.test/wp-admin/post.php?post=58&action=elementor']) {
+    const fake = createFakeEditor({ href }); install(fake);
+    expect(inspect({ postId: 58 })).toEqual({ ok: false, code: 'location' });
+    expect(await insert({ postId: 58, treeJson, target: { kind: 'document' }, maxIds: 100 })).toEqual({ ok: false, code: 'location' });
+    expect(capture({ postId: 58, maxElements: 40, maxDepth: 6, maxBytes: 65536 })).toEqual({ ok: false, code: 'location' });
+    expect(fake.win.$e.calls).toHaveLength(0);
+  }
+});
+it('widget sem suporte é recusado antes de serializar dados potencialmente sensíveis', () => {
+  const fake = createFakeEditor(); const t: any = JSON.parse(treeJson); t.elements[0].widgetType = 'form';
+  const c = fake.add(t); fake.select(t.id); install(fake);
+  let serialized = false; const original = c.model.toJSON.bind(c.model);
+  c.model.toJSON = (...args: any[]) => { serialized = true; return original(...args); };
+  expect(capture({ postId: 58, maxElements: 40, maxDepth: 6, maxBytes: 65536 })).toEqual({ ok: false, code: 'unsupported' });
+  expect(serialized).toBe(false);
+});

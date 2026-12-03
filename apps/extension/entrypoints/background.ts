@@ -10,7 +10,7 @@ import { createNativeService } from '../src/native/service';
  *    fixture/captura sanitizada, capturar seleção). O remetente é validado (extensão, aba, frame 0,
  *    documentId, origem/URL exatas do editor de laboratório, posts protegidos) e a execução usa
  *    `scripting.executeScript` no mundo MAIN com função empacotada e alvo `documentIds`.
- * Sem rede, storage, cookies, código remoto ou executor genérico.
+ * O worker não faz requisições de rede nem lê storage/cookies. Comandos nativos podem usar a sessão WordPress na própria página; sem código remoto ou executor genérico.
  */
 export default defineBackground(() => {
   browser.action.onClicked.addListener(tab => {

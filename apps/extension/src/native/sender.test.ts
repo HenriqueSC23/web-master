@@ -44,3 +44,15 @@ describe('checkNativeSender', () => {
     }
   });
 });
+
+
+it('piloto aceita somente páginas próprias por laboratório, nunca um post arbitrário', () => {
+  for (const [port, post] of [[8086, 8], [8086, 10], [8087, 69], [8087, 70]]) {
+    const origin = `http://127.0.0.1:${port}`;
+    expect(checkNativeSender(valid({ origin, url: `${origin}/wp-admin/post.php?post=${post}&action=elementor` }), EXT).ok).toBe(true);
+  }
+  for (const [port, post] of [[8086, 69], [8087, 8], [8087, 71], [8086, 123]]) {
+    const origin = `http://127.0.0.1:${port}`;
+    expect(checkNativeSender(valid({ origin, url: `${origin}/wp-admin/post.php?post=${post}&action=elementor` }), EXT)).toEqual({ ok: false, reason: 'protected-post' });
+  }
+});

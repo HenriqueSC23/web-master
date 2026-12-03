@@ -35,16 +35,16 @@ export const NATIVE_FAILURE_TEXT: Record<ClientFailure, string> = {
   unreachable: 'Falhou: a extensão não respondeu (recarregada ou desativada).',
   'invalid-reply': 'Falhou: resposta inválida da extensão.',
   rejected: 'Recusado: pedido ou página fora do escopo permitido.',
-  'protected-post': 'Recusado: esta página do laboratório é protegida contra alterações.',
+  'protected-post': 'Recusado: esta página é protegida ou não foi autorizada para o piloto. Use uma página de teste autorizada.',
   busy: 'Já há uma inserção em andamento neste documento.',
-  uncertain: 'Incerto: a operação anterior não terminou de forma verificável. Confira o documento (e use desfazer se preciso) e leia o destino de novo.',
+  uncertain: 'Incerto: confira suas alterações no Elementor e recarregue o editor antes de outra operação. Consultar o destino não cancela a operação anterior.',
   location: 'Falhou: a página não é mais o editor deste post.',
   capability: 'Falhou: o editor não expõe as funções nativas esperadas (Elementor 4.4.2).',
   'style-hook': 'Falhou: o remapeamento nativo de estilos locais não está disponível; nada foi inserido.',
   document: 'Falhou: o documento aberto no editor não é o esperado.',
   target: 'Falhou: o destino não existe mais ou não é um contêiner aceito. Leia o destino de novo.',
   navigated: 'Incerto: o editor mudou de documento durante a operação. Confira o documento.',
-  'no-change': 'Falhou: o comando nativo não alterou o documento.',
+  'no-change': 'Falhou: nenhum novo elemento foi confirmado. Confira o editor antes de outra operação.',
   readback: 'Falhou na conferência: o documento mudou, mas não como esperado. Confira e use desfazer se preciso.',
   timeout: 'Incerto: sem resposta dentro do tempo limite. Nada será reenviado; confira o documento.',
   injection: 'Incerto: a execução no editor não pôde ser confirmada (navegação ou recarga?). Confira o documento.',
@@ -268,7 +268,7 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture }: P
             <Status id="wm-capture-status" op={captureOp} ok={captureText} />
           </>
         ) : (
-          <p>Indisponível nesta montagem.</p>
+          <p>As operações de componentes não estão disponíveis nesta página.</p>
         )}
       </div>
     </section>

@@ -54,19 +54,19 @@ export interface NativeServiceDeps {
 interface DocState {
   pending: string | null;
   uncertain: boolean;
-  done: Map<string, NativeReply>;
+  done: Map<string, { fingerprint: string; reply: NativeReply }>;
 }
 
 export const DEFAULT_NATIVE_TIMEOUT_MS = 10_000;
 const MAX_REMEMBERED = 32;
 const MAX_DOCS = 64;
-const MAX_IDS = 5000;
+const MAX_IDS = 256;
 
 const fail = (code: NativeFailure, detail?: string): NativeReply => (detail ? { ok: false, code, detail } : { ok: false, code });
 
 /** Texto JSON vindo da página: tamanho limitado ANTES do parse; falha vira `undefined` (recusa). */
 function parseBoundedJson(text: unknown): unknown {
-  if (typeof text !== 'string' || text.length > SUBSET_LIMITS.maxBytes) return undefined;
+  if (typeof text !== 'string' || text.length > SUBSET_LIMITS.maxBytes || new TextEncoder().encode(text).byteLength > SUBSET_LIMITS.maxBytes) return undefined;
   try {
     return JSON.parse(text);
   } catch {
@@ -94,10 +94,14 @@ export function createNativeService(deps: NativeServiceDeps) {
     if (sanitized.ok) fixtures.set(id, sanitized.tree);
   }
 
-  const stateFor = (key: string): DocState => {
+  const stateFor = (key: string): DocState | null => {
     let state = docs.get(key);
     if (!state) {
-      if (docs.size >= MAX_DOCS) docs.delete(docs.keys().next().value!);
+      if (docs.size >= MAX_DOCS) {
+        const disposable = [...docs].find(([, value]) => value.pending === null && !value.uncertain);
+        if (!disposable) return null;
+        docs.delete(disposable[0]);
+      }
       state = { pending: null, uncertain: false, done: new Map() };
       docs.set(key, state);
     }
@@ -117,7 +121,7 @@ export function createNativeService(deps: NativeServiceDeps) {
       if (!Array.isArray(outcome) || outcome.length !== 1) return { status: 'injection' };
       const [only] = outcome;
       // Amarrado ao frame de topo e ao mesmo documento do remetente.
-      if (!only || only.frameId !== 0 || only.documentId !== documentId) return { status: 'injection' };
+      if (!only || only.frameId !== 0 || only.documentId !== documentId || !isWithinNativeLimits(only.result)) return { status: 'injection' };
       return { status: 'ok', value: only.result as T };
     } catch {
       return { status: 'injection' };
@@ -142,8 +146,7 @@ export function createNativeService(deps: NativeServiceDeps) {
       target = { kind: 'document', childCount: count };
     } else return fail('injection');
     const selection = ['none', 'container', 'unsupported', 'multiple'].includes(out.selection) ? out.selection : 'unsupported';
-    // Ler o destino de novo é a ação explícita que encerra um estado incerto.
-    state.uncertain = false;
+    // Uma inspeção não cancela a execução MAIN pendente nem libera um resultado incerto.
     return { ok: true, type: 'inspect', target, selection };
   }
 
@@ -158,7 +161,7 @@ export function createNativeService(deps: NativeServiceDeps) {
     const out = run.value;
     if (!out || typeof out !== 'object') return fail('injection');
     if (!out.ok) {
-      return fail(['location', 'capability', 'document', 'selection', 'too-large'].includes(out.code) ? out.code : 'exception');
+      return fail(['location', 'capability', 'document', 'selection', 'too-large', 'unsupported'].includes(out.code) ? out.code : 'exception');
     }
     if (out.documentId !== postId) return fail('document');
     // A sanitização roda AQUI, fora do realm da página.
@@ -187,7 +190,8 @@ export function createNativeService(deps: NativeServiceDeps) {
     if (newIds.some(id => existing.has(id) || sourceIds.has(id))) return fail('readback', 'element-id-reused');
     const newStyles = styleIds(inserted.tree);
     // Nem os IDs da fonte nem os do payload desta operação: o hook nativo precisa ter remapeado.
-    const sourceStyles = new Set([...styleIds(tree), ...styleIds(sent)]);
+    if (!isStringArray(out.stylesBefore, MAX_IDS * 4)) return fail('readback', 'style-shape');
+    const sourceStyles = new Set([...styleIds(tree), ...styleIds(sent), ...out.stylesBefore]);
     if (newStyles.some(id => sourceStyles.has(id))) return fail('readback', 'style-id-not-remapped');
     return { ok: true, type: 'insert', rootId, index, elementIds: newIds, styleIds: newStyles, replayed: false };
   }
@@ -199,8 +203,13 @@ export function createNativeService(deps: NativeServiceDeps) {
     request: NativeRequest & { action: { type: 'insert' } },
     state: DocState,
   ): Promise<NativeReply> {
+    const fingerprint = JSON.stringify({ postId, action: request.action });
     const remembered = state.done.get(request.requestId);
-    if (remembered) return remembered.ok && remembered.type === 'insert' ? { ...remembered, replayed: true } : remembered;
+    if (remembered) {
+      if (remembered.fingerprint !== fingerprint) return fail('rejected');
+      const previous = remembered.reply;
+      return previous.ok && previous.type === 'insert' ? { ...previous, replayed: true } : previous;
+    }
     if (state.pending !== null) return fail('busy');
     if (state.uncertain) return fail('uncertain');
 
@@ -239,7 +248,7 @@ export function createNativeService(deps: NativeServiceDeps) {
           state.uncertain = true;
           reply = fail('injection');
         } else if (!out.ok) {
-          const afterRun = out.code === 'navigated' || out.code === 'exception-after-run';
+          const afterRun = out.code === 'navigated' || out.code === 'exception-after-run' || out.code === 'no-change';
           if (afterRun) state.uncertain = true;
           const known: NativeFailure[] = ['location', 'capability', 'style-hook', 'document', 'target', 'navigated', 'no-change'];
           reply = fail(known.includes(out.code as NativeFailure) ? (out.code as NativeFailure) : afterRun ? 'uncertain' : 'exception');
@@ -252,7 +261,7 @@ export function createNativeService(deps: NativeServiceDeps) {
     } finally {
       state.pending = null;
     }
-    state.done.set(request.requestId, reply);
+    state.done.set(request.requestId, { fingerprint, reply });
     if (state.done.size > MAX_REMEMBERED) state.done.delete(state.done.keys().next().value!);
     return reply;
   }
@@ -267,6 +276,9 @@ export function createNativeService(deps: NativeServiceDeps) {
       const request = parsed.data;
       if (request.postId !== who.postId) return fail('rejected');
       const state = stateFor(`${who.tabId}:${who.documentId}`);
+      if (!state) return fail('busy');
+      if (request.action.type !== 'insert' && state.pending !== null) return fail('busy');
+      if (request.action.type !== 'insert' && state.uncertain) return fail('uncertain');
       switch (request.action.type) {
         case 'inspect':
           return inspect(who.tabId, who.documentId, who.postId, state);

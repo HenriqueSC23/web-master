@@ -108,6 +108,10 @@ const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 /** Texto `escaped-html` limitado a texto simples com quebras `<br>`; nenhum outro markup. */
 export function isPlainTextWithBreaks(value: string): boolean {
   if (value.length === 0 || value.length > MAX_TEXT) return false;
+  // Subset de texto: entidades que possam representar markup ficam fora até prova de render.
+  // '&' comum e '&amp;' continuam aceitos; não alegamos sanitização universal de HTML.
+  if (/&(?:amp;)*(?:lt|gt|#)/i.test(value)) return false;
+  if (/[\u0080-\u009f\u202a-\u202e\u2066-\u2069]/.test(value)) return false;
   const withoutBreaks = value.replace(/<br\s*\/?>/g, '\n');
   if (/[<>]/.test(withoutBreaks)) return false;
   // Controle exceto \n e \t; não confundir com conteúdo de página.
@@ -126,7 +130,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 function exactKeys(value: Record<string, unknown>, allowed: readonly string[]): boolean {
   const keys = Object.keys(value);
-  return keys.every(k => allowed.includes(k)) && allowed.every(k => k in value);
+  return keys.every(k => allowed.includes(k)) && allowed.every(k => Object.hasOwn(value, k));
 }
 
 function typed(value: unknown, type: string, path: string, code: SubsetRefusal = 'setting-value'): unknown {
@@ -151,14 +155,18 @@ function colorValue(value: unknown, path: string): { $$type: 'color'; value: str
 
 function styleProp(name: string, value: unknown, path: string): unknown {
   if (name === 'font-family') throw new Refusal('font-reference', path);
-  if (SIZE_PROPS.has(name)) return sizeValue(value, path);
+  if (SIZE_PROPS.has(name)) {
+    const parsed = sizeValue(value, path);
+    if (parsed.value.size < 0 && name !== 'margin' && name !== 'letter-spacing') throw new Refusal('style-value', path);
+    return parsed;
+  }
   if (name === 'color') return colorValue(value, path);
   if (name === 'background') {
     const inner = typed(value, 'background', path, 'style-value');
     if (!isPlainObject(inner) || !exactKeys(inner, ['color'])) throw new Refusal('style-value', path);
     return { $$type: 'background', value: { color: colorValue(inner.color, `${path}.color`) } };
   }
-  const allowed = ENUM_PROPS[name];
+  const allowed = Object.hasOwn(ENUM_PROPS, name) ? ENUM_PROPS[name] : undefined;
   if (allowed) {
     const inner = typed(value, 'string', path, 'style-value');
     if (typeof inner !== 'string' || !allowed.has(inner)) throw new Refusal('style-value', path);
@@ -263,7 +271,7 @@ function rebuildElement(input: unknown, path: string, depth: number, counter: { 
   const rawStyles = input.styles ?? {};
   const styleEntries = Array.isArray(rawStyles) && rawStyles.length === 0 ? [] : isPlainObject(rawStyles) ? Object.entries(rawStyles) : null;
   if (!styleEntries) throw new Refusal('style-shape', `${path}.styles`);
-  const styles: Record<string, LocalStyle> = {};
+  const styles: Record<string, LocalStyle> = Object.create(null);
   for (const [key, style] of styleEntries) styles[key] = localStyle(key, style, `${path}.styles.${safeKey(key)}`);
 
   const rawSettings = input.settings ?? {};
@@ -280,13 +288,20 @@ function rebuildElement(input: unknown, path: string, depth: number, counter: { 
       omitted.add('_element_id');
       continue;
     }
+    if (kind === 'e-button' && key === 'link') {
+      const empty = isPlainObject(value) && exactKeys(value, ['$$type', 'value']) && value.$$type === 'link' &&
+        isPlainObject(value.value) && exactKeys(value.value, ['isTargetBlank']) && value.value.isTargetBlank === null;
+      if (!empty) throw new Refusal('setting-value', spath);
+      omitted.add('empty-link');
+      continue;
+    }
     if (!allowed.includes(key)) throw new Refusal('setting-key', spath);
     if (key === 'classes') {
       const list = typed(value, 'classes', spath, 'classes');
       if (!Array.isArray(list) || list.length > MAX_CLASSES || new Set(list).size !== list.length) throw new Refusal('classes', spath);
       for (const ref of list) {
         // Global (g-…), variável ou classe de outro elemento: referência sem suporte → recusa.
-        if (typeof ref !== 'string' || !(ref in styles)) throw new Refusal('class-reference', spath);
+        if (typeof ref !== 'string' || !STYLE_ID.test(ref) || !Object.hasOwn(styles, ref)) throw new Refusal('class-reference', spath);
       }
       settings.classes = { $$type: 'classes', value: [...list] };
     } else if (key === 'tag') {

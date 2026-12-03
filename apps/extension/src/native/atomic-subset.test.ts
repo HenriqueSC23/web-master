@@ -46,7 +46,7 @@ describe('sanitizeAtomicTree recusa o que está fora do subconjunto', () => {
     ['widget sem suporte (imagem)', (t: any) => { t.elements[0].widgetType = 'e-image'; }, 'widget-type'],
     ['widget HTML', (t: any) => { t.elements[0].widgetType = 'html'; }, 'widget-type'],
     ['elType clássico', (t: any) => { t.elType = 'container'; }, 'el-type'],
-    ['link no botão', (t: any) => { t.elements[2].settings.link = { $$type: 'link', value: { destination: null } }; }, 'setting-key'],
+    ['link no botão', (t: any) => { t.elements[2].settings.link = { $$type: 'link', value: { destination: null } }; }, 'setting-value'],
     ['atributos', (t: any) => { t.elements[1].settings.attributes = { $$type: 'attributes', value: [] }; }, 'setting-key'],
     ['classe global', (t: any) => { t.elements[0].settings.classes.value.push('g-1234567'); }, 'class-reference'],
     ['classe de outro elemento', (t: any) => { t.elements[0].settings.classes.value = ['e-f01root-s1']; }, 'class-reference'],
@@ -74,7 +74,7 @@ describe('sanitizeAtomicTree recusa o que está fora do subconjunto', () => {
 
   it('IDs repetidos na árvore', () => {
     const t = fixture();
-    t.elements[1].id = t.elements[0].id;
+    t.elements[1]!.id = t.elements[0]!.id;
     expect(refused(t).code).toBe('element-id');
   });
 
@@ -83,7 +83,7 @@ describe('sanitizeAtomicTree recusa o que está fora do subconjunto', () => {
   });
 
   it('limites antes de percorrer: bytes, ciclos, protótipos e getters', () => {
-    const big = fixture();
+    const big: any = fixture();
     big.elements[1].settings.paragraph.value = 'x'.repeat(70 * 1024);
     expect(refused(big).code).toBe('limits');
     const cyclic: any = fixture();
@@ -99,7 +99,7 @@ describe('sanitizeAtomicTree recusa o que está fora do subconjunto', () => {
   });
 
   it('número de elementos e profundidade', () => {
-    const wide = fixture();
+    const wide: any = fixture();
     wide.elements = Array.from({ length: MAX_ELEMENTS }, (_, i) => ({ ...clone(f01.elements[1]), id: `p${i}`, styles: {}, settings: { paragraph: { $$type: 'escaped-html', value: 'x' } } }));
     expect(refused(wide).code).toBe('too-many-elements');
     let deep: any = { id: 'leaf', elType: 'e-flexbox', settings: {}, styles: {}, elements: [] };
@@ -164,5 +164,35 @@ describe('IDs locais', () => {
     expect(styleIds(a).some(id => styleIds(b).includes(id))).toBe(false);
     const r = sanitizeAtomicTree(a);
     expect(r.ok).toBe(true);
+  });
+});
+
+
+describe('regressões da revisão de captura', () => {
+  it.each(['toString', 'hasOwnProperty', 'constructor'])('recusa referência herdada %s como classe local', ref => {
+    const t: any = fixture();
+    t.settings.classes.value.push(ref);
+    expect(sanitizeAtomicTree(t)).toMatchObject({ ok: false, code: 'class-reference' });
+    const empty: any = fixture(); empty.styles = {}; empty.settings.classes.value = [ref];
+    expect(sanitizeAtomicTree(empty)).toMatchObject({ ok: false, code: 'class-reference' });
+  });
+  it('descarta apenas o link vazio exato criado pelo painel nativo', () => {
+    const t: any = fixture(); t.elements[2].settings.link = { $$type: 'link', value: { isTargetBlank: null } };
+    const result = sanitizeAtomicTree(t);
+    expect(result.ok).toBe(true);
+    if (result.ok) { expect(result.omitted).toContain('empty-link'); expect(result.tree.elements[2]!.settings).not.toHaveProperty('link'); }
+    t.elements[2].settings.link.value.url = 'https://example.test';
+    expect(sanitizeAtomicTree(t).ok).toBe(false);
+  });
+  it.each(['width', 'font-size', 'padding'])('recusa tamanho negativo em %s, preservando margem negativa', name => {
+    const t: any = fixture(); t.styles['e-f01root-s1'].variants[0].props[name] = { $$type: 'size', value: { size: -1, unit: 'px' } };
+    expect(sanitizeAtomicTree(t)).toMatchObject({ ok: false, code: 'style-value' });
+    delete t.styles['e-f01root-s1'].variants[0].props[name];
+    t.styles['e-f01root-s1'].variants[0].props.margin = { $$type: 'size', value: { size: -1, unit: 'px' } };
+    expect(sanitizeAtomicTree(t).ok).toBe(true);
+  });
+  it('recusa entidades de markup e controles de formatação sem bloquear ampersand comum', () => {
+    for (const text of ['&lt;img src=x onerror=x&gt;', '&#60;script&#62;', '&amp;lt;img', 'a'+String.fromCharCode(0x202e)+'b', 'a'+String.fromCharCode(0x85)+'b']) expect(isPlainTextWithBreaks(text)).toBe(false);
+    expect(isPlainTextWithBreaks('A & B e R&amp;D')).toBe(true);
   });
 });

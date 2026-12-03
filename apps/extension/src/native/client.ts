@@ -2,6 +2,7 @@ import { randomRequestId } from '../bridge-client';
 import { PROTOCOL_VERSION } from '../runtime-constants';
 import {
   NATIVE_CHANNEL,
+  isWithinNativeLimits,
   nativeReplySchema,
   type FixtureId,
   type NativeFailure,
@@ -62,6 +63,7 @@ export function createNativeClient(deps: NativeClientDeps) {
   let prepared: Prepared | null = null;
   let captured: { tree: unknown; summary: CaptureValue } | null = null;
   let disposed = false;
+  let uncertain = false;
 
   async function call(action: unknown): Promise<ClientResult<any>> {
     const message = { channel: NATIVE_CHANNEL, v: PROTOCOL_VERSION, requestId: newId(), postId: deps.postId, action };
@@ -75,6 +77,7 @@ export function createNativeClient(deps: NativeClientDeps) {
     } catch {
       return { ok: false, code: 'unreachable' };
     }
+    if (!isWithinNativeLimits(raw)) return { ok: false, code: 'invalid-reply' };
     const parsed = nativeReplySchema.safeParse(raw);
     if (!parsed.success) return { ok: false, code: 'invalid-reply' };
     const reply = parsed.data;
@@ -85,10 +88,14 @@ export function createNativeClient(deps: NativeClientDeps) {
   async function guarded<T>(trusted: boolean, fn: () => Promise<ClientResult<T>>): Promise<ClientResult<T>> {
     if (!trusted) return { ok: false, code: 'untrusted-gesture' };
     if (disposed) return { ok: false, code: 'unreachable' };
+    if (uncertain) return { ok: false, code: 'uncertain' };
     if (inFlight) return { ok: false, code: 'in-flight' };
     inFlight = true;
     try {
-      return await fn();
+      const result = await fn();
+      // O cliente vive no documento: mantém o bloqueio mesmo se o ledger do worker for perdido.
+      if (!result.ok && ['timeout', 'injection', 'readback', 'navigated', 'uncertain', 'unreachable', 'invalid-reply', 'no-change'].includes(result.code)) uncertain = true;
+      return result;
     } finally {
       inFlight = false;
     }
@@ -138,6 +145,7 @@ export function createNativeClient(deps: NativeClientDeps) {
     },
     capture(trusted: boolean): Promise<ClientResult<CaptureValue>> {
       return guarded(trusted, async () => {
+        captured = null;
         const result = await call({ type: 'capture' });
         if (!result.ok) return result;
         const { tree, elementCount, types, omitted } = result.value as CaptureValue & { tree: unknown };
@@ -146,8 +154,8 @@ export function createNativeClient(deps: NativeClientDeps) {
         return { ok: true, value: summary };
       });
     },
-    hasPrepared: () => prepared !== null && !prepared.consumed,
-    hasCapture: () => captured !== null,
+    hasPrepared: () => !uncertain && prepared !== null && !prepared.consumed,
+    hasCapture: () => !uncertain && captured !== null,
     dispose() {
       disposed = true;
       prepared = null;

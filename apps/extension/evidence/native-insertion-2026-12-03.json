@@ -1,0 +1,226 @@
+{
+  "date": "2026-12-03",
+  "scope": "Local F1 pilot; synthetic F01 only, not full PoC or MVP acceptance",
+  "implementation": "Claude Code 2.1.278 via existing Pro subscription; coordinator guard fixes after 5-hour limit, under authorized fallback",
+  "sourceCheckpoint": "0378b83 (local Claude WIP); subsequent coordinator fixes included in integrated commit containing this evidence",
+  "node": "24.11.1",
+  "wordpress": "7.1.5",
+  "php": "8.3.37",
+  "mariadb": "11.8.10",
+  "providers": {
+    "a": "Elementor Free 4.4.2",
+    "b": "Core 4.4.2 + PRO Elements 4.4.2; not Elementor Pro official"
+  },
+  "buildSha256": "450822f753eb57be087775987cd95b519372b2764e69743f70d2af8ea5c4e562",
+  "fixture": {
+    "metadata": "../src/native/fixtures/f01.meta.json",
+    "elements": 4,
+    "media": false,
+    "fonts": false,
+    "synthetic": true
+  },
+  "method": "Real CDP Input in temporary browser profiles; extension runtime worker injects packaged MAIN functions; native Elementor model APIs. Harness explicitly saves own test pages by native Publish click. Extension does not save automatically.",
+  "matrix": [
+    {
+      "browser": "chrome",
+      "browserVersion": "Chrome/158.0.8127.89",
+      "site": "a",
+      "post": 8,
+      "checkedAt": "2026-12-03T22:37:30.518Z",
+      "privateRun": "native-insert-chrome-a-1796337450512",
+      "passed": true,
+      "checks": {
+        "protectedPostRefused": true,
+        "forgedClickRefused": true,
+        "forgedMessagesNoWrite": true,
+        "insertOnceWithReadback": true,
+        "doubleClickSingleInsert": true,
+        "twoInsertionsDistinctIds": true,
+        "undoRedoInsertion": true,
+        "captureSubset": true,
+        "reinsertIntoExplicitContainer": true,
+        "staleTargetFailsClosed": true,
+        "saveReopen": true,
+        "independentAfterRemoval": true
+      },
+      "rendered": {
+        "h2": "WebMaster F01",
+        "button": "Ação de teste",
+        "gap": "16px",
+        "padding": "24px",
+        "bg": "rgb(244, 244, 242)",
+        "h2Size": "32px"
+      },
+      "redoSameElementIds": true,
+      "redoSameStyleIds": false,
+      "redoRestoresFixtureStyleIds": false,
+      "documentStyleIdsUnique": true,
+      "reopenSemanticEqual": true,
+      "reopenRawEqual": false,
+      "freeEmptyCustomCssDropped": true,
+      "anonymousWithoutExtension": true,
+      "frontendExternalHosts": [
+        "fonts.googleapis.com"
+      ]
+    },
+    {
+      "browser": "edge",
+      "browserVersion": "Edg/158.0.4370.45",
+      "site": "a",
+      "post": 10,
+      "checkedAt": "2026-12-03T22:38:05.734Z",
+      "privateRun": "native-insert-edge-a-1796337485729",
+      "passed": true,
+      "checks": {
+        "protectedPostRefused": true,
+        "forgedClickRefused": true,
+        "forgedMessagesNoWrite": true,
+        "insertOnceWithReadback": true,
+        "doubleClickSingleInsert": true,
+        "twoInsertionsDistinctIds": true,
+        "undoRedoInsertion": true,
+        "captureSubset": true,
+        "reinsertIntoExplicitContainer": true,
+        "staleTargetFailsClosed": true,
+        "saveReopen": true,
+        "independentAfterRemoval": true
+      },
+      "rendered": {
+        "h2": "WebMaster F01",
+        "button": "Ação de teste",
+        "gap": "16px",
+        "padding": "24px",
+        "bg": "rgb(244, 244, 242)",
+        "h2Size": "32px"
+      },
+      "redoSameElementIds": true,
+      "redoSameStyleIds": false,
+      "redoRestoresFixtureStyleIds": false,
+      "documentStyleIdsUnique": true,
+      "reopenSemanticEqual": true,
+      "reopenRawEqual": false,
+      "freeEmptyCustomCssDropped": true,
+      "anonymousWithoutExtension": true,
+      "frontendExternalHosts": [
+        "fonts.googleapis.com"
+      ]
+    },
+    {
+      "browser": "chrome",
+      "browserVersion": "Chrome/158.0.8127.89",
+      "site": "b",
+      "post": 69,
+      "checkedAt": "2026-12-03T22:36:19.898Z",
+      "privateRun": "native-insert-chrome-b-1796337379894",
+      "passed": true,
+      "checks": {
+        "protectedPostRefused": true,
+        "forgedClickRefused": true,
+        "forgedMessagesNoWrite": true,
+        "insertOnceWithReadback": true,
+        "doubleClickSingleInsert": true,
+        "twoInsertionsDistinctIds": true,
+        "undoRedoInsertion": true,
+        "captureSubset": true,
+        "reinsertIntoExplicitContainer": true,
+        "staleTargetFailsClosed": true,
+        "saveReopen": true,
+        "independentAfterRemoval": true
+      },
+      "rendered": {
+        "h2": "WebMaster F01",
+        "button": "Ação de teste",
+        "gap": "16px",
+        "padding": "24px",
+        "bg": "rgb(244, 244, 242)",
+        "h2Size": "32px"
+      },
+      "redoSameElementIds": true,
+      "redoSameStyleIds": false,
+      "redoRestoresFixtureStyleIds": false,
+      "documentStyleIdsUnique": true,
+      "reopenSemanticEqual": true,
+      "reopenRawEqual": false,
+      "freeEmptyCustomCssDropped": false,
+      "anonymousWithoutExtension": true,
+      "frontendExternalHosts": [
+        "fonts.googleapis.com"
+      ]
+    },
+    {
+      "browser": "edge",
+      "browserVersion": "Edg/158.0.4370.45",
+      "site": "b",
+      "post": 70,
+      "checkedAt": "2026-12-03T22:36:53.273Z",
+      "privateRun": "native-insert-edge-b-1796337413267",
+      "passed": true,
+      "checks": {
+        "protectedPostRefused": true,
+        "forgedClickRefused": true,
+        "forgedMessagesNoWrite": true,
+        "insertOnceWithReadback": true,
+        "doubleClickSingleInsert": true,
+        "twoInsertionsDistinctIds": true,
+        "undoRedoInsertion": true,
+        "captureSubset": true,
+        "reinsertIntoExplicitContainer": true,
+        "staleTargetFailsClosed": true,
+        "saveReopen": true,
+        "independentAfterRemoval": true
+      },
+      "rendered": {
+        "h2": "WebMaster F01",
+        "button": "Ação de teste",
+        "gap": "16px",
+        "padding": "24px",
+        "bg": "rgb(244, 244, 242)",
+        "h2Size": "32px"
+      },
+      "redoSameElementIds": true,
+      "redoSameStyleIds": false,
+      "redoRestoresFixtureStyleIds": false,
+      "documentStyleIdsUnique": true,
+      "reopenSemanticEqual": true,
+      "reopenRawEqual": false,
+      "freeEmptyCustomCssDropped": false,
+      "anonymousWithoutExtension": true,
+      "frontendExternalHosts": [
+        "fonts.googleapis.com"
+      ]
+    }
+  ],
+  "preservation": {
+    "resources": 4,
+    "allProtectedResourcesEqual": true,
+    "scope": [
+      "A5 post JSON",
+      "B5 Elementor data",
+      "B25 hero Elementor data",
+      "B32 font meta excluding edit lock/last"
+    ],
+    "privateReports": ".local/claude-f1/insertion-preservation-{before,after}.json in coordinator checkout"
+  },
+  "snapshot": {
+    "id": "20261203T211714777954Z",
+    "artifacts": 4,
+    "completed": true,
+    "healthyServicesAfter": 4,
+    "restoreTested": false
+  },
+  "verification": {
+    "extensionTestsPassed": 285,
+    "fullIntegratedVerification": "See docs/POC_TEST_REPORT.md, lote 8; not inferred from worker tests"
+  },
+  "limits": [
+    "Internal Elementor 4.4.2 APIs; only own explicitly allowlisted pilot pages. Hero25 remains protected.",
+    "Capture is temporary per-tab memory, not a persistent personal library. Only restricted Atomic containers, heading, paragraph and button with literal local styles.",
+    "No clipboard OS path, media/font transport, globals/variables, real button destinations, SaaS backend, official Pro certification or client deployment.",
+    "Native redo changes style IDs; tested uniqueness and no restoration of fixture style IDs, not byte-identical redo.",
+    "Save/reopen uses semantic comparison excluding editor UI state and inert empty/default fields. Free drops custom_css:null. No byte-identical claim.",
+    "Native fixture frontend was anonymous without the extension, but external hosts were observed, not blocked: fonts.googleapis.com. No WebMaster runtime dependency observed.",
+    "This journey does not certify responsive layouts, full accessibility, native gap/type editing, cross-site media transport or all T01-T19 cases.",
+    "Claude independent QA reviewed a fixed six-file snapshot before completion; coordinator resolved findings and ran final tests. No claim of final independent QA of the entire module.",
+    "Earlier failed attempts and raw models/profiles remain private under test-results; no client assets, source models, cookies, credentials or paid fonts in this evidence."
+  ]
+}

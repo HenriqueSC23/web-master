@@ -10,7 +10,7 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: {
     name: 'WebMaster (PoC local)',
-    description: 'PoC local: painel no editor Elementor de laboratório; insere/captura por clique, sem rede, login ou lógica remota.',
+    description: 'PoC local: painel no Elementor de laboratório para inserir e capturar componentes Atomic.',
     // world: 'MAIN' em content_scripts declarados exige Chromium 111+; documentIds, 106+.
     minimum_chrome_version: '111',
     permissions: ['scripting'],

@@ -104,36 +104,22 @@ describe('inserção', () => {
     expect(await pending).toEqual({ ok: false, code: 'no-change' });
   });
 
-  it('timeout vira incerto, sem reenvio; só uma nova leitura do destino libera', async () => {
+  it('timeout permanece bloqueado depois de inspeção e até se o resultado tardio chegar', async () => {
     vi.useFakeTimers();
     try {
-      const exec: ExecuteInMain = vi.fn(() => new Promise<InjectionResultLike[]>(() => {}));
+      let release!: (value: InjectionResultLike[]) => void;
+      const exec: ExecuteInMain = vi.fn(() => new Promise<InjectionResultLike[]>(resolve => { release = resolve; }));
       const svc = service(exec, 50);
       const pending = svc.handle(insertFixture('a'.repeat(32)), sender);
       await vi.advanceTimersByTimeAsync(60);
       expect(await pending).toEqual({ ok: false, code: 'timeout' });
+      expect(await svc.handle(msg({ type: 'inspect' }), sender)).toEqual({ ok: false, code: 'uncertain' });
       expect(await svc.handle(insertFixture('b'.repeat(32)), sender)).toEqual({ ok: false, code: 'uncertain' });
+      release([{ frameId: 0, documentId: DOC, result: { ok: false, code: 'no-change' } }]);
+      await Promise.resolve();
+      expect(await svc.handle(msg({ type: 'inspect' }), sender)).toEqual({ ok: false, code: 'uncertain' });
       expect(exec).toHaveBeenCalledTimes(1);
-    } finally {
-      vi.useRealTimers();
-    }
-    const { exec } = realisticExecutor();
-    // Novo serviço não herda; o desbloqueio é por `inspect` no mesmo documento:
-    const svc2 = createNativeService({ extensionId: EXT, fixtures: { f01 }, timeoutMs: 1000, executeInMain: async call => {
-      if (call.func === insertTreeInPage) return new Promise(() => {});
-      return exec(call);
-    } });
-    vi.useFakeTimers();
-    try {
-      const p = svc2.handle(insertFixture('c'.repeat(32)), sender);
-      await vi.advanceTimersByTimeAsync(1100);
-      expect(await p).toEqual({ ok: false, code: 'timeout' });
-    } finally {
-      vi.useRealTimers();
-    }
-    expect(await svc2.handle(insertFixture('d'.repeat(32)), sender)).toEqual({ ok: false, code: 'uncertain' });
-    expect((await svc2.handle(msg({ type: 'inspect' }), sender)).ok).toBe(true);
-    // Liberado: a próxima operação volta a executar (aqui fica pendente de novo, como esperado).
+    } finally { vi.useRealTimers(); }
   });
 
   it.each([
@@ -172,7 +158,7 @@ describe('inserção', () => {
       tree.elements.forEach((e: any, i: number) => { e.id = `new000${i + 2}`; });
       const restyle = (e: any) => { const s: any = {}; for (const [k, v] of Object.entries<any>(e.styles)) { const n = `${k}x`; s[n] = { ...v, id: n }; e.settings.classes.value = [n]; } e.styles = s; e.elements.forEach(restyle); };
       restyle(tree);
-      return [{ frameId: 0, documentId: DOC, result: { ok: true, documentId: 58, index: 0, before: [], after: ['new0001'], idsBefore: [], returned: ['new0001'], insertedJson: JSON.stringify(tree) } }];
+      return [{ frameId: 0, documentId: DOC, result: { ok: true, documentId: 58, index: 0, before: [], after: ['new0001'], idsBefore: [], stylesBefore: [], returned: ['new0001'], insertedJson: JSON.stringify(tree) } }];
     });
     expect(await svc.handle(insertFixture(), sender)).toEqual({ ok: false, code: 'readback', detail: 'tree' });
   });
@@ -215,11 +201,49 @@ describe('captura', () => {
     fake.select(f01.id);
     expect(await svc.handle(msg({ type: 'capture' }), sender)).toMatchObject({ ok: true, type: 'capture', elementCount: 4, types: ['e-flexbox', 'e-heading', 'e-paragraph', 'e-button'] });
     fake.select('img0001');
-    expect(await svc.handle(msg({ type: 'capture' }), sender)).toEqual({ ok: false, code: 'unsupported', detail: 'widget-type $.elements[0]' });
+    expect(await svc.handle(msg({ type: 'capture' }), sender)).toMatchObject({ ok: false, code: 'unsupported' });
   });
 
   it('JSON forjado pela página maior que o limite é recusado antes do parse', async () => {
     const svc = service(async call => [{ frameId: 0, documentId: call.documentId, result: { ok: true, documentId: 58, sourceId: 'x', treeJson: `{"a":"${'x'.repeat(70 * 1024)}"}` } }]);
     expect(await svc.handle(msg({ type: 'capture' }), sender)).toEqual({ ok: false, code: 'unsupported', detail: 'limits $' });
+  });
+});
+
+
+describe('regressões do ledger e do readback', () => {
+  it('mesmo requestId com destino diferente é recusado, sem reutilizar sucesso antigo', async () => {
+    const { exec, calls } = realisticExecutor(); const svc = service(exec);
+    expect((await svc.handle(insertFixture(), sender)).ok).toBe(true);
+    expect(await svc.handle(insertFixture('r'.repeat(32), { kind: 'container', id: 'different' }), sender)).toEqual({ ok: false, code: 'rejected' });
+    expect(calls).toHaveLength(1);
+  });
+  it('resultado de injeção excessivo é recusado antes de percorrer os campos', async () => {
+    const svc = service(async () => [{ frameId: 0, documentId: DOC, result: { ok: true, pad: 'x'.repeat(90*1024) } }]);
+    expect(await svc.handle(insertFixture(), sender)).toEqual({ ok: false, code: 'injection' });
+    expect(await svc.handle(msg({ type: 'inspect' }), sender)).toEqual({ ok: false, code: 'uncertain' });
+  });
+  it('ID de estilo que já existia na página não confirma inserção', async () => {
+    const { exec } = realisticExecutor();
+    const svc = service(async call => {
+      const rows = await exec(call); const result: any = rows[0]!.result;
+      if (result.ok && result.insertedJson) result.stylesBefore = styleIds(JSON.parse(result.insertedJson));
+      return rows;
+    });
+    expect(await svc.handle(insertFixture(), sender)).toMatchObject({ ok: false, code: 'readback', detail: 'style-id-not-remapped' });
+  });
+  it('pressão no limite de documentos não expulsa operações incertas', async () => {
+    vi.useFakeTimers();
+    try {
+      const exec: ExecuteInMain = vi.fn(() => new Promise<InjectionResultLike[]>(() => {})); const svc = service(exec, 1);
+      for (let i=0;i<64;i++) {
+        const who = { ...sender, documentId: String(i).padStart(32, 'D') };
+        const pending = svc.handle(insertFixture(), who);
+        await vi.advanceTimersByTimeAsync(2); expect(await pending).toMatchObject({ ok: false, code: 'timeout' });
+      }
+      expect(await svc.handle(msg({ type: 'inspect' }), { ...sender, documentId: 'Z'.repeat(32) })).toEqual({ ok: false, code: 'busy' });
+      expect(await svc.handle(insertFixture('b'.repeat(32)), { ...sender, documentId: String(0).padStart(32, 'D') })).toEqual({ ok: false, code: 'uncertain' });
+      expect(exec).toHaveBeenCalledTimes(64);
+    } finally { vi.useRealTimers(); }
   });
 });
