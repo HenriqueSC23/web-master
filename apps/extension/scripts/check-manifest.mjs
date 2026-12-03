@@ -11,9 +11,12 @@ const EDITOR_MATCHES = LAB_ORIGINS.map(o => `${o}/*wp-admin/post.php*`);
 const LOCAL_WAR = new Set(LAB_ORIGINS.map(o => `${o}/*`));
 
 if (manifest.manifest_version !== 3) errors.push('manifest_version deve ser 3');
-if ((manifest.permissions ?? []).length > 0) errors.push(`permissions não vazias: ${manifest.permissions}`);
+// Lista fechada e exata: só `scripting` (execução MAIN de funções empacotadas, após gesto).
+const EXPECTED_PERMISSIONS = ['scripting'];
+const EXPECTED_HOSTS = LAB_ORIGINS.map(o => `${o}/*`).sort();
+if (JSON.stringify([...(manifest.permissions ?? [])].sort()) !== JSON.stringify(EXPECTED_PERMISSIONS)) errors.push(`permissions diferentes de ${EXPECTED_PERMISSIONS}: ${manifest.permissions}`);
 if ((manifest.optional_permissions ?? []).length > 0) errors.push('optional_permissions não permitidas');
-if ((manifest.host_permissions ?? []).length > 0) errors.push(`host_permissions: ${manifest.host_permissions}`);
+if (JSON.stringify([...(manifest.host_permissions ?? [])].sort()) !== JSON.stringify(EXPECTED_HOSTS)) errors.push(`host_permissions diferentes das origens de laboratório: ${manifest.host_permissions}`);
 if ((manifest.optional_host_permissions ?? []).length > 0) errors.push('optional_host_permissions não permitidas');
 if (manifest.externally_connectable) errors.push('externally_connectable não permitido');
 if (manifest.content_security_policy) errors.push('CSP customizada não permitida');
@@ -40,4 +43,4 @@ if (errors.length) {
   console.error(`check-manifest: FALHOU\n- ${errors.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`check-manifest: OK (${scripts.length} content scripts, permissions vazias, origens ${LAB_ORIGINS.join(' ')})`);
+console.log(`check-manifest: OK (${scripts.length} content scripts, permissions [scripting], host_permissions exatas, origens ${LAB_ORIGINS.join(' ')})`);
