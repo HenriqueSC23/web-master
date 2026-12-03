@@ -1,12 +1,12 @@
 # WebMaster — estado do projeto
 
-Atualizado em 2026-12-02, America/Sao_Paulo. Progresso observado; requisitos em [SPEC](../SPEC.md), decisões em [DECISIONS](DECISIONS.md) e sequência no [plano aprovado](DEVELOPMENT_PLAN.md).
+Atualizado em 2026-12-03, America/Sao_Paulo. Progresso observado; requisitos em [SPEC](../SPEC.md), decisões em [DECISIONS](DECISIONS.md) e sequência no [plano aprovado](DEVELOPMENT_PLAN.md).
 
 ## Estado atual
 
-**Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT de diagnóstico, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
+**Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT com piloto Atomic local, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
 
-**F1 não está concluída.** A hero real extraída pelo Bridge já tem montagem Atomic assistida, mídia/fontes locais, adaptação responsiva, save/reabertura e edição de texto com undo/redo no laboratório B. Isso não prova inserção pelo botão/clipboard da extensão, captura, globals, transporte entre sites ou a matriz completa. Nenhum caso T01–T19 foi integralmente aprovado em toda a matriz. O painel passou no recorte Chrome/Edge × Free/PRO Elements; a hero foi exercitada em Chrome/B. [Prova e limites](../apps/extension/ASSISTED_HERO.md).
+**F1 não está concluída.** A hero real extraída pelo Bridge já tem montagem Atomic assistida, mídia/fontes locais, adaptação responsiva, save/reabertura e edição de texto com undo/redo no laboratório B. Em 2026-12-03, inserção pelo botão e captura temporária de F01 passaram em Chrome/Edge × Free/PRO Elements. O piloto aceita apenas páginas próprias e um subconjunto sem mídia/fontes/globals; clipboard, biblioteca pessoal persistente, transporte entre sites e a matriz completa continuam pendentes. Nenhum caso T01–T19 foi integralmente aprovado em toda a matriz. O painel passou no recorte Chrome/Edge × Free/PRO Elements; a hero foi exercitada em Chrome/B. [Prova e limites](../apps/extension/ASSISTED_HERO.md).
 
 O briefing vigente é SaaS comercial + extensão principal + Atomic First. As recomendações antigas contraditórias foram superadas por decisões explícitas do responsável.
 
@@ -33,7 +33,7 @@ Entregas deste lote: cleanup após remoção da extensão e foco profundo em Sha
 ## Código e limites observados
 
 - **Contratos:** 5 MiB, 5.000 valores JSON e profundidade 50 por padrão; limites só podem diminuir. Validação antes de parse, objetos sem getters/ciclos, caminhos canônicos e IDs/caminhos de assets únicos. Não sanitiza payload Elementor, não confere bytes de mídia e não certifica evidência declarada.
-- **Extensão:** origens exatas de laboratório em http, portas 8086/8087, 127.0.0.1 ou localhost. Apenas frame superior e URL de editor válida. Clique no ícone abre o painel. Ponte MAIN tem somente diagnóstico, mensagens limitadas a 8 KiB/128 valores/profundidade 8, correlação e timeout. Inserir/capturar continuam indisponíveis. O listener MAIN persiste até recarregar a página após desativação/reload da extensão, limitação registrada do WXT.
+- **Extensão:** origens exatas de laboratório em http, portas 8086/8087, 127.0.0.1 ou localhost. Apenas frame superior e URL de editor válida. Clique no ícone abre o painel. Ponte MAIN tem somente diagnóstico, mensagens limitadas a 8 KiB/128 valores/profundidade 8, correlação e timeout. Canal nativo separado via runtime/worker + funções MAIN empacotadas habilita inserção/captura temporária do subconjunto nas páginas próprias autorizadas; não usa postMessage para escrita. Permissão `scripting` e quatro hosts locais exatos, com gate fechado. Limites nativos de 80 KiB por envelope e 64 KiB por árvore; [método e guardas](../apps/extension/NATIVE_INSERTION.md). O listener MAIN persiste até recarregar a página após desativação/reload da extensão, limitação registrada do WXT.
 - **Importador:** snapshot assistido local, 2 MiB, 5.000 valores JSON, profundidade JSON 50 e árvore Figma até 1.000 nós/profundidade 20. Auto Layout linear e texto/botão no subconjunto comprovado. Imagens, mobile e estruturas sem suporte recusam geração. Inspeção de assinatura/hash não valida estrutura/pixels e não transporta mídia. A saída é sempre `unverified`.
 - **Fontes do gerador:** Elementor estável 4.4.2, commit `a4bf8aaca49ab55efa90791063d06ebfb86d33ae`; serializer Bridge 0.0.29, commit `17c62e44236aed32e1f180f35549287a7b17f253`. A instalação Bridge 0.0.22 ainda não foi auditada contra esse serializer. Links e diferenças constam no runbook.
 
@@ -56,15 +56,15 @@ pnpm --filter @webmaster/extension build
 | Pacote/verificação | Resultado |
 | --- | --- |
 | Contratos | 123 testes aprovados |
-| Extensão | 177 testes aprovados; lógica, DOM simulado e helpers assistidos |
+| Extensão | 285 testes aprovados; lógica, DOM simulado, helpers assistidos e invariantes nativos |
 | Importador | 92 aprovados, 2 ignorados por privilégio Windows de symlink de arquivo; hard links e junções exercitados |
-| Total dos pacotes | **392 aprovados e 2 ignorados**; execução integrada de 2026-12-02 |
+| Total dos pacotes | **500 aprovados e 2 ignorados**; execução integrada de 2026-12-03 |
 | QA independente | 9 testes normais aprovados, 0 falhas esperadas, 3 arquivos; typecheck aprovado |
 | Recuperação/ownership do backup | 4 testes Python aprovados, sem Docker nesses testes unitários |
 | Typecheck dos três pacotes | Código zero |
-| Build WXT + gate de manifest | Código zero; permissões vazias e origens de laboratório conferidas |
+| Build WXT + gate de manifest | Código zero; somente `scripting` e quatro hosts locais exatos |
 
-Reexecutados em 2026-12-02: 392 testes de pacotes aprovados/2 ignorados, nove QA, typechecks e build/gate. Os quatro testes Python de backup pertencem ao lote anterior, com código inalterado; não foram repetidos nesta unidade.
+Reexecutados em 2026-12-03: 500 testes de pacotes aprovados/2 ignorados, nove QA, typechecks e build/gate. Build integrada com SHA-256 agregado igual ao da matriz nativa final 4/4 (`450822f753eb57be087775987cd95b519372b2764e69743f70d2af8ea5c4e562`). Os quatro testes Python de backup pertencem ao lote anterior, com código inalterado; não foram repetidos nesta unidade.
 
 A primeira tentativa de testes num checkout limpo falhou por ausência de `.wxt/tsconfig.json`; `prepare:wxt` gerou os tipos e a sequência completa acima passou. Essa preparação foi incluída nos comandos do README. Um teste ignorado não é aprovação. A instalação com `--frozen-lockfile --ignore-scripts` também passou após consolidar o lockfile. A checagem documental do lote anterior conferiu 20 Markdown e 99 links/âncoras locais, sem erros; diff/whitespace aprovado e as seis senhas geradas do laboratório não aparecem nos arquivos versionados.
 
@@ -95,7 +95,7 @@ As imagens/perfis/relatórios brutos ficam na área local ignorada; não são fi
 
 ## Figma, infraestrutura futura e histórico
 
-Bridge instalado 0.0.22 respondeu à saúde, mas `list_files` continuou vazio nesta retomada. O listener curinga observado na porta 1994 não foi alterado. Restringir ao host e conferir par plugin/servidor antes de qualquer extração privada. Nenhum frame real foi extraído ou original alterado.
+No diagnóstico inicial, Bridge 0.0.22 respondeu à saúde com `list_files` vazio e listener curinga. Esse estado histórico foi superado no experimento autorizado: listener restringido/verificado em loopback, frame real extraído pelo Bridge e original preservado, conforme [registro](FIGMA_HERO_TEST.md). Conferir o bind real antes de cada nova extração. Não houve extração adicional neste lote de 2026-12-03.
 
 Os prints da VPS mostram KVM1, 1 vCPU, 4 GB RAM, 50 GB, Ubuntu24.04 LTS e backup semanal. Não houve SSH, inventário, benchmark, restore ou deploy. Dimensionamento, backup externo, direitos do acervo e domínio serão tratados nas fases correspondentes.
 
@@ -103,7 +103,7 @@ Na F0, a pasta inicial não tinha Git; o responsável autorizou inicialização,
 
 ## Próximas ações autorizadas
 
-Próxima unidade proposta da F1: transporte nativo pela extensão/clipboard com fixture exportada do editor, captura, remapeamento de mídia/globals e conflitos. A hero autorizada e o Bridge local já foram usados; ampliar a prova assistida não equivale a homologar o transporte. Registrar matriz, segurança e falhas reais. Encerrado este módulo da hero, apresentar o resultado ao responsável e aguardar a próxima unidade, preservando autorizações posteriores.
+Unidade atual encerrada para revisão: inserção pelo botão e captura temporária de fixture Atomic nativa, no recorte da [prova](../apps/extension/NATIVE_INSERTION.md). Próximas unidades propostas: clipboard entre sites, transporte de mídia/fontes e remapeamento de globals/conflitos. A ordem será confirmada com o responsável antes de começar outro módulo. Não extrapolar a fixture para a hero ou para conteúdo de cliente; registrar matriz, segurança e falhas reais.
 
 Ao fechar F1, apresentar evidências e aguardar aprovação para F2. Não reabrir decisões já aprovadas. Login Google com convites pertence à F2; não há auth/banco comercial neste lote.
 
@@ -146,3 +146,22 @@ Oito larguras (390, 767, 768, 1024, 1025, 1280, 1440 e 1920 px) foram medidas ap
 A edição de texto do CTA pelo controle nativo, undo/redo, save/reabertura e restauração do texto foram observadas. T05 segue parcial sem gap/tipografia pelos controles; T11 não prova undo/redo da inserção. Abrir o painel persistiu um link vazio sem URL na prova inicial; a reimportação responsiva posterior removeu esse resíduo. Não houve promessa de hash da árvore inalterado.
 
 Q10/Q11 do helper e divergências de evidência foram revisados neste lote; resolução e testes constam no [relatório](POC_TEST_REPORT.md). A tentativa legada ao Google Fonts foi bloqueada, enquanto os pesos locais carregaram; não foi demonstrada dependência operacional desse domínio. Inserção pela extensão, captura, globals e remapeamento entre sites continuam pendentes. F1 e os gates posteriores permanecem abertos.
+
+
+## Piloto nativo pela extensão — 2026-12-03
+
+Pedido do responsável: continuar pelo Claude. Claude Code 2.1.278/assinatura Pro executou preflight, implementação e revisão em duas frentes separadas. A frente de QA analisou um snapshot fixo de seis arquivos antes de a implementação estar completa; não certificou o módulo final. Fonte local preservada em `0378b83` (checkpoint após quota) e `eec89b7` (guardas/evidências), integrada por squash. Os merges de sincronização das frentes não alteraram main.
+
+O Claude atingiu 100% da janela de cinco horas, com reset informado para 21h40 de 2026-12-03 (America/Sao_Paulo). A coordenação concluiu esta unidade pelo Codex sob a exceção de 2026-12-01; a última consulta antes dessa conclusão encontrou 25% restante na janela Codex. Sem API paga, reset, crédito extra ou overage. Não se iniciou outro módulo após a indisponibilidade.
+
+A fixture F01 foi criada no próprio editor, salva/reaberta e lida do modelo. O painel pode ler destino explícito, inserir F01, capturar uma seleção compatível e reinseri-la com IDs locais novos. A captura é temporária na aba, não biblioteca pessoal persistente. Somente `e-flexbox`/`e-div-block`, heading/paragraph/button e estilos locais literais limitados. Imagens/fontes, globals/variáveis, links com destino e conteúdo ativo permanecem recusados. O botão não salva/publica automaticamente.
+
+Foram corrigidos os achados do snapshot: propriedades herdadas não são classes locais; páginas próprias têm allowlist; respostas inteiras e árvores têm limites; readback exige exatamente uma raiz nova e irmãos preservados; sender/post/documentId e resultado do frame são conferidos. Timeout não é cancelamento: estados pendentes/incertos bloqueiam nova escrita no worker e no cliente, inclusive após reinício do worker. Captura sem suporte é recusada antes de serializar a árvore. Cinco mutation probes da frente foram restaurados. [Relatório do lote 8](POC_TEST_REPORT.md#lote-8--piloto-nativo-de-inserção-e-captura).
+
+Matriz real final 4/4 da mesma build: Chrome 158.0.8127.89 e Edge 158.0.4370.45 × Free 4.4.2 e Core + PRO Elements 4.4.2. Não é Pro oficial. Doze verificações por execução cobriram inserção/readback, cópias distintas, duplo clique, undo/redo, captura/reinserção, destino removido, mensagens/cliques forjados, página protegida, save/reabertura e frontend anônimo após remover a extensão. A comparação após salvar é semântica; no Free um `custom_css:null` é descartado. O redo pode gerar novos IDs de estilo, sem colisão ou retorno aos IDs fixos da fixture. [Evidência sanitizada](../apps/extension/evidence/native-insertion-2026-12-03.json).
+
+Snapshot privado renovado `20261203T211714777954Z`: quatro artefatos SQL/arquivos, completo, quatro serviços saudáveis depois; restore não ensaiado. Páginas próprias usadas: A8/A9/A10, B57/B58/B59/B69/B70. As execuções finais usaram A8/A10/B69/B70. Comparação privada antes/depois confirmou A5 post JSON, B5/B25 dados Elementor e B32 metadados de fonte (sem locks) preservados. Hero25 e fontes32 não receberam escrita.
+
+Build integrada recompilada e comparada à build da matriz; 500 testes de pacotes + nove QA aprovados, dois skips Windows declarados, typechecks e gate de manifesto aprovados. Dependências, lockfile, contratos e infraestrutura não foram alterados. Acessibilidade/responsividade completas do novo fluxo não foram homologadas; T05 de gap/tipografia, clipboard, mídia/globals, Pro oficial e preview de biblioteca continuam pendentes. A F1 segue aberta; aguardar revisão desta unidade antes da seguinte.
+
+Checagem final deste lote: 26 Markdown e 182 links/âncoras locais válidos; diff sem erros de whitespace. Nenhuma das seis senhas locais do laboratório aparece nos arquivos versionados. Dados brutos, perfis, fontes/assets privados e snapshots continuam ignorados.

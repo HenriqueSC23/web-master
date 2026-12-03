@@ -2,7 +2,7 @@
 
 Data: 2026-12-01, America/Sao_Paulo. Lote inicial da frente independente de Qualidade/Segurança. Base inspecionada: `afed06dec2d8520abbd064e0086799d109a2c906` (`integration/fase-1`). Branch desta entrega: `test/poc-quality`.
 
-**Resultado atual: Q07/Q08/Q09 resolvidos nos invariantes verificados; 9 testes normais aprovados, sem falhas esperadas ou ignorados, e typecheck QA aprovado no [lote 5](#lote-5--validação-final-de-q07q09).** Nenhum T01–T19 integralmente aprovado; T01/T02/T15/T18 continuam parciais. A hero ganhou prova nativa assistida e recortes parciais de T05/T07/T11/T12/T13/T14/T17 no [lote 7](#lote-7--hero-integrada-e-revalidação-coordenadora). Os lotes anteriores preservam seus próprios estados, bases e limitações; suas contagens não substituem o resultado atual.
+**Resultado atual: piloto nativo parcial integrado em 2026-12-03, descrito no [lote 8](#lote-8--piloto-nativo-de-inserção-e-captura). Q07/Q08/Q09 resolvidos nos invariantes verificados; 9 testes normais aprovados, sem falhas esperadas ou ignorados, e typecheck QA aprovado no [lote 5](#lote-5--validação-final-de-q07q09).** Nenhum T01–T19 integralmente aprovado; T01/T02/T15/T18 continuam parciais. A hero ganhou prova nativa assistida e recortes parciais de T05/T07/T11/T12/T13/T14/T17 no [lote 7](#lote-7--hero-integrada-e-revalidação-coordenadora). Os lotes anteriores preservam seus próprios estados, bases e limitações; suas contagens não substituem o resultado atual.
 
 **Lote 6 (2026-12-02):** revisão estática da HERO assistida (`8b56e76`/`a34bf8a`), com Q10/Q11 registrados como P3 do helper; baseline histórico, sem reexecução. As correções posteriores foram verificadas no lote 7. Ver [lote 6](#lote-6--revisão-estática-da-hero-assistida-extensão).
 
@@ -142,31 +142,31 @@ Os 7 testes anteriores continuam passando sem alteração de asserção. Mudanç
 
 ## Matriz T01–T19
 
-Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste). Os requisitos de evidência abaixo preparam a execução; **não são resultados obtidos**. “Bloqueado” identifica pré-requisito ausente para esta frente, sem concluir inviabilidade técnica.
+Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste). A tabela consolida recortes observados até o lote 8; as lacunas não são resultados obtidos. “Bloqueado” identifica pré-requisito ausente para esta frente, sem concluir inviabilidade técnica.
 
-| Caso | Fixture | Estado consolidado após lote 5 | Evidência necessária / bloqueio |
+| Caso | Fixture | Estado consolidado após lote 8 | Evidência necessária / bloqueio |
 | --- | --- | --- | --- |
 | T01 | F01 | Parcial — não aprovado | Evidência da Extensão: painel 4/4 em Chrome/Edge e A/B; ausente no admin fora do editor e iframe de preview. Não homologa capacidades de escrita, outras origens ou todo o caso. QA só inspecionou os artefatos. |
 | T02 | F01 | Parcial — não aprovado | Painel 4/4 com foco, Tab/Shift+Tab, Escape, restauração, fechamento/reabertura e cleanup. Q09 passou em unidade independente. Faltam acessibilidade completa, todos os painéis/editor states, UI visível e reload/update; não se atribuiu causa a cada medição antiga. |
 | T03 | F01 | Não executado — bloqueado | Sites A/B; clipboard nativo, árvore e referências reais após colar. |
-| T04 | F01 | Não executado — bloqueado | Adaptador/API concreta; destino selecionado, readback e um efeito para operação repetida. |
-| T05 | F01 | Não executado — bloqueado | Texto/gap/tipografia alterados pelos controles nativos após inserção real. |
+| T04 | F01 | Parcial — não aprovado | Fixture sintética nativa inserida pelo botão, raiz e contêiner explícito, readback/duplo clique/cópias distintas em 4/4 Chrome/Edge × A/B. Subconjunto restrito e Pro oficial pendente; não homologa pacotes gerais. |
+| T05 | F01 | Parcial — não aprovado | Texto do CTA da hero editado nativamente no lote 7. Gap/tipografia pelos controles e editabilidade completa após transporte continuam pendentes. |
 | T06 | F02/F05 | Não executado — bloqueado | Globals de A/B inventariados; colisão, mapa e valores preexistentes preservados. |
-| T07 | F02 | Não executado — bloqueado | Breakpoints, hover e focus no editor e render persistido. |
+| T07 | F02 | Parcial — não aprovado | Hero com variantes responsivas persistidas no lote 7. Hover/focus/breakpoints em toda a matriz e F02 não homologados. |
 | T08 | F03 | Não executado — bloqueado | Bytes autorizados, upload real, IDs A/B distintos, inline/background e falha de upload. |
-| T09 | F05 | Não executado — bloqueado | Seleção real, pacote capturado e reinserção; assets/globals recuperados e lacunas. |
+| T09 | F05 | Parcial — não aprovado | Captura temporária de F01 e reinserção em contêiner explícito, 4/4 no lote 8. F05 completa com assets/globals e pacote persistente ainda pendente. |
 | T10 | F04 | Não executado — bloqueado | Matriz Free/PRO Elements/Pro oficial separada; recusa/fallback e dependência observados. |
-| T11 | F01/F02/F03 | Não executado — bloqueado | Undo/redo real e recursos associados; registrar limitação se capacidade faltar. Não marcar não aplicável por falta de ambiente. |
-| T12 | F01–F05 | Não executado — bloqueado | Salvar por ação do usuário, fechar/reabrir editor/frontend e comparar estrutura/globals/mídia. |
-| T13 | F01–F05 | Não executado — bloqueado | Extensão desativada, rede/cache controlados; frontend e edição sem dependência WebMaster. |
-| T14 | F06 | Não executado — bloqueado | Frame real autorizado/conectado, Bridge seguro, pacote extraído e seção nativa renderizada. |
-| T15 | Pacotes negativos sintéticos | Parcial — não aprovado | Contratos, leitor/escritor reais e handlers de diagnóstico exercitados em unidade/local FS. Q07/Q08 passaram como testes normais; faltam payload ativo/mensagem falsa no editor real e consumidor de inserção com Q04/Q05/Q06. |
+| T11 | F01/F02/F03 | Parcial — não aprovado | Undo/redo da inserção F01 em 4/4, sem colisão de estilos; texto do CTA da hero no lote 7. Mídia/globals, F02/F03 e remoção de recursos não homologados. |
+| T12 | F01–F05 | Parcial — não aprovado | F01 salva por Publish explícito e editor reaberto em 4/4, comparação semântica; hero B no lote 7. Não é igualdade de bytes nem persistência de mídia/globals transportados. |
+| T13 | F01–F05 | Parcial — não aprovado | F01 anônima/editor sem extensão em 4/4, sem bloqueio de hosts externos nesta jornada. Hero B teve fontes/assets locais com rede externa bloqueada no lote 7; não extrapolar para todos os pacotes. |
+| T14 | F06 | Parcial — não aprovado | Hero real autorizada extraída pelo Bridge e montada Atomic assistidamente no B, lotes 6/7. Conversor genérico, fidelidade completa e matriz de transporte não homologados. |
+| T15 | Pacotes negativos sintéticos | Parcial — não aprovado | Regressões estruturais e do consumidor nativo aprovadas; clique sintético/postMessage forjado e página protegida recusados em 4/4 no lote 8. Não certifica sanitização universal ou uploads/assets. |
 | T16 | F01/F03 e mensagens | Não executado — bloqueado | Tráfego/mensagens/storage dos contextos reais; revisão de contrato não prova ausência de vazamento. |
-| T17 | F02/F06 | Não executado — bloqueado | Referência e frontend reais em quatro larguras; acessibilidade/reduced motion e adaptações declaradas. |
-| T18 | Casos anteriores | Parcial — não aprovado | Artefatos da Extensão: painel 4/4 em Chrome 158.0.8127.89 e Edge 158.0.4370.45 nos sites A/B. QA não reexecutou browsers. Demais jornadas, UI visível e outras versões permanecem pendentes. |
+| T17 | F02/F06 | Parcial — não aprovado | Hero B medida em oito larguras no lote 7, adaptações declaradas. Acessibilidade/contraste/alt e toda a matriz permanecem pendentes; a fixture nativa do lote 8 não certifica responsividade. |
+| T18 | Casos anteriores | Parcial — não aprovado | Painel e piloto F01 em Chrome 158.0.8127.89/Edge 158.0.4370.45 × Free/PRO Elements 4.4.2, 4/4. Hero, Pro oficial, UI visível e demais jornadas não homologados. |
 | T19 | Biblioteca de fixtures | Não executado — bloqueado | UI real, screenshots leves e preview Elementor interativo sob demanda identificado. |
 
-Contagem consolidada: **0 passou integralmente, 0 falhou integralmente, 4 parciais/não aprovados, 15 não executados/bloqueados, 0 não aplicáveis**. Falhas unitárias abertas não equivalem a um caso de editor integralmente executado. F01–F06 são identificadores do plano, sem fixture homologada por esta frente. O gate F1 continua aberto; não há evidência para solicitar aprovação de F2.
+Contagem consolidada: **0 passou integralmente, 0 falhou integralmente, 13 parciais/não aprovados, 6 não executados/bloqueados, 0 não aplicáveis**. Falhas unitárias abertas não equivalem a um caso de editor integralmente executado. F01–F06 são identificadores do plano; F01 sintética nativa existe no lote 8, sem homologar toda a biblioteca ou F05. O gate F1 continua aberto; não há evidência para solicitar aprovação de F2.
 
 ## Evidências e comandos executados
 
@@ -211,7 +211,7 @@ A coordenação usou Chrome158.0.8127.89 e Edge158.0.4370.45 reais em modo headl
 | --- | --- | --- |
 | T01 | Build aceita nos dois browsers; painel no editor real A; Edge também B; ausência em admin fora do editor | Completar negativos em origens/frames e matriz de capacidades; não aprovado |
 | T02 | Instância única; abrir/reabrir e fechar no Edge; limites visuais da plataforma em 1440/768/390 dentro do viewport | Chrome: foco inicial falso e Escape não concluiu durante overlay de onboarding/carregamento. Edge A: foco não restaurado. Causa não isolada; revisão atribuída à frente Extensão. Manual de teclado/contraste/cleanup pendente |
-| T18 | Parte do painel executada nos dois navegadores; Chrome interrompido em A, Edge cobriu A/B | Regressão completa dos outros casos não executada; não aprovado |
+| T18 | Parte do painel executada nos dois navegadores; Chrome interrompido em A, Edge cobriu A/B | Parcial — não aprovado | Painel e piloto F01 em Chrome 158.0.8127.89/Edge 158.0.4370.45 × Free/PRO Elements 4.4.2, 4/4. Hero, Pro oficial, UI visível e demais jornadas não homologados. |
 
 O harness inicial retornou ao ver o texto temporário `Observando…`, medindo tabela cedo demais em A; a screenshot posterior já contém a tabela. Esse registro não é falha comprovada da ponte. Em B/Edge, a tabela veio na medição e mostrou as versões4.4.2. Diagnóstico da página permanece não confiável: o provider real é conhecido pelo inventário do laboratório, não por `elementorPro.config.version`.
 
@@ -429,3 +429,57 @@ node apps/extension/.local/hero/responsive-run.mjs --verify yes
 Pacotes: **392 aprovados + 2 ignorados** (contratos 123, extensão 177, importador 92 + 2 de symlink Windows). QA: **9 aprovados**. Typechecks e build/gate WXT: código 0, permissões vazias/origens locais preservadas. O comando de render só lê o frontend B e usa o script privado do worktree da frente. Sem alteração de dependências/lockfile. Os quatro testes Python de backup são do lote anterior e não foram repetidos; snapshot privado renovado antes da mutação, restore não ensaiado.
 
 A próxima unidade proposta é transporte nativo/clipboard pela extensão, captura e remapeamento entre sites/globals. Este lote encerra o recorte da hero para revisão do responsável, sem iniciar outro módulo ou F2.
+
+## Lote 8 — piloto nativo de inserção e captura
+
+2026-12-03, America/Sao_Paulo. Claude Code 2.1.278, assinatura Pro, implementou fixture, canal nativo e harness no worktree da extensão; uma segunda sessão Claude revisou um snapshot imutável de seis arquivos, base `d88b014`. Depois do limite de cinco horas do Claude, checkpoint `0378b83` preservado; coordenação completou guardas/regressões em `eec89b7` pela exceção de quota vigente. Sem API paga, overage, deploy ou F2. A revisão independente era parcial e anterior à versão final; a validação final abaixo é da coordenação.
+
+### Achados e resolução no recorte
+
+| Achado do snapshot | Tratamento e evidência |
+| --- | --- |
+| B1: `ref in styles` aceitava nomes herdados | `Object.hasOwn` e mapa sem protótipo; negativos `toString`/`hasOwnProperty`/`constructor` aprovados. Sem promessa de validação universal de classes |
+| B2: readback MAIN fraco | Worker exige uma raiz nova, irmãos preservados, retorno/root coerentes, conteúdo normalizado e IDs novos; resultados falsos recusados em unidade. MAIN limita leitura e falhas após comando são incertas |
+| B3: retorno/captura sem limite integral | Envelope antes de schema, limite UTF-8/JSON e preflight antes da escrita; resposta inválida não libera retry. Captura recusa tipo/settings sem suporte antes de serializar árvore |
+| B4: denylist insuficiente | Allowlist explícita de páginas próprias por site e denylist 5/25/32. Harness repete a restrição; negativos aprovados |
+| B5: funções podem perder autocontenção no bundle | Fonte recriada por `toString()` em unidade; a build WXT final executou os três comandos nas quatro jornadas reais, sem helper externo ausente. Não é prova para futuras configurações de bundle |
+| B6: postId declarado pelo conteúdo | Worker já compara com sender.url; regressão explícita recusa divergência. Execução mira documentId, resultado frame0/documentId conferido |
+| B7 e achado coordenador: timeout/inspeção liberar nova escrita | Pending/uncertain permanecem bloqueados; cliente conserva incerteza por documento mesmo com worker reiniciado. Timeout não cancela comando nativo; não há retry automático |
+
+Texto com entidades de markup/controles e tamanho negativo em propriedades impróprias passaram a ser recusados. Não foi demonstrada exploração XSS no Elementor. Forma exata de link vazio inerte é descartada e relatada; links reais continuam recusados. Captura recusada limpa captura anterior. Ledger é limitado/em memória, não idempotência persistente de produção.
+
+Durante a implementação, undo/redo restaurou IDs de estilo da fixture em tentativas anteriores. IDs locais novos antes de cada importação, seguidos de hook nativo e conferência, corrigiram a colisão observada. IDs de estilo podem mudar no redo; as provas medem unicidade e ausência de IDs fixos da fixture. Diferenças no save Free foram limitadas ao `custom_css:null` descartado, além dos campos de UI/default normalizados. Transporte JSON textual foi adotado após divergência observada com objetos; causa não isolada, sem atribuir comportamento geral ao Chrome.
+
+### Matriz real e proteção do laboratório
+
+[Evidência pública sanitizada](../apps/extension/evidence/native-insertion-2026-12-03.json) e [método/comandos](../apps/extension/NATIVE_INSERTION.md). Quatro execuções finais aprovadas da build `450822f753eb57be087775987cd95b519372b2764e69743f70d2af8ea5c4e562`:
+
+| Navegador | Provider | Página própria | Resultado |
+| --- | --- | --- | --- |
+| Chrome 158.0.8127.89 | A Free 4.4.2 | 8 | 12/12 verificações |
+| Edge 158.0.4370.45 | A Free 4.4.2 | 10 | 12/12 verificações |
+| Chrome 158.0.8127.89 | B Core + PRO Elements 4.4.2 | 69 | 12/12 verificações |
+| Edge 158.0.4370.45 | B Core + PRO Elements 4.4.2 | 70 | 12/12 verificações |
+
+CDP Input real em perfis temporários, navegação/estrutura/Publish nativos; `Runtime.evaluate` só lê, exceto sondas negativas explícitas de click/postMessage forjado. Cada execução: página protegida, gesto/mensagem forjados, inserção única/readback, duplo clique, duas cópias/IDs distintos, undo/redo, captura limitada, reinserção em contêiner explícito, destino removido, save/reabertura semântica e frontend anônimo com extensão removida. Sem autosave da extensão. APIs internas 4.4.2, sem `_elementor_data` direto ou HTML como substituto de árvore.
+
+O teste não bloqueia hosts externos; observou `fonts.googleapis.com`. Não equivale à prova anterior da hero com rede bloqueada. Snapshot `20261203T211714777954Z`, quatro artefatos completos e serviços saudáveis; restore não ensaiado. Quatro recursos protegidos comparados antes/depois permaneceram iguais (A5 post, B5/B25 árvore, B32 metadados sem locks). Dados brutos/perfis/modelos e falhas intermediárias ficam ignorados; só conteúdo sintético e resultados sanitizados no Git.
+
+### Regressão integrada executada
+
+Node 24.11.1 e pnpm 12.25.1 local, `--config.verify-deps-before-run=false`:
+
+```powershell
+pnpm --filter @webmaster/extension prepare:wxt
+pnpm -r --if-present test
+pnpm -r --if-present typecheck
+pnpm --filter @webmaster/extension build
+pnpm test:poc
+pnpm typecheck:poc
+```
+
+500 testes de pacotes aprovados (123 contratos, 285 extensão, 92 importador), dois ignorados por symlink Windows; nove regressões QA normais aprovadas. Typechecks e build/gate aprovados. SHA-256 agregado da build integrada igual ao da matriz final. Manifesto agora exige somente `scripting` e quatro hosts locais exatos, sem cookies/debugger/all_urls/externally_connectable. Dependências/lockfile inalterados. Quatro Python de backup são históricos e não foram repetidos neste lote.
+
+Primeiras tentativas foram preservadas: uma execução coordenadora apontou o checkout anterior e não encontrou os novos testes; depois uma expectativa antiga de código de erro e tipos inválidos de fixtures de teste falharam; o texto antigo do painel também exigiu ajuste. Foram corrigidos antes das execuções finais. Mocks não substituíram navegador real; cinco mutation probes da frente foram restaurados, sem promover isso a aprovação universal.
+
+T03/clipboard, mídia/fontes, globals, T05 de gap/tipografia, acessibilidade completa, Pro oficial e preview de biblioteca seguem pendentes. Captura atual é temporária e restrita à F01 compatível; não homologa F05 completa ou biblioteca pessoal. F1 aberta; esta unidade é entregue para revisão antes da seguinte.
