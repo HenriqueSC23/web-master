@@ -25,9 +25,11 @@ Consequências:
 - Um 500 com retry nativo exige a fase **Response**, depois de o servidor criar o attachment, preservando o header real. É outro caso: o resultado pode ser sucesso, `uncertain` por timeout de 20 s (`page-functions.ts:285`) com retries ainda correndo após `destroy()`, ou attachment apagado pelo cleanup nativo.
 - O comentário em `page-functions.ts:248` já reconhece o retry, mas não o cleanup. MEDIA.md deve dizer que, nesse caso, a falta da mídia vem do WordPress, não de um rollback da extensão.
 
+**Correção após confirmação da coordenação (fonte instalada WordPress 7.1.5, PHP 8.3.37, Elementor 4.4.2; leitura da coordenação, não probe desta QA):** `wp-plupload.js:122–198` (`tryAgain`) lê `x-wp-upload-attachment-id`; as linhas 147/170 usam `ajaxurl`; a linha 155 define o flag de cleanup; `error()` em 211–218 seleciona imagem com status 500..599; 221–223 chamam `file.attachment.destroy()` nativo no erro. Recontagem: o contador vai de undefined→1 e segue até 4 inclusive→5, logo são **até cinco** POSTs `media-create-image-subsizes` (não quatro) antes do cleanup em `>4`. Este lote não experimenta retry/cleanup; o caso induzido é 403 sem header.
+
 ### Q03 — P3: retry nativo usa `window.ajaxurl`, não `wp.ajax.settings.url`
 
-M03 conferiu `wp.ajax.settings.url` (`page-functions.ts:264,276`). O retry nativo usa a global `ajaxurl` e leva o nonce. Sugestão barata: antes de `started=true`, recusar quando `new URL(w.ajaxurl, href).href` não for o admin-ajax da origem. O impacto é limitado, porque os globals da página nunca foram fronteira confiável.
+É uma proposta de checagem estática; nenhum incidente de exfiltração foi observado. M03 conferiu `wp.ajax.settings.url` (`page-functions.ts:264,276`). O retry nativo usa a global `ajaxurl` e leva o nonce. Sugestão barata: antes de `started=true`, recusar quando `new URL(w.ajaxurl, href).href` não for o admin-ajax da origem. O impacto é limitado, porque os globals da página nunca foram fronteira confiável.
 
 ### Q04 — P3: lacunas de teste unitário (não bloqueiam a prova real)
 
@@ -66,3 +68,30 @@ As quatro jornadas (Chrome/Edge × A→B/B→A, alvo documento) já cobrem bytes
 ## Limitações
 
 Leitura estática do commit fixo e de uma fonte pública fora da versão instalada. Sem execução de testes, probes, Docker ou browser. Os achados são riscos e recomendações, não incidentes observados. O comportamento real do `wp-plupload.js` 7.1.5 e do Elementor 4.4.2 em contêiner precisa da prova do navegador. Escopo F1 PNG ≤64 KiB/512×512, apenas A52/B111; A9/B59/B25/fontes protegidos não foram tocados.
+
+## Revisão intermediária do harness (cópia fixa, sem commit)
+
+Arquivo revisado: cópia `.local/media-cases-review-1/media-native-cases.mjs` (não versionada), SHA-256 `61286b75e210ec8a74131954b6dd3e3af364acdca0d7e6ab147886ac894d46a2`, 33520 bytes, 277 linhas, conferido contra `snapshot.json`. Dependências lidas na base `904aa3e` (`cdp-lab.mjs`, `MediaPanel.tsx`). O arquivo móvel original não foi lido. Não houve execução de WordPress, browser ou Docker. Probe offline sem rede: o guard `markerAllows` aceita um snapshot novo, recusa os históricos, uma página extra e a troca B111→B59; o seletor sintético `btn('__L__').replace(...)` gera a expressão esperada. É JavaScript/Node puro (ESM), sem Ruby nem runtime novo.
+
+### Objetivos atendidos na leitura
+
+- **Documento inteiro:** raízes preexistentes iguais ao baseline, lista de raízes igual, `shell` do contêiner igual e exatamente um filho novo. Undo volta à igualdade literal do documento inteiro; redo e reabertura são comparados de novo. Isso fecha Q01 para o caso executado.
+- **Setup nativo declarado:** `$e.run` via Runtime.evaluate antes de abrir o painel, salvo pelo botão nativo e reaberto (histórico zerado), registrado em `declaredNativeSetup`. Não mistura com a ação da extensão.
+- **Seleção real:** clique no navigator, `NATIVE_SELECTION` por ID e texto do prepare contendo `contêiner <id>.`.
+- **Sucesso:** cliques reais via `Input.dispatchMouseEvent`. Readback confere alt, 32×32, bytes iguais ao SHA de origem e URL local; depois exatamente um attachment e um arquivo novos, save/reabertura e frontend anônimo.
+- **403:** fase Request, apenas URL e método inspecionados; postData/headers não são lidos nem gravados. Um fulfill; pedidos extras exatos são bloqueados. Também conferidos: nenhum attachment/arquivo novo, `_elementor_data`/`post_modified_gmt` iguais, editor não sujo, repetição real/sintética/novo prepare sem nova requisição.
+
+### Achados
+
+- **H01 — P2: interceptação falha aberta se a URL variar.** `Fetch.enable` usa `urlPattern` igual à URL exata, sem curinga (`:224`); o contador de rede também usa igualdade (`:214`). Na configuração instalada o plupload envia multipart sem query, então hoje casa. Se aparecer qualquer query/variação, o POST não é pausado e **chega ao servidor**, criando attachment real; só a conciliação final perceberia. Correção: usar o padrão `*/wp-admin/async-upload.php*`, manter fulfill só para POST com `url===uploadUrl` e `failRequest` para o resto (a lógica de `:221` já faz isso), e contar `requestWillBeSent` por prefixo.
+- **H02 — P3: a contagem de 1 requisição é frouxa.** `noFurtherUploadRequests` aceita `net.requests<=1` (`:248`). Exigir `net.requests===1` e `net.responses` igual a `[403]`, coerente com `paused===1`.
+- **H03 — P3: "sem autosave" é inferido.** Editor não sujo e post/meta iguais cobrem o post principal, mas não revisões/autosave. Sugestão: listar em leitura `--post_type=revision --post_parent=<post>` antes e depois (IDs apenas).
+- **H04 — P3: requisições admin-ajax não são observadas.** Para registrar que não houve retry/cleanup/save-attachment, contar POSTs a `admin-ajax.php` só por URL e método durante a janela, como finding: heartbeat/Elementor podem gerar ruído, então não deve virar check.
+- **H05 — P3: aninhamento no frontend é só finding.** `insideContainer`/`rootInsideContainer` (`:115`) provam o ponto central do caso contêiner no site público; promover para checks.
+- **H06 — P3: o perfil temporário persiste.** `test-results/.../profile` é ignorado pelo Git (`.gitignore:15`), mas continua em disco com a sessão WordPress local depois do `close()`. Apagar ao final (com conferência de caminho) ou registrar a retenção.
+- **H07 — informativo:** clique sintético em botão `disabled` não dispara listeners, então `syntheticClicksIgnored` prova pouco quando o botão já está desativado. O valor de `transportDisabledAfterFailure` já é gravado; interpretar em conjunto.
+- **H08 — informativo, recorte:** o contêiner de setup é vazio, então não exercita a preservação de filhos preexistentes dentro do alvo (prefixo). Não é bug; declarar como limite, sem adicionar caso nesta unidade. O setup salvo persiste em B111 mesmo se a jornada falhar depois; o ID fica em `report.data.setupContainerId` para conciliação.
+
+Pela leitura, o resultado esperado do 403 é `Recusado: Resultado incerto…` sem ID de mídia: o upload começou (`started:true`), o 403 não é 5xx e o `error` nativo chama o nosso `fail`. O harness aceita `uncertain` ou `upload` e registra qual ocorreu como finding. Isso está correto.
+
+Status: revisão intermediária de uma cópia não comitada. Não aprova o módulo. A revisão final exige o commit fixo e os relatórios reais das execuções.
