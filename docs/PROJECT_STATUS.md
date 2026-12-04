@@ -4,7 +4,7 @@ Atualizado em 2026-12-04, America/Sao_Paulo. Progresso observado; requisitos em 
 
 ## Estado atual
 
-**Checkpoint globals de 2026-12-04:** criação GUI, save/reopen e frontend de controles próprios A66/B134 aprovados no recorte Chrome; export local A74 e import `keep_create` criaram novos IDs, preservando os globals vermelhos de controle. B135 segue vazia, sem prova de inserção/render da cópia. Claude esgotou a janela; Codex retomou pela exceção e chegou a98% antes do fechamento. Unidade ainda aberta, sem adaptação da extensão. [Evidências e retomada](experiments/GLOBAL_TOKENS_NATIVE_CHECKPOINT.md).
+**Globals — retomada em 2026-12-04:** criação e transporte nativo A66→B135 passaram no recorte Chrome, incluindo conflito com B134, undo/redo, save/reopen, frontend em três larguras e independência após alterar/restaurar a variável de origem. O import inicial deixou CSS do kit obsoleto; finalização nativa explícita foi necessária e registrada. Guards de snapshot/bundle e captura foram integrados, mas globals ainda não estão habilitados na extensão. Claude retomou pela assinatura Pro com nova janela; frentes isoladas de captura real, adaptador e QA em execução. [Provas e limites](../apps/extension/GLOBAL_TOKENS.md). Unidade F1 ainda aberta.
 
 **Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT com piloto Atomic local, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
 

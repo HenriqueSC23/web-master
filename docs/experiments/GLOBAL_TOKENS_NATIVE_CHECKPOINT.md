@@ -27,3 +27,7 @@ Artefatos privados ignorados: checkout de integração `.local/globals/`, inclui
 Próxima ação já autorizada nesta unidade: baseline por chave, inserir o template próprio importado em B135, conferir mapa/controle vermelho, save/reopen/frontend, undo/redo e independência; depois ampliar variantes/papéis/matriz e só então adaptar a extensão. Não iniciar F2 nem pedir novamente autorização para continuar esta unidade.
 
 Fechamento: snapshot privado `20261204T122411321678Z`, quatro artefatos completos e serviços recuperados; restore não ensaiado. Comparação final manteve título/status/conteúdo/árvore dos 8 registros originais A e 11 B; variável vermelha de controle integralmente igual ao readback anterior. Isso não elimina o limite das metas agregadas acima. Navegadores próprios encerrados, inclusive o perfil de uma tentativa inicial de diagnóstico; nenhum navegador pessoal foi utilizado.
+
+## Retomada posterior do mesmo módulo
+
+B135 recebeu a cópia e passou undo/redo, save/reopen. O CSS do kit precisou de finalização nativa explícita para emitir a variável importada no frontend. A independência com mudança temporária/restaurada da variável A também passou. O estado e os artefatos atuais estão em [GLOBAL_TOKENS](../../apps/extension/GLOBAL_TOKENS.md); os fatos acima permanecem como checkpoint anterior. Não há aprovação de F1 completa nem habilitação de globals na extensão.

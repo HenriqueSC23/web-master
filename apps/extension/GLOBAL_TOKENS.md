@@ -2,7 +2,7 @@
 
 Unidade F1 globals, frente Claude, branch `codex/poc-global-tokens`. Evidência enxuta: [evidence/global-tokens-native-2026-12-04.json](evidence/global-tokens-native-2026-12-04.json). Contexto anterior: [checkpoint](../../docs/experiments/GLOBAL_TOKENS_NATIVE_CHECKPOINT.md) e [preflight](../../docs/experiments/GLOBAL_TOKENS_NATIVE_PREFLIGHT.md).
 
-**Resultado: parcial.** Passaram: inserção do template já importado em B135 com `keep_create`, remapeamento das referências, undo/redo, save/reopen e preview do editor depois de reabrir. **O frontend anônimo de B135 falhou**: a classe nova chega ao HTML e ao CSS, mas a variável importada não é emitida. **O probe de independência não foi executado**, porque depende de um positivo. A extensão ainda não transporta globals.
+**Resultado do recorte nativo: aprovado com finalização explícita de CSS.** Inserção, referências, undo/redo, save/reopen e preview passaram. O frontend inicialmente falhou por CSS do kit obsoleto; um clique nativo de limpeza de cache fez a cópia renderizar corretamente nas três larguras. A independência também passou: origem azul temporária, cópia verde e controle vermelho, seguida de restauração da origem. **A extensão ainda não transporta globals.** O primeiro import sem finalização continua reprovado e não deve ser ocultado por fallback literal.
 
 ## Harness
 
@@ -49,8 +49,19 @@ Snapshot final por chave contra a baseline `resume-before`:
 
 Nem todos os bytes estão iguais. As mudanças são exatamente as listadas acima.
 
-## Pendências para a coordenação
+## Finalização e independência verificadas
 
-- Decidir se é autorizado regenerar o CSS de B pelo caminho nativo (Elementor → Tools → Regenerate CSS & Data). Isso invalida caches do site B inteiro. Depois, rodar de novo só `--phase frontend` e, se o resultado for positivo, o probe da variável A (`e-gv-7c25e70` `#1F6F5C`→`#2955D9`→`#1F6F5C`). O probe ainda não foi implementado no harness.
-- Os perfis temporários em `test-results/globals/*/profile` (ignorados) ainda contêm a sessão do laboratório. A remoção foi bloqueada pela permissão da sessão; o operador precisa apagá-los.
-- Variantes hover/focus, papéis, matriz Edge e adaptação da extensão continuam fora desta rodada.
+Um clique real em Tools → Clear Files & Data, limitado ao laboratório B pelo marcador/backup, invalidou o CSS derivado. A visita anônima regenerou o kit e a variável importada passou a ser emitida. B135 verde, B134 vermelho e A66 verde em 1440/768/390, sem extensão. O clique foi conciliado em ledger canônico compartilhado; reserva exclusiva impede novo clique por esse marcador.
+
+A sonda pela GUI alterou somente a variável própria de A para `#2955D9`, verificou A66 azul com B135 ainda verde/B134 vermelho, restaurou A para `#1F6F5C` no `finally` e conferiu tudo novamente. Fonte de classe e modelo da página iguais; definições globais de B idênticas. Watermark e timestamp de A mudaram e foram registrados.
+
+Outra prova delimitada reenviou pelo CRUD nativo o **mesmo** label/valor/tipo somente da variável recém-criada `e-gv-409c867`. O CSS do kit foi invalidado e regenerado, preservando as outras oito variáveis e as três páginas. Esse caminho exige `manage_options`, altera metadados e caches do site e só pode finalizar recursos novos pertencentes à operação; não é uma API neutra de limpeza geral.
+
+Comandos, identidades e relatórios privados constam na evidência JSON. `global-tokens-independence.mjs` possui fases `inspect|probe`; o marcador e ledger impedem repetir a sonda. Nenhum desses testes habilita automaticamente o adaptador na extensão.
+
+## Pendências
+
+- Captura real pelo novo módulo e integração do adaptador privilegiado, com revisão e provas próprias.
+- Hover/focus, papéis e matriz completa Chrome/Edge × providers continuam em aberto.
+- O comparador JS da jornada é diagnóstico: exit0 não certifica preservação de posts novos/options desconhecidas. Usar manifesto por ID, chaves explícitas e readback; limites registrados na revisão independente.
+- Perfis temporários seguem privados e ignorados; a revisão automática bloqueou sua exclusão. Não foi tentada outra rota de remoção.
