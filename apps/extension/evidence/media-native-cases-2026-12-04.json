@@ -1,0 +1,1384 @@
+{
+  "date": "2026-12-04",
+  "phase": "F1 local",
+  "front": "Claude media native cases",
+  "base": "904aa3e",
+  "snapshot": "20261204T105108840454Z",
+  "build": {
+    "aggregateSha256": "3c861b3d35bad404c72d8aa81e13c0da43d9b5e7ad47d56836496d73f27b5eda",
+    "files": {
+      "background.js": "d2a71d4b1971d6c3258b96d6a9777812e4c935f8f799a3f0f465c61768c3a144",
+      "content-scripts/editor-bridge.js": "d6a259c37f0aab123ceb122681557e28de85d0400e416a718a8a3aba1e37e7c7",
+      "content-scripts/editor.css": "daf6a88d5888cb8c439a98b29403c201ac9fdb7e68045efe11bbb228ed6f8de1",
+      "content-scripts/editor.js": "97393cf73b5a6f9fad8b4d8588902ea5221692a925a66081d6a48200293da3ec",
+      "manifest.json": "721c3dd1477ff5d29cea61a002bb36fa8fa97f5f1ee612ff1ba87ed7f50e5cea"
+    },
+    "equalsApprovedJourneyBuild": true,
+    "permissions": [
+      "scripting"
+    ],
+    "hostPermissions": [
+      "http://127.0.0.1:8086/*",
+      "http://127.0.0.1:8087/*",
+      "http://localhost:8086/*",
+      "http://localhost:8087/*"
+    ]
+  },
+  "runs": [
+    {
+      "run": "container-chrome-ab-1796381781186",
+      "checkedAt": "2026-12-04T10:56:21.187Z",
+      "case": "container",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": false,
+      "failure": {
+        "stage": "capture",
+        "code": "LAB_TAB"
+      },
+      "note": "Attempt 1. Declared native setup created and saved empty own container d26285b; harness tab lookup bug (LAB_TAB) stopped before any panel action. No upload, no new media.",
+      "declaredNativeSetup": "document/elements/import of one empty e-flexbox at destination end, saved by real native button; distinct from the panel insertion under test",
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111
+      },
+      "steps": [
+        "editors-ready",
+        "declared-native-setup-saved-and-reopened"
+      ],
+      "checks": {
+        "setupPreservedPreexisting": true
+      },
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {},
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png"
+            ],
+            "allAttachmentCount": 16,
+            "elementorDataSha256": "96d01ab62f115359cef43c2c0c780b2d2efdd1a722f2edce31f13c4ed8215f05",
+            "postModifiedGmt": "2026-12-04 04:29:23"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png"
+            ],
+            "allAttachmentCount": 16,
+            "elementorDataSha256": "1707bc516db378717eef4513490532d78c7e056b8edae3929299039c048e865d",
+            "postModifiedGmt": "2026-12-04 10:57:21"
+          }
+        }
+      }
+    },
+    {
+      "run": "container-chrome-ab-1796381901974",
+      "checkedAt": "2026-12-04T10:58:21.974Z",
+      "case": "container",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": false,
+      "failure": {
+        "stage": "save-reopen",
+        "code": "REOPEN_MISMATCH"
+      },
+      "note": "Attempt 2. Real panel insertion into d26285b, readback, undo/redo and native save passed (B125). Post-reopen comparison failed in harness: compared in-memory JSON with reloaded JSON. Persisted trees verified equal read-only via WP-CLI.",
+      "declaredNativeSetup": "document/elements/import of one empty e-flexbox at destination end, saved by real native button; distinct from the panel insertion under test",
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 125,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "steps": [
+        "editors-ready",
+        "declared-native-setup-reused",
+        "panel-capture-passed",
+        "container-selected-by-real-navigator-click",
+        "panel-prepare-container-passed",
+        "panel-transport-confirmed",
+        "container-insert-readback-passed",
+        "native-history-passed"
+      ],
+      "checks": {
+        "prepareShowsContainerId": true,
+        "rootListUnchanged": true,
+        "preexistingRootsUnchanged": true,
+        "containerOwnPropertiesUnchanged": true,
+        "containerHasExactlyOneNewChild": true,
+        "statusNamesInsertedRoot": true,
+        "noExtraWrapper": true,
+        "sameElementSequenceAsSource": true,
+        "attachmentNew": true,
+        "elementIdsIndependent": true,
+        "styleIdsIndependent": true,
+        "documentIdsUnique": true,
+        "sourceUnchanged": true,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "local": true,
+        "localStylesRendered": true,
+        "undoRestoresExactPreInsertDocument": true,
+        "undoKeepsAttachment": true,
+        "redoRootListUnchanged": true,
+        "redoContainerPreserved": true,
+        "redoContentEqual": true,
+        "redoKeepsAttachmentReference": true,
+        "redoPreexistingUnchanged": true,
+        "redoIdsUnique": true,
+        "reopenedRoots": true,
+        "reopenedContainerChild": false,
+        "reopenedPreexistingUnchanged": true
+      },
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": true,
+        "containerChildrenBefore": null,
+        "insertedRoot": "7ac891c",
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: contêiner d26285b. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Imagem transportada e conferida: raiz 7ac891c, mídia local 125, 32×32, bytes SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Nada foi salvo; use Publicar/Atualizar do Elementor."
+      },
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": [
+            125
+          ]
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": [
+            "2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png"
+          ]
+        },
+        "sourceDataUnchanged": true,
+        "insertedSemanticallyEqualsSource": false,
+        "redoLiteralEqual": false
+      },
+      "diffPaths": {
+        "insertedVsSource": [
+          "root.settings._element_id",
+          "root.elements.0.settings._element_id",
+          "root.elements.0.styles.local0.variants.0.custom_css",
+          "root.elements.0.editor_settings",
+          "root.elements.1.settings._element_id",
+          "root.elements.1.styles.local0.variants.0.custom_css",
+          "root.elements.1.editor_settings",
+          "root.elements.2.settings._element_id",
+          "root.elements.2.styles.local0.variants.0.custom_css",
+          "root.elements.2.editor_settings",
+          "root.elements.3.settings._element_id",
+          "root.elements.3.editor_settings",
+          "root.styles.local0.variants.0.custom_css",
+          "root.editor_settings"
+        ],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png"
+            ],
+            "allAttachmentCount": 16,
+            "elementorDataSha256": "1707bc516db378717eef4513490532d78c7e056b8edae3929299039c048e865d",
+            "postModifiedGmt": "2026-12-04 10:57:21"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        }
+      }
+    },
+    {
+      "run": "verify-container-chrome-ab-1796382036763",
+      "checkedAt": "2026-12-04T11:00:36.764Z",
+      "case": "verify-container",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": false,
+      "failure": {
+        "stage": "verify-saved",
+        "code": "REOPEN_MISMATCH"
+      },
+      "note": "Read-only verification, fresh browser/login. Failed on custom_css:null present in Free+PRO Elements editor model and absent in Free editor; no write.",
+      "declaredNativeSetup": null,
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 125,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "steps": [
+        "editors-ready"
+      ],
+      "checks": {
+        "reopenedPreexistingUnchanged": true,
+        "reopenedContainerExactlyOneChild": true,
+        "reopenedChildReferencesAttachment": true,
+        "reopenedChildEqualsPersistedSource": false,
+        "reopenedIdsIndependent": true,
+        "reopenedDocumentIdsUnique": true,
+        "editorNotDirty": true,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "local": true,
+        "sourceUnchanged": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": "7ac891c",
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {},
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            125
+          ]
+        }
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": [
+          "root.elements.0.styles.local0.variants.0.custom_css",
+          "root.elements.1.styles.local0.variants.0.custom_css",
+          "root.elements.2.styles.local0.variants.0.custom_css",
+          "root.styles.local0.variants.0.custom_css"
+        ]
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        }
+      }
+    },
+    {
+      "run": "verify-container-chrome-ab-1796382115540",
+      "checkedAt": "2026-12-04T11:01:55.541Z",
+      "case": "verify-container",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "Read-only verification passed: fresh reopen of saved insertion and anonymous frontend without extension, source origin blocked.",
+      "declaredNativeSetup": null,
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 125,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "steps": [
+        "editors-ready",
+        "fresh-reopen-verified-read-only",
+        "frontend-independent-passed"
+      ],
+      "checks": {
+        "reopenedPreexistingUnchanged": true,
+        "reopenedContainerExactlyOneChild": true,
+        "reopenedChildReferencesAttachment": true,
+        "reopenedChildEqualsPersistedSource": true,
+        "reopenedIdsIndependent": true,
+        "reopenedDocumentIdsUnique": true,
+        "editorNotDirty": true,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "local": true,
+        "sourceUnchanged": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": "7ac891c",
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {},
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            125
+          ]
+        },
+        "frontendNesting": {
+          "imagesWithUrl": 1,
+          "insideContainer": true,
+          "insideInsertedRoot": true,
+          "rootInsideContainer": true,
+          "containerHasDataId": true
+        },
+        "reopenedChildLiteralSemanticEqualsSource": false
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        }
+      }
+    },
+    {
+      "run": "http-403-chrome-ab-1796382192457",
+      "checkedAt": "2026-12-04T11:03:12.458Z",
+      "case": "http-403",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "Browser fault injection: CDP Fetch fulfilled HTTP 403 for exact async-upload.php once; request body never reached server.",
+      "declaredNativeSetup": null,
+      "faultInjection": "CDP Fetch fulfill HTTP 403 JSON for the exact async-upload.php URL of the destination test tab, once; request never sent to server",
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111
+      },
+      "steps": [
+        "editors-ready",
+        "panel-capture-passed",
+        "panel-prepare-document-passed",
+        "fault-injection-armed",
+        "transport-returned",
+        "post-failure-state-observed",
+        "repeat-attempts-observed"
+      ],
+      "checks": {
+        "noSelectionBeforePrepare": true,
+        "oneInterceptedUploadOnly": true,
+        "conservativeRefusal": true,
+        "noElementInserted": true,
+        "editorNotDirty": true,
+        "sourceUnchanged": true,
+        "repeatRealClickNoChange": true,
+        "syntheticClicksIgnored": true,
+        "uncertainContextNotReused": true,
+        "noFurtherUploadRequests": true,
+        "stillNoElementInserted": true,
+        "stillNotDirty": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": null,
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970",
+          "d26285b"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: fim do documento. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload. O upload pode ter criado mídia; confira a biblioteca antes de recarregar.",
+        "prepareAfterFailure": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload."
+      },
+      "fault": {
+        "paused": 1,
+        "fulfilled403": 1,
+        "blockedExtra": 0,
+        "unexpected": 0,
+        "events": [
+          {
+            "path": "/wp-admin/async-upload.php",
+            "method": "POST",
+            "action": "fulfill-403"
+          }
+        ]
+      },
+      "uploadNetwork": {
+        "requests": 1,
+        "responses": [
+          403
+        ]
+      },
+      "transportDisabledAfterFailure": true,
+      "transportEnabledAfterPrepare": false,
+      "wpUploaderErrorsCount": 1,
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            125
+          ]
+        },
+        "replyClassifiedUncertain": true,
+        "replyMentionsAttachment": false,
+        "prepareAfterFailureUncertain": true
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        }
+      }
+    },
+    {
+      "run": "container-edge-ab-1796382303442",
+      "checkedAt": "2026-12-04T11:05:03.443Z",
+      "case": "container",
+      "browserVersion": "Edg/158.0.4370.45",
+      "direction": "ab",
+      "ok": false,
+      "failure": {
+        "stage": "native-undo-redo",
+        "code": "HISTORY_DIVERGENCE"
+      },
+      "note": "Edge attempt 1. Insert/readback/undo passed; harness redo attachment check looked at sibling image (bug). Not saved. B129 left as known own orphan, preserved.",
+      "declaredNativeSetup": "document/elements/import of one empty e-flexbox at destination end, saved by real native button; distinct from the panel insertion under test",
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 129,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-41197b93.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "steps": [
+        "editors-ready",
+        "declared-native-setup-reused",
+        "panel-capture-passed",
+        "container-selected-by-real-navigator-click",
+        "panel-prepare-container-passed",
+        "panel-transport-confirmed",
+        "container-insert-readback-passed"
+      ],
+      "checks": {
+        "prepareShowsContainerId": true,
+        "rootListUnchanged": true,
+        "preexistingRootsUnchanged": true,
+        "containerOwnPropertiesUnchanged": true,
+        "containerHasExactlyOneNewChild": true,
+        "containerSiblingsUnchanged": true,
+        "statusNamesInsertedRoot": true,
+        "noExtraWrapper": true,
+        "sameElementSequenceAsSource": true,
+        "attachmentNew": true,
+        "elementIdsIndependent": true,
+        "styleIdsIndependent": true,
+        "documentIdsUnique": true,
+        "sourceUnchanged": true,
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "local": true,
+        "localStylesRendered": true,
+        "undoRestoresExactPreInsertDocument": true,
+        "undoKeepsAttachment": true,
+        "redoRootListUnchanged": true,
+        "redoContainerPreserved": true,
+        "redoContentEqual": true,
+        "redoKeepsAttachmentReference": false,
+        "redoPreexistingUnchanged": true,
+        "redoIdsUnique": true
+      },
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": true,
+        "containerChildrenBefore": [
+          "7ac891c"
+        ],
+        "insertedRoot": "6126284",
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: contêiner d26285b. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Imagem transportada e conferida: raiz 6126284, mídia local 129, 32×32, bytes SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Nada foi salvo; use Publicar/Atualizar do Elementor."
+      },
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": [
+            129
+          ]
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": [
+            "2026/12/webmaster-media-d08ea158f14c4741-41197b93.png"
+          ]
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            125
+          ]
+        },
+        "insertedSemanticallyEqualsSource": false,
+        "redoLiteralEqual": false
+      },
+      "diffPaths": {
+        "insertedVsSource": [
+          "root.settings._element_id",
+          "root.elements.0.settings._element_id",
+          "root.elements.0.styles.local0.variants.0.custom_css",
+          "root.elements.0.editor_settings",
+          "root.elements.1.settings._element_id",
+          "root.elements.1.styles.local0.variants.0.custom_css",
+          "root.elements.1.editor_settings",
+          "root.elements.2.settings._element_id",
+          "root.elements.2.styles.local0.variants.0.custom_css",
+          "root.elements.2.editor_settings",
+          "root.elements.3.settings._element_id",
+          "root.elements.3.editor_settings",
+          "root.styles.local0.variants.0.custom_css",
+          "root.editor_settings"
+        ],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 17,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 18,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        }
+      }
+    },
+    {
+      "run": "container-edge-ab-1796382387531",
+      "checkedAt": "2026-12-04T11:06:27.532Z",
+      "case": "container",
+      "browserVersion": "Edg/158.0.4370.45",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "Edge full pass into non-empty container d26285b (sibling 7ac891c preserved), B130.",
+      "declaredNativeSetup": "document/elements/import of one empty e-flexbox at destination end, saved by real native button; distinct from the panel insertion under test",
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 130,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-16e22369.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "steps": [
+        "editors-ready",
+        "declared-native-setup-reused",
+        "panel-capture-passed",
+        "container-selected-by-real-navigator-click",
+        "panel-prepare-container-passed",
+        "panel-transport-confirmed",
+        "container-insert-readback-passed",
+        "native-history-passed",
+        "save-and-reopen-passed",
+        "frontend-independent-passed"
+      ],
+      "checks": {
+        "prepareShowsContainerId": true,
+        "rootListUnchanged": true,
+        "preexistingRootsUnchanged": true,
+        "containerOwnPropertiesUnchanged": true,
+        "containerHasExactlyOneNewChild": true,
+        "containerSiblingsUnchanged": true,
+        "statusNamesInsertedRoot": true,
+        "noExtraWrapper": true,
+        "sameElementSequenceAsSource": true,
+        "attachmentNew": true,
+        "elementIdsIndependent": true,
+        "styleIdsIndependent": true,
+        "documentIdsUnique": true,
+        "sourceUnchanged": true,
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "local": true,
+        "localStylesRendered": true,
+        "undoRestoresExactPreInsertDocument": true,
+        "undoKeepsAttachment": true,
+        "redoRootListUnchanged": true,
+        "redoContainerPreserved": true,
+        "redoContentEqual": true,
+        "redoKeepsAttachmentReference": true,
+        "redoPreexistingUnchanged": true,
+        "redoIdsUnique": true,
+        "reopenedRoots": true,
+        "reopenedContainerChild": true,
+        "reopenedSiblingsUnchanged": true,
+        "reopenedPreexistingUnchanged": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true,
+        "exactlyOneNewAttachment": true,
+        "exactlyOneNewFileForIt": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": true,
+        "containerChildrenBefore": [
+          "7ac891c"
+        ],
+        "insertedRoot": "df3bfb5",
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: contêiner d26285b. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Imagem transportada e conferida: raiz df3bfb5, mídia local 130, 32×32, bytes SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Nada foi salvo; use Publicar/Atualizar do Elementor."
+      },
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": [
+            130
+          ]
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": [
+            "2026/12/webmaster-media-d08ea158f14c4741-16e22369.png"
+          ]
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            129,
+            125
+          ]
+        },
+        "frontendNesting": {
+          "imagesWithUrl": 1,
+          "insideContainer": true,
+          "insideInsertedRoot": true,
+          "rootInsideContainer": true,
+          "containerHasDataId": true
+        },
+        "insertedSemanticallyEqualsSource": false,
+        "redoLiteralEqual": false,
+        "reopenedEqualsInMemoryRedo": false
+      },
+      "diffPaths": {
+        "insertedVsSource": [
+          "root.settings._element_id",
+          "root.elements.0.settings._element_id",
+          "root.elements.0.styles.local0.variants.0.custom_css",
+          "root.elements.0.editor_settings",
+          "root.elements.1.settings._element_id",
+          "root.elements.1.styles.local0.variants.0.custom_css",
+          "root.elements.1.editor_settings",
+          "root.elements.2.settings._element_id",
+          "root.elements.2.styles.local0.variants.0.custom_css",
+          "root.elements.2.editor_settings",
+          "root.elements.3.settings._element_id",
+          "root.elements.3.editor_settings",
+          "root.styles.local0.variants.0.custom_css",
+          "root.editor_settings"
+        ],
+        "memoryToPersisted": [
+          "root.settings._element_id",
+          "root.elements.0.settings._element_id",
+          "root.elements.0.editor_settings",
+          "root.elements.1.settings._element_id",
+          "root.elements.1.editor_settings",
+          "root.elements.2.settings._element_id",
+          "root.elements.2.editor_settings",
+          "root.elements.3.settings._element_id",
+          "root.elements.3.editor_settings",
+          "root.editor_settings"
+        ],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 18,
+            "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
+            "postModifiedGmt": "2026-12-04 10:59:12"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13"
+          }
+        }
+      }
+    }
+  ],
+  "finalState": {
+    "a": {
+      "post": 52,
+      "rootIds": [
+        "916b1e0",
+        "1574c53",
+        "8f3b8e8"
+      ],
+      "ownMedia": [
+        53,
+        57,
+        58,
+        62
+      ],
+      "elementorDataUnchangedSinceMarker": true,
+      "postModifiedUnchanged": true
+    },
+    "b": {
+      "post": 111,
+      "rootIds": [
+        "e44f18d",
+        "3db9970",
+        "d26285b"
+      ],
+      "ownContainer": {
+        "id": "d26285b",
+        "children": [
+          {
+            "id": "7ac891c",
+            "attachment": 125
+          },
+          {
+            "id": "df3bfb5",
+            "attachment": 130
+          }
+        ]
+      },
+      "ownMedia": [
+        112,
+        113,
+        114,
+        118,
+        125,
+        129,
+        130
+      ],
+      "newOwnMediaThisFront": [
+        125,
+        129,
+        130
+      ],
+      "knownOrphansThisFront": [
+        129
+      ]
+    }
+  },
+  "limits": [
+    "Chrome/Edge headless isolated profiles, loopback CDP; not the user browser.",
+    "Elementor Free and Free + PRO Elements 4.4.2 only; not official Pro.",
+    "HTTP 403 was injected at the browser boundary (CDP Fetch); not a spontaneous server error. 5xx not exercised because installed wp-plupload.js retries sub-sizes on 5xx.",
+    "Container setup was a declared native document/elements/import plus native save, distinct from the panel insertion under test.",
+    "No cleanup performed; B129 orphan preserved."
+  ]
+}
