@@ -336,15 +336,16 @@
   ],
   "verification": {
     "extensionTestsPassed": 352,
-    "integratedPackageTestsExpected": 567,
     "packageSkips": 2,
-    "qaTestsExpected": 9,
     "manifestPermissions": [
       "scripting"
     ],
     "newClipboardPermissions": false,
     "protectedResourcesEqual": 8,
-    "restoreTested": false
+    "restoreTested": false,
+    "integratedPackageTestsPassed": 567,
+    "qaTestsPassed": 9,
+    "integratedBuildMatchesMatrix": true
   },
   "limits": [
     "Synthetic F01 only: no media/fonts/globals/links/HTML/custom CSS; official Pro untested.",
