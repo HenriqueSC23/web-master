@@ -185,3 +185,14 @@ QA corrigida: dependência do localStorage nativo modelada; rebuild:true para am
 Snapshot privado20261204T020638924104Z: quatro artefatos, serviços recuperados, restore não ensaiado. Comparação antes/depois de oito recursos iguais: A5, B5, B25, B32 e árvores A8/A10/B69/B70. Só A9/B59 receberam colagens sintéticas próprias. Perfis, modelos e tentativas falhas ignorados; assets/fontes pagos não foram usados. Google Fonts do tema observado, rede externa não bloqueada.
 
 567 testes de pacotes aprovados/2 skips Windows; nove QA normais, typechecks e build/gate aprovados na integração. Quatro Python de backup são históricos, não repetidos. Dependências/lockfile/contratos/infra inalterados. [Guia do módulo](../apps/extension/CLIPBOARD.md) e [evidência final sanitizada](../apps/extension/evidence/clipboard-2026-12-03.json). Próxima unidade proposta: mídia/fontes e globals em provas próprias, com revisão desta entrega antes de avançar. F1 aberta; sem F2, main ou deploy.
+
+
+## Imagens entre laboratórios — checkpoint de 2026-12-04
+
+O responsável autorizou continuar pelo Codex até o limite da janela de cinco horas enquanto Claude estiver esgotado. Três frentes isoladas trabalharam em transporte, validação PNG/URL e pesquisa/revisão somente leitura; sem API paga, créditos extras, overage ou reset. Última consulta antes deste registro: 92% usado. A integração contém somente os validadores testados (`00f7a54`); o transporte permanece experimental em `feat/poc-extension`.
+
+114 novos testes cobrem PNG RGB8/RGBA8 até 64 KiB/512×512 e URLs locais restritas. Regressão integrada: 681 testes de pacotes aprovados/2 skips Windows; typecheck da extensão e build/gate aprovados. Os nove QA e quatro Python históricos não foram repetidos. Não há novas permissões, dependências, lockfile, contratos ou infraestrutura. O painel integrado mantém o fluxo de clipboard sem imagens.
+
+A pesquisa do código local 4.4.2/WordPress 7.1.5 identificou referência Atomic por attachment e upload nativo, sem coletar sessão/nonce. O experimento criou páginas próprias A52/B111 e fixture PNG própria A53. Captura e preparação passaram; o primeiro upload ficou incerto e não inseriu a árvore. Não declarar integração de imagem, persistência ou independência aprovadas. [Escopo, evidências e retomada](../apps/extension/MEDIA.md).
+
+Snapshot privado `20261204T033115073210Z`: quatro artefatos completos e serviços recuperados; restore não ensaiado. Doze recursos anteriores comparados iguais, incluindo as páginas de teste manual A9/B59, hero B25 e fontes B32. Nenhum original Figma, cliente ou fonte paga foi usado no novo pacote. F1 aberta; próxima ação é concluir/revisar a mesma unidade de imagens, sem iniciar fontes/globals, F2, merge main ou deploy.
