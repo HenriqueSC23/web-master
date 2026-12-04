@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-04",
+  "phase": "F1-local",
+  "result": "partial-upload-unconfirmed",
+  "integrated": {
+    "validatorCommit": "00f7a54",
+    "packageTestsPassed": 681,
+    "packageTestsSkipped": 2,
+    "extensionTestsPassed": 466,
+    "pngUrlTestsPassed": 114,
+    "extensionTypecheck": "passed",
+    "extensionBuildAndManifest": "passed",
+    "newPermissions": false
+  },
+  "experimental": {
+    "branch": "feat/poc-extension",
+    "commit": "eabd048",
+    "enabled": false,
+    "reportedExtensionTests": 472,
+    "testsRepeatedByCoordinator": false,
+    "browser": "isolated headless Chrome",
+    "source": {
+      "origin": "http://127.0.0.1:8086",
+      "post": 52,
+      "attachment": 53,
+      "pngWidth": 32,
+      "pngHeight": 32,
+      "bytes": 1791,
+      "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+    },
+    "destination": {
+      "origin": "http://127.0.0.1:8087",
+      "post": 111
+    },
+    "observed": {
+      "capture": "passed",
+      "prepare": "passed",
+      "upload": "uncertain",
+      "treeInserted": false,
+      "saveReopen": "not-proven",
+      "independence": "not-proven"
+    },
+    "initAdjustmentBrowserRetested": false
+  },
+  "coordinatorReadOnlyChecks": {
+    "protectedResourcesCompared": 12,
+    "allEqual": true,
+    "healthyServices": 4,
+    "destinationOwnFilenamePrefix": "webmaster-media-",
+    "destinationInheritedAttachmentsMatchingPrefix": 0,
+    "scope": "WordPress attachment records with inherit status; no claim about all filesystem orphans"
+  },
+  "snapshot": {
+    "id": "20261204T033115073210Z",
+    "private": true,
+    "artifacts": 4,
+    "restoreRehearsed": false
+  }
+}

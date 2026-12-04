@@ -27,3 +27,5 @@ A implementação experimental está salva no commit `eabd048` de `feat/poc-exte
 Snapshot privado anterior: `20261204T033115073210Z`, quatro artefatos SQL/arquivos completos, serviços recuperados; restore não ensaiado. Comparação privada antes/depois confirmou doze recursos protegidos iguais: A5, B5, B25, B32, A8/A10/B69/B70 e A9/B59/B57/B58. Perfis, bytes de fixtures e modelos brutos permanecem ignorados.
 
 Próximo passo nesta mesma unidade: resolver o upload incerto, revisar a implementação e provar a jornada A52→B111 com attachment local, bytes iguais e referências do destino; depois salvar/reabrir, undo/redo e frontend sem extensão. A F1 permanece aberta; [estado do projeto](../../docs/PROJECT_STATUS.md).
+
+A coordenação conferiu depois os registros de attachments inherit de B pelo prefixo próprio `webmaster-media-`: nenhum candidato encontrado. Isso não audita arquivos órfãos no disco. A leitura do WordPress confirmou `self.init()` no callback `postinit` (wp-plupload.js318–323); a hipótese ajustada ainda exige navegador. [Evidência sanitizada](evidence/media-checkpoint-2026-12-04.json).
