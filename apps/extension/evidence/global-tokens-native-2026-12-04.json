@@ -1,0 +1,91 @@
+{
+  "unit": "F1 global classes/variables — first native insertion proof of the imported template into B135",
+  "date": "2026-12-04",
+  "result": "PARTIAL — insertion/refs/undo-redo/save/reopen/editor preview passed; anonymous frontend of B135 FAILED (imported variable not emitted in kit CSS); independence probe NOT executed (gated on positive)",
+  "environment": {
+    "node": "v24.11.1 (C:/nvm4w/nodejs/node.exe)",
+    "browser": "Chrome/158.0.8127.108, headless, isolated temporary profile, CDP 127.0.0.1 only, no extension loaded",
+    "elementor": "4.4.2 (A: Free; B: Free + PRO Elements 4.4.2, not official Pro)",
+    "backup": "20261204T160206995089Z (by coordination; restore not rehearsed)",
+    "marker": "wm-integration-fase-1/.local/claude-globals/globals-insert-ready-1602.json (validated before any mutation)",
+    "harness": "apps/extension/scripts/global-tokens-journey.mjs (phases insert|frontend, subcommand compare)"
+  },
+  "preflight": {
+    "keyedSnapshotVsBaseline": "claude-pre-insert-1 vs resume-before: 0 differences (posts, metas by key, Elementor options)",
+    "b135": { "roots": 0, "dirty": false, "status": "draft" },
+    "bGlobals": { "classes": ["g-2ba113f wmf1-g0412-card", "g-263313c DUP_wmf1-g0412-card"], "variables": ["e-gv-bacf386 #B0261E", "e-gv-645a8f2 #1F6F5C"] },
+    "localLibrary": "exactly one row: wmf1-g0412-template (B141), getFilter('source') === 'local'"
+  },
+  "insertion": {
+    "path": "GUI: preview 'Add Template' → Templates tab (Site templates/local) → row Insert → native 'Choose how to apply styles' dialog (default match_site) → real click 'Keep the template styles' + 'Add the template's classes and variables' checked → Insert",
+    "why_dialog": "sources/local.php get_data() re-attaches global_classes/global_variables snapshots for templates already in the library, so library insertion always runs process_global_styles",
+    "mode": "keep_create",
+    "importWithoutEnablingShown": false,
+    "finalRun": "test-results/globals/insert-1796401259397",
+    "tree": { "shape": "e-flexbox,e-heading,e-paragraph,e-button", "root": "60632476", "globalClassRef": "g-62dbf9b", "localRefsResolve": true },
+    "newClass": { "id": "g-62dbf9b", "label": "DUP_wmf1-g0412-card7", "backgroundRef": "e-gv-409c867", "contexts": ["frontend", "preview"] },
+    "newVariable": { "id": "e-gv-409c867", "label": "DUP_wmf1-g0412-color7", "value": "#1F6F5C" },
+    "preexistingGlobalsByteEqual": "control g-2ba113f/e-gv-bacf386, imported g-263313c/e-gv-645a8f2 and all earlier attempt sets: styles(frontend+preview)+variables identical before/after insert and after save",
+    "editorPreviewBeforeReload": { "green": false, "classRule": false, "variableCustomProperty": "#1F6F5C", "finding": "session preview does not receive CSS for a global class created mid-session by process_global_styles; correct after reload" }
+  },
+  "undoRedo": {
+    "undo": "Ctrl+Z (real key, focus on non-input) removed the root; site globals persisted (9 classes / 9 variables before and after undo), as expected: globals live outside document history",
+    "redo": "Ctrl+Shift+Z restored same element IDs, same shape, same global class ref and variable refs; local style IDs regenerated (e-<element>-<random>) — equal modulo local style IDs, every local ref resolves",
+    "focusNote": "native undo/redo shortcuts exclude inputs; after undo the Elements panel focuses its search input, so a neutral click is required before redo"
+  },
+  "saveReopen": {
+    "save": "real click on native Publish (B135 only); dialog 'Hurray! Your Page is live.'",
+    "reopen": { "status": "publish", "roots": 1, "dirty": false, "textEqual": true, "semanticEqual": true },
+    "editorPreviewAfterReopen": "rgb(31, 111, 92)",
+    "globalCountsAfterSave": { "classes": 9, "variables": 9 }
+  },
+  "anonymousFrontend": {
+    "method": "separate browser context (no editor cookies), HTTPS and opposite lab origin blocked, cache disabled, widths 1440/768/390",
+    "b135": { "root": "60632476", "background": "rgba(0, 0, 0, 0) at all widths", "padding": "24px", "classAttr": "DUP_wmf1-g0412-card7 present", "classRule": true, "variableDefined": false, "ok": false },
+    "b134_control": { "background": "rgb(176, 38, 30) at all widths", "ok": true },
+    "a66_source": { "background": "rgb(31, 111, 92) at all widths", "ok": true },
+    "noAdminBar_noLoginCookie_noOverflow_noPanel": true,
+    "rerun": "frontend phase re-run read-only twice (test-results/globals/frontend-1796401362246): same result"
+  },
+  "rootCause": {
+    "observed": "uploads/elementor/css/post-4.css (kit CSS, carrier of :root variables) last generated 12:18:50, contains --wmf1-g0412-color but no DUP_* variable",
+    "code": "modules/variables/classes/rest-api.php calls Plugin::$instance->files_manager->clear_cache() on create/update/delete/restore/batch; modules/variables/utils/template-library-variables-snapshot-builder.php save_data() (lines 171-194) only calls $repository->save() — no CSS cache invalidation",
+    "consequence": "variables created by template import/insert (keep_create) are not available on the frontend until some other action clears Elementor's CSS cache; editor works because it prints variables dynamically",
+    "notDone": "no Regenerate CSS, no cache clear, no SQL — a site-wide action in B is outside this authorization; needs coordination decision"
+  },
+  "manifest": {
+    "site": "b",
+    "rule": "own labels only; none deleted; none referenced by any page except card7 by B135",
+    "fromFileImportBefore": [{ "class": "g-263313c DUP_wmf1-g0412-card", "variable": "e-gv-645a8f2 DUP_wmf1-g0412-color" }],
+    "fromLibraryInsert": [
+      { "attempt": 1, "class": "g-28053e4 DUP_wmf1-g0412-card1", "variable": "e-gv-c695036 DUP_wmf1-g0412-color1", "aborted": "harness label regex too strict (server appends numeric suffix)" },
+      { "attempt": 2, "class": "g-3fdb821 DUP_wmf1-g0412-card2", "variable": "e-gv-d4c98ec DUP_wmf1-g0412-color2", "aborted": "harness gated on session preview color" },
+      { "attempt": 3, "class": "g-7293f32 DUP_wmf1-g0412-card3", "variable": "e-gv-5da644a DUP_wmf1-g0412-color3", "aborted": "neutral click target hidden under V4 editing panel" },
+      { "attempt": 4, "class": "g-7e95f8f DUP_wmf1-g0412-card4", "variable": "e-gv-67c5c5a DUP_wmf1-g0412-color4", "aborted": "redo key swallowed by focused search input" },
+      { "attempt": 5, "class": "g-53c2258 DUP_wmf1-g0412-card5", "variable": "e-gv-58442a4 DUP_wmf1-g0412-color5", "aborted": "redo compared raw local style IDs" },
+      { "attempt": 6, "class": "g-40b546d DUP_wmf1-g0412-card6", "variable": "e-gv-1f26ec2 DUP_wmf1-g0412-color6", "aborted": "same as attempt 5 (diagnosed from saved trees)" },
+      { "attempt": 7, "class": "g-62dbf9b DUP_wmf1-g0412-card7", "variable": "e-gv-409c867 DUP_wmf1-g0412-color7", "aborted": false, "usedBy": "B135" }
+    ],
+    "classPosts": "b:143..b:149 (e_global_class)",
+    "abortedAttemptsDidNotSave": "B135 unchanged by key after attempt 1; attempts 1-6 closed the browser before save (no autosave observed)"
+  },
+  "preservation": {
+    "final": "claude-after-insert-final-1 vs resume-before and vs claude-pre-insert-1",
+    "siteA": "0 differences",
+    "siteB": {
+      "allowed": "b:135 status draft→publish, content and Elementor metas",
+      "globalStore": "b:4 kit metas _elementor_global_classes_{labels,order,order_preview,post_ids}, _elementor_global_variables — semantic readback proved preexisting IDs identical",
+      "added": "b:143..b:149 e_global_class (own, manifest)",
+      "housekeeping": "b:141 _elementor_migrations_state_d2a1 (native get_data on library insert); options _elementor_free_to_pro_upsell, _elementor_v4_promotions, elementor_pro_setup_panel_promotion_assets_data",
+      "derived": "options elementor_atomic_cache_validity__local/__global, _elementor_design_system_sync_css_meta",
+      "changed": "none",
+      "removed": "none"
+    },
+    "notClaimed": "not all bytes are equal: derived caches and housekeeping changed as listed"
+  },
+  "independenceProbe": "NOT executed: gated on a positive frontend; variable A e-gv-7c25e70 untouched (#1F6F5C)",
+  "cleanup": {
+    "browsers": "every run closed its isolated browser in finally; 0 lab chrome processes after each run",
+    "profiles": "temporary profile dirs remain under apps/extension/test-results/globals/*/profile (ignored); deletion was blocked by the session's permission classifier — operator should remove them"
+  }
+}
