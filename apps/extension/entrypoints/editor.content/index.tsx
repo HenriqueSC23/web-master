@@ -19,7 +19,14 @@ export default defineContentScript({
 
     const bridge = createBridgeClient(window);
     // Canal privilegiado separado da ponte postMessage: só runtime.sendMessage ao worker.
-    const native = createNativeClient({ postId: page.postId, send: message => browser.runtime.sendMessage(message) });
+    const native = createNativeClient({
+      postId: page.postId,
+      send: message => browser.runtime.sendMessage(message),
+      // Chamado somente de dentro do clique confiável em "Copiar captura", sem await anterior.
+      // Sem permissão clipboardWrite: usa a ativação do próprio gesto no documento focado.
+      writeClipboard: text => navigator.clipboard.writeText(text),
+      pageOrigin: window.location.origin,
+    });
     const ui = await createShadowRootUi<Root>(ctx, {
       name: 'webmaster-panel',
       position: 'inline',

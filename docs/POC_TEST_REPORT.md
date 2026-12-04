@@ -148,7 +148,7 @@ Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste
 | --- | --- | --- | --- |
 | T01 | F01 | Parcial — não aprovado | Evidência da Extensão: painel 4/4 em Chrome/Edge e A/B; ausente no admin fora do editor e iframe de preview. Não homologa capacidades de escrita, outras origens ou todo o caso. QA só inspecionou os artefatos. |
 | T02 | F01 | Parcial — não aprovado | Painel 4/4 com foco, Tab/Shift+Tab, Escape, restauração, fechamento/reabertura e cleanup. Q09 passou em unidade independente. Faltam acessibilidade completa, todos os painéis/editor states, UI visível e reload/update; não se atribuiu causa a cada medição antiga. |
-| T03 | F01 | Não executado — bloqueado | Sites A/B; clipboard nativo, árvore e referências reais após colar. |
+| T03 | F01 | Parcial — não aprovado integralmente | Clipboard real do navegador A9/B59 em4/4 Chrome/Edge e dois sentidos; digest/modelo/IDs/save conferidos. Subconjunto sem mídia/globals; redo nativo colide estilos; OS/humano/Pro oficial pendentes. |
 | T04 | F01 | Parcial — não aprovado | Fixture sintética nativa inserida pelo botão, raiz e contêiner explícito, readback/duplo clique/cópias distintas em 4/4 Chrome/Edge × A/B. Subconjunto restrito e Pro oficial pendente; não homologa pacotes gerais. |
 | T05 | F01 | Parcial — não aprovado | Texto do CTA da hero editado nativamente no lote 7. Gap/tipografia pelos controles e editabilidade completa após transporte continuam pendentes. |
 | T06 | F02/F05 | Não executado — bloqueado | Globals de A/B inventariados; colisão, mapa e valores preexistentes preservados. |
@@ -166,7 +166,7 @@ Estados e ações são os do [plano de PoC](PROOF_OF_CONCEPT.md#7-casos-de-teste
 | T18 | Casos anteriores | Parcial — não aprovado | Painel e piloto F01 em Chrome 158.0.8127.89/Edge 158.0.4370.45 × Free/PRO Elements 4.4.2, 4/4. Hero, Pro oficial, UI visível e demais jornadas não homologados. |
 | T19 | Biblioteca de fixtures | Não executado — bloqueado | UI real, screenshots leves e preview Elementor interativo sob demanda identificado. |
 
-Contagem consolidada: **0 passou integralmente, 0 falhou integralmente, 13 parciais/não aprovados, 6 não executados/bloqueados, 0 não aplicáveis**. Falhas unitárias abertas não equivalem a um caso de editor integralmente executado. F01–F06 são identificadores do plano; F01 sintética nativa existe no lote 8, sem homologar toda a biblioteca ou F05. O gate F1 continua aberto; não há evidência para solicitar aprovação de F2.
+Contagem consolidada: **0 passou integralmente, 0 falhou integralmente, 14 parciais/não aprovados, 5 não executados/bloqueados, 0 não aplicáveis**. Falhas unitárias abertas não equivalem a um caso de editor integralmente executado. F01–F06 são identificadores do plano; F01 sintética nativa existe no lote 8, sem homologar toda a biblioteca ou F05. O gate F1 continua aberto; não há evidência para solicitar aprovação de F2.
 
 ## Evidências e comandos executados
 
@@ -488,3 +488,18 @@ T03/clipboard, mídia/fontes, globals, T05 de gap/tipografia, acessibilidade com
 ### Retorno do responsável após atualização local
 
 Em 2026-12-03, após as orientações de recarregar a extensão/aba e testar a página B69, o responsável informou: “fiz o teste e funcionou”. Registro de teste manual relatado pelo usuário sobre a entrega `92defa8`/`0a0fcbf`; não é uma nova execução automatizada da coordenação. Não foram detalhadas as ações exercitadas, a versão do navegador ou todas as etapas de captura/undo/save; esses itens não são presumidos a partir da confirmação. A matriz técnica e seus limites continuam os do lote 8. F1 permanece aberta; próxima unidade proposta: clipboard entre sites de laboratório.
+
+
+## Lote 9 — clipboard entre laboratórios
+
+2026-12-03/04. Claude Pro implementou e realizou duas revisões de snapshots imutáveis; correções completadas pela coordenação após limite100% do Claude, sob exceção vigente. As revisões são estáticas e intermediárias, não QA independente da build final inteira. [Método, comandos e limites](../apps/extension/CLIPBOARD.md); [matriz final](../apps/extension/evidence/clipboard-2026-12-03.json).
+
+Estado: transporte nativo F01 aprovado no recorte headless, T03/T11 continuam parciais na matriz geral. Chrome/Edge158 × A9→B59/B59→A9, quatro jornadas da mesma build. Não houve ClipboardRead/Write nem permissão nova; clipboard nativo do browser, teclado/cliques CDP reais, contador Windows inalterado. Modelos sintéticos, AJAX nativo import_from_json observado e nenhuma requisição à origem após portabilidade. Não escrever _elementor_data nem substituir por DOM/HTML.
+
+Redo de duas colagens pelo diálogo falhou em independência dos estilos em4/4, também no controle com Copy nativo. Não atribuir cada boolean true do harness a requisito integralmente aprovado: a jornada mede, registra e desfaz esse estado antes de salvar. A via assistida, separada, passou duas colagens do mesmo texto e undo×2/redo×2 com IDs/estilos únicos, preexistentes intactos, sem wrapper no contêiner explícito. Salvamento/reabertura semântica, título editável isolado e frontend anônimo sem extensão observados. Rede externa não bloqueada (Google Fonts do tema).
+
+Achados resolvidos: dependência is-paste-enabled sem rebuild modelada no fake-editor e comprovada no lab; rebuild no subconjunto de raiz contêiner; Ctrl+V com localStorage nativo primado por Copy real e seleção ativa não escreveu; baseline não sobrevive a escritas próprias; UI diz estrutura e comparação manual de digest, sem atribuir origem; leitura transitória mantém base sem desbloquear incerteza de escrita; discriminantes por operação e códigos de tamanho/IDs distintos. URLs REST exatas observadas na instalação; clipboard limitado a127.0.0.1/A9/B59. isWellFormed desde111 foi verificado pela QA e não exigiu mudança de mínimo.
+
+Unitários da extensão352, contratos123, importador92:567 aprovados/2 skips de symlink Windows. QA9 normais; typechecks e build/gate aprovados. Mesma build na integração e na matriz final. Smoke4/4 com Tab/Shift+Tab/saída não modal, Escape/foco, 1440/768/390, contraste/reduced-motion e cleanup. Quatro Python de backup históricos, não repetidos; lockfile/deps inalterados.
+
+Falhas intermediárias preservadas: lookup tab/page, controles fora do scroll, foco/intervalo entre undo, conteúdo editável rico, dependência do paste assistido, limite fixo de Tabs do smoke, regex do digest após corrigir texto e destino selecionado após paste. A repetição final corrigiu o harness usando entrada real, sem fabricar clipboard/storage para aprovar. Novas leituras/provas não certificam conversão universal, Pro oficial, mídia/fonts/globals, T05 completo ou privacidade universal. Oito recursos protegidos permaneceram iguais; snapshot privado renovado, restore não ensaiado. F1 aberta.

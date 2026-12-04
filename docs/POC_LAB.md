@@ -136,3 +136,10 @@ Páginas próprias registradas para o piloto: A8/A9/A10 e B57/B58/B59/B69/B70. B
 [Guia do piloto](../apps/extension/NATIVE_INSERTION.md) e [evidência](../apps/extension/evidence/native-insertion-2026-12-03.json). Página manual recomendada: http://127.0.0.1:8087/wp-admin/post.php?post=69&action=elementor . Recarregar extensão e aba antes do teste; somente `scripting` e hosts locais no manifesto. O botão insere/captura sem autosave; o harness salva páginas próprias por Publish nativo. A/B usam perfis temporários separados. Provider B é PRO Elements, não Pro oficial.
 
 Comparação privada antes/depois: quatro recursos protegidos permaneceram iguais — A5 post JSON, B5/B25 `_elementor_data` somente lido, B32 meta de fonte excluindo locks. Isso não é comparação completa de todos os bytes dos volumes. Hero25 e fontes32 não foram alterados; assets/clientes não foram usados na fixture. Relatos brutos estão ignorados nos worktrees da frente e coordenação. As limitações gerais descritas nos lotes anteriores são históricas; novos recortes de navegador estão registrados por data.
+
+
+## Fechamento do clipboard — 2026-12-04
+
+Mutações só em A9/B59, raízes sintéticas anexadas sem limpar anteriores. Snapshot20261204T020638924104Z, quatro artefatos completos/serviços recuperados; restore não ensaiado. Oito recursos antes/depois iguais: A5 post JSON, B5/B25 árvores, B32 metadados de fontes sem locks e A8/A10/B69/B70 árvores. Não equivale a comparar todos os bytes dos volumes.
+
+Browser headless Chrome/Edge, clipboard próprio entre abas do mesmo processo, sem alterar contador Windows nem ler seu conteúdo. Nenhuma nova permissão. Native dialog redo colidiu estilos e o estado foi desfeito antes do save; assistido preservou estilos/IDs após duas colagens e undo/redo. [Guia](../apps/extension/CLIPBOARD.md) e [evidência](../apps/extension/evidence/clipboard-2026-12-03.json). Modelos, perfis e logs brutos continuam ignorados. Usar127.0.0.1 nas portas8086/8087, páginas9/59; aliases localhost não homologados para clipboard. Sem novos plugins, redes, serviços, clientes ou VPS.

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import type { BridgeResult } from '../bridge-client';
-import type { CaptureValue, ClientFailure, ClientResult, InspectValue, InsertValue, NativeClient } from '../native/client';
+import type { BaselineValue, CaptureValue, ClientFailure, ClientResult, ClipboardValue, CopyValue, InspectValue, InsertValue, NativeClient, PasteValue, VerifyValue } from '../native/client';
 import { FIXTURE_LABELS } from '../native/fixtures';
 import { OBSERVED_GLOBALS, OBSERVED_MEMBERS, OBSERVED_VERSIONS, type Observation, type ObservedVersion } from '../protocol';
 
@@ -12,6 +12,8 @@ export interface PanelProps {
   native?: NativeClient;
   /** Somente testes. Produção usa `event.nativeEvent.isTrusted`, que a página não forja. */
   isTrustedGesture?: (event: MouseEvent<HTMLButtonElement>) => boolean;
+  /** Somente testes. Produção usa `event.nativeEvent.isTrusted` do evento `paste`. */
+  isTrustedPaste?: (event: ClipboardEvent<HTMLInputElement>) => boolean;
 }
 
 type DiagnosisState = { phase: 'idle' } | { phase: 'running' } | { phase: 'done'; result: BridgeResult };
@@ -52,6 +54,13 @@ export const NATIVE_FAILURE_TEXT: Record<ClientFailure, string> = {
   selection: 'Selecione exatamente um elemento no editor.',
   'too-large': 'Recusado: a seleção excede os limites de captura.',
   exception: 'Falhou: erro inesperado no editor.',
+  'clipboard-write': 'Falhou: o navegador não permitiu escrever na área de transferência. Clique de novo em Copiar captura com a aba em foco.',
+  'clipboard-invalid': 'Recusado: o conteúdo colado não é um elemento Elementor suportado nesta versão (uma raiz Atomic com título, parágrafo, botão e estilos locais; sem imagem, fonte, classe global, link ou CSS).',
+  'no-paste': 'Cole primeiro um conteúdo válido no campo de colagem.',
+  'no-baseline': 'Use Preparar conferência antes de colar pelo Elementor. Inserir ou colar pelo WebMaster descarta a preparação.',
+  'copy-unavailable': 'Cópia entre sites indisponível: a URL REST desta página não é a instalada no laboratório (abra o editor por http://127.0.0.1:porta). A captura continua disponível para reinserir.',
+  'not-pasted': 'Nada colado desde a preparação. Cole pelo Elementor (Paste from other site) e confira de novo.',
+  diverged: 'Divergente: o documento mudou de forma diferente de uma única colagem (outra alteração, colagem dupla ou estilos repetidos). Confira no Elementor; nada foi desfeito.',
 };
 
 function failureText(result: Extract<ClientResult<unknown>, { ok: false }>): string {
@@ -109,7 +118,33 @@ function insertText(value: InsertValue): string {
 
 function captureText(value: CaptureValue): string {
   const omitted = value.omitted.length ? ` Descartado do editor: ${value.omitted.join(', ')}.` : '';
-  return `Capturado: ${value.elementCount} elementos (${value.types.join(', ')}). Fica só nesta aba, sem envio.${omitted}`;
+  const copy = value.copyable ? '' : ' Cópia entre sites indisponível neste endereço (use http://127.0.0.1:porta).';
+  return `Capturado: ${value.elementCount} elementos (${value.types.join(', ')}). Impressão do conteúdo: ${value.digest}. Fica só nesta aba, sem envio.${copy}${omitted}`;
+}
+
+function copyText(value: CopyValue): string {
+  return `O navegador aceitou a cópia: ${value.elementCount} elementos de ${value.sourceOrigin} (${value.bytes} bytes). Impressão do conteúdo: ${value.digest}. Cole no outro site e confira.`;
+}
+
+function baselineText(value: BaselineValue): string {
+  return `Pronto para conferir (${value.elementCount} elementos no documento). Agora cole pelo Elementor: botão direito na área de adicionar seção, Paste from other site, Ctrl+V. Inserir ou colar pelo WebMaster descarta esta preparação.`;
+}
+
+function verifyText(value: VerifyValue): string {
+  const where = value.parent === 'document' ? 'no documento' : `no contêiner ${value.parent}`;
+  const omitted = value.omitted.length ? ` Descartado do editor: ${value.omitted.join(', ')}.` : '';
+  return `Estrutura conferida: uma raiz nova ${value.rootId} ${where}, posição ${value.index}; ${value.elementCount} elementos (${value.types.join(', ')}) e ${value.styleCount} estilos locais com IDs novos; irmãos preservados. O WebMaster não identifica qual ação criou essa raiz. Conteúdo: compare a impressão ${value.digest} com a mostrada na cópia. Nada foi salvo.${omitted}`;
+}
+
+function clipboardText(value: ClipboardValue): string {
+  const where = value.otherSite ? 'outro site' : 'este site';
+  const omitted = value.omitted.length ? ` Descartado do editor: ${value.omitted.join(', ')}.` : '';
+  return `Conteúdo válido: ${value.elementCount} elementos (${value.types.join(', ')}) de ${value.sourceOrigin} (${where}). Leia o destino e use Colar no destino.${omitted}`;
+}
+
+function pasteText(value: PasteValue): string {
+  const via = value.crossSite ? ' A origem difere da URL REST deste site; nesse caso o comando nativo usa a importação import_from_json (chamada não observada pelo WebMaster).' : '';
+  return `Colado e conferido no modelo: raiz ${value.rootId}, posição ${value.index}, ${value.elementIds.length} elementos com IDs novos e ${value.styleIds.length} estilos locais remapeados.${via} Nada foi salvo; use Publicar/Atualizar do Elementor.`;
 }
 
 function Status<T>({ id, op, ok }: { id: string; op: Op<T>; ok: (v: T) => string }) {
@@ -121,12 +156,17 @@ function Status<T>({ id, op, ok }: { id: string; op: Op<T>; ok: (v: T) => string
   );
 }
 
-export function Panel({ postId, onClose, diagnose, native, isTrustedGesture }: PanelProps) {
+export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isTrustedPaste }: PanelProps) {
   const rootRef = useRef<HTMLElement>(null);
   const [state, setState] = useState<DiagnosisState>({ phase: 'idle' });
   const [inspectOp, setInspectOp] = useState<Op<InspectValue>>({ phase: 'idle' });
   const [insertOp, setInsertOp] = useState<Op<InsertValue>>({ phase: 'idle' });
   const [captureOp, setCaptureOp] = useState<Op<CaptureValue>>({ phase: 'idle' });
+  const [copyOp, setCopyOp] = useState<Op<CopyValue>>({ phase: 'idle' });
+  const [clipboardOp, setClipboardOp] = useState<Op<ClipboardValue>>({ phase: 'idle' });
+  const [pasteOp, setPasteOp] = useState<Op<PasteValue>>({ phase: 'idle' });
+  const [baselineOp, setBaselineOp] = useState<Op<BaselineValue>>({ phase: 'idle' });
+  const [verifyOp, setVerifyOp] = useState<Op<VerifyValue>>({ phase: 'idle' });
   const [, setVersion] = useState(0);
   const mounted = useRef(true);
   const trusted = (event: MouseEvent<HTMLButtonElement>) =>
@@ -160,6 +200,30 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture }: P
     };
   }
 
+  // Somente evento `paste` real (Ctrl+V/menu de contexto no campo). Não lê o clipboard por API
+  // nem fora de gesto; o texto é validado no mundo isolado antes de qualquer envio ao worker.
+  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    event.preventDefault();
+    event.nativeEvent.stopPropagation();
+    if (!native) return;
+    const isTrusted = isTrustedPaste ? isTrustedPaste(event) : event.nativeEvent.isTrusted === true;
+    let text: unknown = undefined;
+    if (isTrusted) {
+      const data = event.clipboardData;
+      text = data && Array.from(data.types ?? []).includes('text/plain') ? data.getData('text/plain') : undefined;
+    }
+    const result = native.acceptPaste(text, isTrusted);
+    setClipboardOp({ phase: 'done', result });
+    setPasteOp({ phase: 'idle' });
+    setVersion(v => v + 1);
+  };
+
+  // Escrita do WebMaster invalida a preparação no cliente; o status antigo não pode sugerir o contrário.
+  const clearVerify = () => {
+    setBaselineOp({ phase: 'idle' });
+    setVerifyOp({ phase: 'idle' });
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -167,9 +231,11 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture }: P
     }
   };
 
-  const running = [inspectOp, insertOp, captureOp].some(op => op.phase === 'running');
+  const running = [inspectOp, insertOp, captureOp, pasteOp, baselineOp, verifyOp].some(op => op.phase === 'running');
   const canInsert = !!native && native.hasPrepared() && !running;
   const canReinsert = canInsert && native!.hasCapture();
+  const canCopy = !!native && native.canCopy() && !running && copyOp.phase !== 'running';
+  const canPaste = canInsert && native!.hasPaste();
 
   return (
     <section
@@ -232,7 +298,7 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture }: P
                 className="wm-button"
                 disabled={!canInsert}
                 aria-describedby="wm-insert-status"
-                onClick={runner(setInsertOp, t => native.insert({ kind: 'fixture', fixtureId: 'f01' }, t))}
+                onClick={runner(setInsertOp, t => native.insert({ kind: 'fixture', fixtureId: 'f01' }, t), clearVerify)}
               >
                 Inserir F01
               </button>
@@ -260,12 +326,85 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture }: P
                 className="wm-button"
                 disabled={!canReinsert}
                 aria-describedby="wm-insert-status"
-                onClick={runner(setInsertOp, t => native.insert({ kind: 'capture' }, t))}
+                onClick={runner(setInsertOp, t => native.insert({ kind: 'capture' }, t), clearVerify)}
               >
                 Reinserir captura
               </button>
             </div>
             <Status id="wm-capture-status" op={captureOp} ok={captureText} />
+
+            <h3>Copiar e colar entre sites</h3>
+            <p>
+              Copiar captura grava o elemento capturado como conteúdo Elementor, com a URL REST deste site, na
+              área de transferência. No outro site, use Preparar conferência, cole pelo próprio Elementor (botão
+              direito na área de adicionar seção, Paste from other site, Ctrl+V) e use Conferir colagem. O
+              WebMaster não lê a área de transferência nessa colagem.
+            </p>
+            <p>
+              No Elementor 4.4.2, refazer duas colagens nativas pode compartilhar os estilos entre as cópias.
+              A conferência não impede essa alteração; revise o resultado antes de salvar.
+            </p>
+            <button
+              type="button"
+              className="wm-button"
+              disabled={!canCopy}
+              aria-describedby="wm-copy-status"
+              onClick={runner(setCopyOp, t => native.copyCapture(t))}
+            >
+              Copiar captura
+            </button>
+            <Status id="wm-copy-status" op={copyOp} ok={copyText} />
+            <div className="wm-row">
+              <button
+                type="button"
+                className="wm-button"
+                disabled={running}
+                aria-describedby="wm-baseline-status"
+                onClick={runner(setBaselineOp, t => native.prepareVerify(t), () => setVerifyOp({ phase: 'idle' }))}
+              >
+                Preparar conferência
+              </button>
+              <button
+                type="button"
+                className="wm-button"
+                disabled={running || !native.hasBaseline()}
+                aria-describedby="wm-verify-status"
+                onClick={runner(setVerifyOp, t => native.verifyPaste(t))}
+              >
+                Conferir colagem
+              </button>
+            </div>
+            <Status id="wm-baseline-status" op={baselineOp} ok={baselineText} />
+            <Status id="wm-verify-status" op={verifyOp} ok={verifyText} />
+
+            <h3>Colagem assistida (alternativa)</h3>
+            <p>
+              Alternativa à colagem do Elementor: o WebMaster valida o texto colado neste campo e chama a colagem
+              nativa no destino lido. Não é a colagem pelo diálogo do Elementor.
+            </p>
+            <label className="wm-label" htmlFor="wm-paste-input">Campo de colagem (Ctrl+V)</label>
+            <input
+              id="wm-paste-input"
+              className="wm-input"
+              type="text"
+              value=""
+              onChange={() => {}}
+              onPaste={onPaste}
+              autoComplete="off"
+              spellCheck={false}
+              aria-describedby="wm-clipboard-status"
+            />
+            <Status id="wm-clipboard-status" op={clipboardOp} ok={clipboardText} />
+            <button
+              type="button"
+              className="wm-button"
+              disabled={!canPaste}
+              aria-describedby="wm-paste-status"
+              onClick={runner(setPasteOp, t => native.paste(t), clearVerify)}
+            >
+              Colar no destino
+            </button>
+            <Status id="wm-paste-status" op={pasteOp} ok={pasteText} />
           </>
         ) : (
           <p>As operações de componentes não estão disponíveis nesta página.</p>
