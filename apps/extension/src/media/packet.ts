@@ -4,7 +4,7 @@ import { sanitizeAtomicTree, normalizeTree, withFreshLocalStyleIds, type AtomicE
 export type MediaTree = Omit<AtomicElement, 'widgetType' | 'elements'> & { widgetType?: string; elements: MediaTree[] };
 export interface MediaSelection { tree: MediaTree; imageElementId: string; attachmentId: number; elementCount: number; omitted: string[] }
 const exact = (v: any, keys: string[]) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v,k));
-export function imageValue(id: number) { return { $$type: 'image', value: { src: { $$type: 'image-src', value: { id: { $$type: 'image-attachment-id', value: id }, url: null } }, size: { $$type: 'string', value: 'full' } } }; }
+export function imageValue(id: number) { if (!Number.isSafeInteger(id) || id < 1) throw new Error('attachment-id'); return { $$type: 'image', value: { src: { $$type: 'image-src', value: { id: { $$type: 'image-attachment-id', value: id }, url: null } }, size: { $$type: 'string', value: 'full' } } }; }
 function imageId(v: any): number | null {
  if (!exact(v,['$$type','value']) || v.$$type!=='image' || !exact(v.value,['src','size'])) return null;
  const {src,size}=v.value;
@@ -47,8 +47,10 @@ export function rewriteMedia(tree:MediaTree,attachmentId:number):MediaTree {
 }
 export function freshMediaStyles(tree:MediaTree,random:(n:number)=>string):MediaTree {
  const old=sanitizeMediaTree(tree);if(!old)throw new Error('media-tree');
- const p=withFreshLocalStyleIds(projectMedia(tree),random);
+ let draws=0;
+ const guardedRandom=(n:number)=>{if(++draws>512)throw new Error('style-random');const value=random(n);if(!new RegExp(`^[a-f0-9]{${n}}$`).test(value))throw new Error('style-random');return value;};
+ const p=withFreshLocalStyleIds(projectMedia(tree),guardedRandom);
  const walk=(e:AtomicElement):MediaTree=>({...e,...(e.id===old.imageElementId?{widgetType:'e-image',settings:{...e.settings,image:imageValue(old.attachmentId)}}:{}),elements:e.elements.map(walk)});
- const out=walk(p);const finish=(e:any)=>{if(e.widgetType==='e-image')delete e.settings.paragraph;e.elements.forEach(finish);};finish(out);return out;
+ const out=walk(p);const finish=(e:any)=>{if(e.widgetType==='e-image')delete e.settings.paragraph;e.elements.forEach(finish);};finish(out);const checked=sanitizeMediaTree(out);if(!checked)throw new Error('style-collision');return checked.tree;
 }
 export function mediaShape(tree:MediaTree):string{return normalizeTree(projectMedia(tree));}
