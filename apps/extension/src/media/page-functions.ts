@@ -70,7 +70,7 @@ export async function uploadMediaInPage(input: { postId: number; base64: string;
       return belongs && ['e-flexbox', 'e-div-block'].includes(t?.model?.get('elType')) ? t : null;
     };
     const originalTarget = resolveTarget(); if (!originalTarget) return { ok: false, code: 'target', started: false };
-    const current = () => w.location.href === href && el.documents.getCurrent() === doc && doc.id === input.postId && resolveTarget() === originalTarget;
+    const current = () => w.location.href === href && el.documents.getCurrent() === doc && doc.id === input.postId && resolveTarget() === originalTarget && new URL(w.wp?.ajax?.settings?.url, href).href === u.origin + '/wp-admin/admin-ajax.php';
     const queueBusy = () => w.wp.Uploader.queue?.models?.some((m: any) => m.get('uploading')) === true;
     if (queueBusy()) return { ok: false, code: 'busy', started: false };
     const text = atob(input.base64); if (!text.length || text.length > 65536) return { ok: false, code: 'rejected', started: false };
