@@ -1,6 +1,6 @@
 # Transporte de PNG — checkpoint experimental, 2026-12-04
 
-Estado: **desativado** em `src/media/feature.ts`. Não integra uma entrega homologada. Não habilitar até uma jornada real completa e revisão de segurança. Não houve push nem merge por esta frente.
+Estado deste worktree especializado: gate desativado em `src/media/feature.ts`; a coordenação decide a ativação na integração. O transporte PNG passou duas jornadas completas A→B em Chrome e Edge nesta retomada. A Fase1 e a matriz completa de mídia permanecem abertas. Não houve push nem merge por esta frente.
 
 ## Código preparado
 
@@ -29,3 +29,23 @@ Relatório privado da tentativa: `test-results/media-smoke/report.json`, ignorad
 4. Conferir teclado/foco/semântica/reduced-motion/largura estreita; depois ampliar matriz Edge e B→A. Não homologado em Pro oficial.
 
 O harness `scripts/media-smoke.mjs` registra esta tentativa específica e usa A52/B111/A53. É diagnóstico desta preparação, não uma jornada portátil/idempotente. Recusa executar com a feature desativada; para retomada, preparar uma nova operação revisada e não repetir cegamente o estado anterior. Não escreve `_elementor_data` diretamente.
+
+
+## Retomada com prova real — 2026-12-04
+
+Snapshot renovado da coordenação:20261204T041213797252Z, quatro artefatos, doze recursos anteriores protegidos. O marcador anterior não foi reutilizado. Builds experimentais ficaram somente na cópia ignorada test-results/media-enabled-source; o gate deste worktree não foi alterado.
+
+Causa do upload: a chamada addFile precisava ocorrer depois do postinit nativo; além disso plupload.js instalado, linhas1275–1282, força resize.enabled=true para qualquer opção resize na inicialização, inclusive false. Isso recomprimia PNG RGB como RGBA. A correção usa setOption('resize',{enabled:false}) depois do init e confere getOption antes do envio. O SHA final continua exato, sem substituir igualdade de bytes por igualdade visual. Endpoint de mídia fica fixo em async-upload.php local; o endpoint de metadados wp.ajax.settings.url é revalidado antes e depois dos awaits, e nenhum nonce/config é devolvido.
+
+Uma primeira tentativa desta retomada criou B112 (197bytes recomprimidos) e foi recusada corretamente antes de inserir. B112 ficou órfã própria identificada. Outra criou B113 (1791bytes exatos) e inseriu pelo painel, mas o harness fechou antes do save ao medir uma cor durante a transição nativa de destaque; B113 permanece órfã própria. A medição posterior espera a transição estabilizar. Não foram apagadas ou reutilizadas as mídias dessas tentativas; cada operação seguinte exigiu reconciliação explícita dos attachments/arquivos anteriores.
+
+| Jornada real | Resultado | Mídia persistida | Evidência privada ignorada |
+| --- | --- | --- | --- |
+| Chrome158.0.8127.108 A52→B111 | Passou captura/painel/upload nativo/importação/leitura/salvar/reabrir/frontend | B114, raiz e44f18d | test-results/media-chrome-ab-1796358416592/report.json |
+| Edge158.0.4370.45 A52→B111 | Passou o mesmo caminho, preservando a primeira raiz B111 | B118, raiz3db9970 | test-results/media-edge-ab-1796358512911/report.json |
+
+Ambas produziram PNG local 32×32,1791bytes, SHA d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32 igual A53; alt WebMaster PNG de teste. Duplo clique criou somente uma nova raiz por operação; IDs e estilos locais independentes da origem; origem preservada. Estilos computados estáveis (flex/column/gap16px/padding24px/backgroundrgb244,244,242) iguais. Novo contexto anônimo do navegador, sem logged-in/adminbar, extensão removida e origemA bloqueada, mostrou imagem local completa32×32 com o alt. O contexto compartilhado do login não foi chamado de anônimo.
+
+Depois do commit5f6d7f9 integrado por paths do candidato de guardas d3ad575:529 testes da extensão passaram, typecheck passou e build experimental passou; nove testes específicos MAIN incluem init atrasado, timeout sem callback tardio, navegação, alvo inválido, fila ocupada e troca de endpoint após upload. Testes de unidade não substituem as jornadas reais acima.
+
+Estado antes do último teste inverso: A52 conserva uma raiz e A53; B111 contém duas raízes publicadas, referenciando B114/B118. B112/B113 órfãs próprias ficam preservadas para reconciliação. Nada foi apagado e nenhum recurso anterior fora de A52/B111 foi escrito. O teste inverso/histórico em execução será registrado em adendo antes do encerramento.
