@@ -89,6 +89,8 @@ export async function captureGlobalSelectionInPage(input: CaptureGlobalsInput): 
         if (typeof v === 'number') { if (!Number.isFinite(v)) throw 'unsupported'; return; }
         if (typeof v === 'string') { characters += v.length; if (characters > bytes) throw 'too-large'; return; }
         if (typeof v !== 'object' || ancestors.has(v) || (!Array.isArray(v) && !record(v))) throw 'unsupported';
+        // Containers count depth like the worker's assertBoundedJsonValue: the root object is depth 1.
+        if (depth + 1 > maxDepth) throw 'too-large';
         if (Array.isArray(v) && Object.getPrototypeOf(v) !== Array.prototype) throw 'unsupported';
         const keys = Reflect.ownKeys(v);
         if (keys.length > values || (Array.isArray(v) && v.length > values)) throw 'too-large';
@@ -112,7 +114,7 @@ export async function captureGlobalSelectionInPage(input: CaptureGlobalsInput): 
       return text;
     };
     const tree = model.toJSON({ remove: ['defaultEditSettings', 'editSettings', 'htmlCache'] });
-    const treeJson = boundedJson(tree, 64 * 1024, 5_000, 40);
+    const treeJson = boundedJson(tree, 64 * 1024, 4_000, 40);
     const globalIds = new Set<string>();
     const variableIds = new Set<string>();
     const collectVariables = (value: any, used = true): void => {
@@ -132,6 +134,10 @@ export async function captureGlobalSelectionInPage(input: CaptureGlobalsInput): 
       if (Object.hasOwn(value, 'font-family')) throw 'unsupported';
       for (const child of Object.values(value)) collectVariables(child, used);
     };
+    // Bundle refuses every global-* $$type in local styles (used or not); settings are local too.
+    // Neither flatten nor collect them here: refuse early, before any request.
+    const hasGlobalRef = (value: any): boolean => !!value && typeof value === 'object'
+      && ((typeof value.$$type === 'string' && value.$$type.startsWith('global-')) || Object.values(value).some(hasGlobalRef));
     const treeIds = new Set<string>();
     const walkTree = (node: any, depth: number): void => {
       if (depth > 6 || treeIds.size >= 40) throw 'too-large';
@@ -152,28 +158,27 @@ export async function captureGlobalSelectionInPage(input: CaptureGlobalsInput): 
         if (key === 'link' && !(record(value) && value.$$type === 'link' && record(value.value)
           && Object.keys(value.value).length === 1 && value.value.isTargetBlank === null)) throw 'unsupported';
       }
+      if (hasGlobalRef(node.styles) || hasGlobalRef(node.settings)) throw 'unsupported';
       const classes = node.settings.classes;
       if (classes !== undefined) {
-        if (!record(classes) || classes.$$type !== 'classes' || !Array.isArray(classes.value)
-          || classes.value.length > 20) throw 'class-reference';
+        if (!record(classes) || classes.$$type !== 'classes' || !Array.isArray(classes.value)) throw 'class-reference';
+        // Same per-element cap as the bundle: four class references, local + global together.
+        if (classes.value.length > 4) throw 'too-large';
+        if (new Set(classes.value).size !== classes.value.length) throw 'class-reference';
         for (const id of classes.value) {
           if (typeof id !== 'string' || id.length > 80) throw 'class-reference';
           if (id.startsWith('g-')) {
             if (!/^g-[0-9a-f]{7}$/.test(id)) throw 'class-reference';
             globalIds.add(id);
             if (globalIds.size > 10) throw 'too-large';
-          } else {
-            if (!/^e-[a-z0-9-]{1,77}$/.test(id)) throw 'class-reference';
-            if (record(node.styles) && Object.hasOwn(node.styles, id)) collectVariables(node.styles[id]);
-          }
+          } else if (!/^e-[a-z0-9-]{1,77}$/.test(id)) throw 'class-reference';
         }
       }
-      collectVariables(node.settings);
       node.elements.forEach((child: any) => walkTree(child, depth + 1));
     };
     walkTree(tree, 1);
     if (tree.id !== container.id) throw 'selection';
-    // Validate the whole returned tree, but don't fetch variables only mentioned in unused styles.
+    // Validate the whole returned tree (media/font/custom CSS); it carries no variable to fetch.
     collectVariables(tree, false);
 
     const deadline = Date.now() + 8_000;
@@ -182,7 +187,7 @@ export async function captureGlobalSelectionInPage(input: CaptureGlobalsInput): 
       if (w.location.href !== originalHref || el.documents.getCurrent() !== doc || !belongs()
         || doc.editor.isChanged || !Array.isArray(currentSelection) || currentSelection.length !== 1
         || currentSelection[0] !== container || container.model !== model
-        || boundedJson(model.toJSON({ remove: ['defaultEditSettings', 'editSettings', 'htmlCache'] }), 64 * 1024, 5_000, 40) !== treeJson) throw 'navigated';
+        || boundedJson(model.toJSON({ remove: ['defaultEditSettings', 'editSettings', 'htmlCache'] }), 64 * 1024, 4_000, 40) !== treeJson) throw 'navigated';
     };
     const readGlobals = async (kind: 'classes' | 'variables'): Promise<any> => {
       assertContext();
@@ -240,7 +245,7 @@ export async function captureGlobalSelectionInPage(input: CaptureGlobalsInput): 
     }
     const globals = { global_classes: { items, order }, global_variables: { data, watermark: 0, version: 1 } };
     boundedJson(globals, 32 * 1024, 3_000, 40);
-    const bundleJson = boundedJson({ tree, globals }, 80 * 1024, 8_000, 48);
+    const bundleJson = boundedJson({ tree, globals }, 80 * 1024, 5_000, 48);
     assertContext();
     return { ok: true, documentId: input.postId, sourceId: container.id, bundleJson, sourceWatermark };
   } catch (error) {

@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { asSerialized, createFakeEditor } from '../test/fake-editor';
 import f01 from '../native/fixtures/f01.json';
 import { captureGlobalSelectionInPage } from './capture-page';
-import { parseGlobalBundle } from './bundle';
+import { assertBoundedJsonValue, type PayloadLimits } from '@webmaster/contracts';
+import { SUBSET_LIMITS } from '../native/atomic-subset';
+import { BUNDLE_LIMITS, parseGlobalBundle } from './bundle';
+import { SNAPSHOT_LIMITS } from './snapshot';
 
 const g = globalThis as any;
 const capture = asSerialized(captureGlobalSelectionInPage);
@@ -92,25 +95,20 @@ describe('captureGlobalSelectionInPage (serialized MAIN function, not WordPress 
     expect(fake.api).toHaveBeenCalledTimes(1);
   });
 
-  it('collects a color variable from a local style without reading global classes', async () => {
+  it('refuses a variable in a used local style before any request (not supported in this cut)', async () => {
     const fake = setup({ globals: false });
     fake.selected.model.attrs.styles['e-f01root-s1'].variants[0].props.color = { $$type: 'global-color-variable', value: variableId };
-    const result = await capture({ postId: 66 });
-    expect(result.ok).toBe(true);
-    expect(fake.api).toHaveBeenCalledTimes(1);
-    expect(fake.api.mock.calls[0]![0].path).toBe('/elementor/v1/variables/list');
+    expect(await capture({ postId: 66 })).toEqual({ ok: false, code: 'unsupported' });
+    expect(fake.api).not.toHaveBeenCalled();
   });
 
-  it('does not fetch a variable referenced only by an unused local style', async () => {
+  it('refuses a variable even in an unused local style, as the bundle does', async () => {
     const fake = setup({ globals: false });
     fake.selected.model.attrs.styles['e-unused-style'] = {
       ...style('e-unused-style'),
       variants: [{ meta: { breakpoint: 'desktop', state: null }, props: { color: { $$type: 'global-color-variable', value: unusedId } }, custom_css: null }],
     };
-    const result = await capture({ postId: 66 });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(JSON.parse(result.bundleJson).globals.global_variables.data).toEqual({});
+    expect(await capture({ postId: 66 })).toEqual({ ok: false, code: 'unsupported' });
     expect(fake.api).not.toHaveBeenCalled();
   });
 
@@ -339,6 +337,30 @@ describe('captureGlobalSelectionInPage (serialized MAIN function, not WordPress 
 
   // Real artifacts from scripts/global-tokens-capture.mjs stay private/ignored; never committed.
   // WM_GLOBAL_CAPTURE_FILES=<A66.private.json>;<B135.private.json> (path-delimited list).
+  it.skipIf(!process.env.WM_GLOBAL_CAPTURE_FILES)('optionally re-runs the current MAIN function over the real captured shapes (offline)', async () => {
+    // No browser: the real tree is the model, the real class/variable the GET answers. The current
+    // (tightened) rules must still accept them and reproduce the same bundle.
+    for (const file of process.env.WM_GLOBAL_CAPTURE_FILES!.split(';').filter(Boolean)) {
+      const captured = JSON.parse(readFileSync(file, 'utf8'));
+      const real = JSON.parse(captured.bundleJson);
+      const postId = captured.documentId;
+      const fake = createFakeEditor({ postId, href: `http://127.0.0.1:${postId === 66 ? 8086 : 8087}/wp-admin/post.php?post=${postId}&action=elementor` });
+      fake.doc.editor = { isChanged: false };
+      fake.win.top = fake.win;
+      fake.add(structuredClone(real.tree));
+      fake.select(real.tree.id);
+      const [variableKey] = Object.keys(real.globals.global_variables.data);
+      fake.win.wp = { apiFetch: vi.fn(async ({ path }: { path: string }) => path.startsWith('/elementor/v1/global-classes/styles?ids=')
+        ? { data: structuredClone(real.globals.global_classes.items), meta: { order: [...real.globals.global_classes.order] } }
+        : { success: true, data: { variables: { [variableKey!]: structuredClone(real.globals.global_variables.data[variableKey!]) }, watermark: captured.sourceWatermark } }) };
+      g.window = fake.win;
+      const again = await capture({ postId });
+      if (!again.ok) throw Error(again.code);
+      expect(again.sourceId).toBe(captured.sourceId);
+      expect(JSON.parse(again.bundleJson)).toEqual(real);
+    }
+  });
+
   it.skipIf(!process.env.WM_GLOBAL_CAPTURE_FILES)('optionally validates the real captured bundles without committing their bytes', () => {
     const files = process.env.WM_GLOBAL_CAPTURE_FILES!.split(';').filter(Boolean);
     expect(files.length).toBeGreaterThan(0);
@@ -385,5 +407,143 @@ describe('captureGlobalSelectionInPage (serialized MAIN function, not WordPress 
       expect(result.bundle.tree.id).toBe(captured.sourceId);
       console.info(JSON.stringify({ file: file.split(/[\/]/).pop(), counts: result.counts, normalized: result.normalized, elementVersions: result.elementVersions.length, types: result.types }));
     }
+  });
+
+});
+
+// Contract: what MAIN returns must be what the worker-side parser accepts, and both must refuse
+// the same shapes/limits. MAIN cannot import these constants; the suite pins them instead.
+const REMOVE = { remove: ['defaultEditSettings', 'editSettings', 'htmlCache'] };
+const countValues = (v: any): number => v !== null && typeof v === 'object'
+  ? 1 + Object.values(v).reduce<number>((n, c) => n + countValues(c), 0) : 1;
+const depthOf = (v: any): number => v !== null && typeof v === 'object'
+  ? 1 + Math.max(0, ...Object.values(v).map(depthOf)) : 0;
+const fits = (value: unknown, limits: PayloadLimits): boolean => {
+  try { assertBoundedJsonValue(value, limits); return true; } catch { return false; }
+};
+const snapshotOf = () => ({
+  global_classes: { items: { [classId]: withVariable() }, order: [classId] },
+  global_variables: { data: { [variableId]: variable }, watermark: 0, version: 1 },
+});
+
+describe('capture → parseGlobalBundle contract (unit, not WordPress integration)', () => {
+  it('a captured bundle with a class and its variable parses with exact closure and references', async () => {
+    setup();
+    const result = await capture({ postId: 66 });
+    if (!result.ok) throw Error(result.code);
+    const captured = JSON.parse(result.bundleJson);
+    const parsed = parseGlobalBundle(captured);
+    if (!parsed.ok) throw Error(JSON.stringify(parsed));
+    expect(parsed.counts).toEqual({ elements: 4, globalClasses: 1, variables: 1, globalClassReferences: 1, variableReferences: 1 });
+    expect(parsed.bundle.globals).toEqual(captured.globals);
+    expect((parsed.bundle.tree.settings as any).classes?.value).toEqual(['e-f01root-s1', classId]);
+    expect(parsed.elementVersions).toEqual([{ element: 0, version: '0.0' }]);
+    expect(parsed.normalized).toEqual({ tree: [], snapshot: [] });
+  });
+
+  it('a capture without global dependencies also parses', async () => {
+    setup({ globals: false });
+    const result = await capture({ postId: 66 });
+    if (!result.ok) throw Error(result.code);
+    const parsed = parseGlobalBundle(JSON.parse(result.bundleJson));
+    expect(parsed.ok && parsed.counts).toMatchObject({ elements: 4, globalClasses: 0, variables: 0 });
+  });
+
+  it.each(['used', 'unused'])('local-style variable (%s): capture refuses early, parser refuses the same tree', async which => {
+    const fake = setup();
+    const styles = fake.selected.model.attrs.styles;
+    const ref = { $$type: 'global-color-variable', value: variableId };
+    if (which === 'used') styles['e-f01root-s1'].variants[0].props.color = ref;
+    else styles['e-f01root-x1'] = { ...style('e-f01root-x1', { color: ref }), label: 'local' };
+    expect(await capture({ postId: 66 })).toEqual({ ok: false, code: 'unsupported' });
+    expect(fake.api).not.toHaveBeenCalled();
+    expect(parseGlobalBundle({ tree: fake.selected.model.toJSON(REMOVE), globals: snapshotOf() }))
+      .toMatchObject({ ok: false, code: 'local-variable-unsupported' });
+  });
+
+  it('a global reference in element settings is refused early and by the parser', async () => {
+    const fake = setup();
+    fake.selected.model.children[0].attrs.settings.title = { $$type: 'global-color-variable', value: variableId };
+    expect(await capture({ postId: 66 })).toEqual({ ok: false, code: 'unsupported' });
+    expect(fake.api).not.toHaveBeenCalled();
+    expect(parseGlobalBundle({ tree: fake.selected.model.toJSON(REMOVE), globals: snapshotOf() }).ok).toBe(false);
+  });
+
+  it('per-element class references: four pass both sides, five or duplicates are refused by both', async () => {
+    const four = ['e-f01root-s1', 'e-f01root-a', 'e-f01root-b', classId];
+    let fake = setup();
+    fake.selected.model.attrs.settings.classes.value = four;
+    const ok = await capture({ postId: 66 });
+    expect(ok.ok).toBe(true);
+    for (const [value, code] of [[[...four, 'e-f01root-c'], 'too-large'], [['e-f01root-s1', classId, classId], 'class-reference']] as const) {
+      fake = setup();
+      fake.selected.model.attrs.settings.classes.value = [...value];
+      expect(await capture({ postId: 66 })).toEqual({ ok: false, code });
+      expect(fake.api).not.toHaveBeenCalled();
+      expect(parseGlobalBundle({ tree: fake.selected.model.toJSON(REMOVE), globals: snapshotOf() }))
+        .toMatchObject({ ok: false, code: 'tree', treeCode: 'classes' });
+    }
+  });
+
+  it('pins the inline MAIN caps to the exported worker limits', () => {
+    expect(SUBSET_LIMITS).toEqual({ maxBytes: 64 * 1024, maxNodes: 4000, maxDepth: 40 });
+    expect(BUNDLE_LIMITS).toEqual({ maxBytes: 80 * 1024, maxNodes: 5000, maxDepth: 48 });
+    // MAIN keeps portable globals at 32 KiB/3000/40: same bytes/depth, stricter value count.
+    expect(SNAPSHOT_LIMITS).toEqual({ maxBytes: 32 * 1024, maxNodes: 4000, maxDepth: 40 });
+    // The MAIN literals are pinned behaviourally by the exact-boundary tests below.
+  });
+
+  it.each([0, 1])('tree values: exactly SUBSET_LIMITS.maxNodes passes, +1 is refused (extra %i)', async extra => {
+    const fake = setup({ globals: false });
+    const styles = fake.selected.model.attrs.styles;
+    styles['e-f01root-pad'] = { pad: [] };
+    const base = countValues(fake.selected.model.toJSON(REMOVE));
+    styles['e-f01root-pad'].pad = Array(SUBSET_LIMITS.maxNodes - base + extra).fill(0);
+    const tree = fake.selected.model.toJSON(REMOVE);
+    expect(countValues(tree)).toBe(SUBSET_LIMITS.maxNodes + extra);
+    expect(fits(tree, SUBSET_LIMITS)).toBe(extra === 0);
+    expect(await capture({ postId: 66 })).toEqual(extra === 0 ? expect.objectContaining({ ok: true }) : { ok: false, code: 'too-large' });
+  });
+
+  it.each([[0, {}], [1, {}], [0, 0], [1, 0]])('tree depth: SUBSET_LIMITS.maxDepth boundary agrees with the contract (extra %i, leaf %j)', async (extra, leaf) => {
+    const fake = setup({ globals: false });
+    const styles = fake.selected.model.attrs.styles;
+    let k = 0;
+    const chain = (n: number): any => (n === 0 ? structuredClone(leaf) : { p: chain(n - 1) });
+    do { styles['e-f01root-pad'] = chain(k++); } while (depthOf(fake.selected.model.toJSON(REMOVE)) < SUBSET_LIMITS.maxDepth + extra);
+    const tree = fake.selected.model.toJSON(REMOVE);
+    expect(depthOf(tree)).toBe(SUBSET_LIMITS.maxDepth + extra);
+    expect(fits(tree, SUBSET_LIMITS)).toBe(extra === 0);
+    expect((await capture({ postId: 66 })).ok).toBe(extra === 0);
+  });
+
+  it.each([0, 1])('tree bytes: exactly SUBSET_LIMITS.maxBytes passes, +1 is refused (extra %i)', async extra => {
+    const fake = setup({ globals: false });
+    const styles = fake.selected.model.attrs.styles;
+    styles['e-f01root-pad'] = { pad: '' };
+    const base = new TextEncoder().encode(JSON.stringify(fake.selected.model.toJSON(REMOVE))).length;
+    styles['e-f01root-pad'].pad = 'x'.repeat(SUBSET_LIMITS.maxBytes - base + extra);
+    const tree = fake.selected.model.toJSON(REMOVE);
+    expect(new TextEncoder().encode(JSON.stringify(tree)).length).toBe(SUBSET_LIMITS.maxBytes + extra);
+    expect(fits(tree, SUBSET_LIMITS)).toBe(extra === 0);
+    expect((await capture({ postId: 66 })).ok).toBe(extra === 0);
+  });
+
+  it.each([0, 1])('envelope values: exactly BUNDLE_LIMITS.maxNodes passes, +1 is refused (extra %i)', async extra => {
+    const fake = setup();
+    fake.selected.model.attrs.styles['e-f01root-pad'] = { pad: Array(2500).fill(0) };
+    const tree = fake.selected.model.toJSON(REMOVE);
+    const item: any = { ...withVariable(), pad: [] };
+    const envelope = () => ({ tree, globals: { global_classes: { items: { [classId]: item }, order: [classId] }, global_variables: { data: { [variableId]: variable }, watermark: 0, version: 1 } } });
+    item.pad = Array(BUNDLE_LIMITS.maxNodes - countValues(envelope()) + extra).fill(0);
+    const expected = envelope();
+    expect(countValues(expected)).toBe(BUNDLE_LIMITS.maxNodes + extra);
+    expect(countValues(tree)).toBeLessThanOrEqual(SUBSET_LIMITS.maxNodes);
+    expect(countValues(expected.globals)).toBeLessThanOrEqual(3000);
+    expect(fits(expected, BUNDLE_LIMITS)).toBe(extra === 0);
+    fake.api.mockResolvedValueOnce({ data: { [classId]: item }, meta: { order: [classId] } });
+    const result = await capture({ postId: 66 });
+    if (extra) expect(result).toEqual({ ok: false, code: 'too-large' });
+    else { if (!result.ok) throw Error(result.code); expect(JSON.parse(result.bundleJson)).toEqual(expected); }
   });
 });
