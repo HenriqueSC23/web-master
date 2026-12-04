@@ -1,6 +1,6 @@
 # QA — inserção nativa do template importado em B135 (globals F1)
 
-Data: 2026-12-04. Frente: Claude QA, somente arquivos/fonte/offline. Base `3e84723` (integração `b0eb1e9`), branch `codex/poc-global-tokens-qa`. Sem Docker, browser, WordPress ou REST. **Esta revisão é anterior à execução nativa: não aprova a inserção.** Revisão final dos artefatos (`global-tokens-journey.mjs`, `GLOBAL_TOKENS.md`, `evidence/global-tokens-native-2026-12-04.json`) fica para retomada.
+Data: 2026-12-04. Revisão inicial Claude QA, atualização Codex após o esgotamento do Claude, conforme exceção vigente. Branch `codex/poc-global-tokens-qa`. **Esta frente só leu arquivos/fonte e executou verificações offline:** sem Docker, browser, WordPress ou REST. A coordenação é a única operadora dos laboratórios. As seções iniciais registram o planejamento; o adendo 7 contém a revisão dos artefatos efetivamente produzidos.
 
 ## 1. Insumos revisados
 
@@ -22,7 +22,7 @@ Fonte de apoio: ZIP pinado `elementor.4.4.2.zip`, SHA-256 `e767e637…c4a3ed5` r
 
 ## 3. Riscos e lacunas para a execução
 
-1. **Reimport acidental:** inserir o template da biblioteca pode reabrir o diálogo de globals. Qualquer `keep_create` cria novo CPT `e_global_class` (`DUP_DUP_…`) e reescreve metas do kit B; qualquer sobrescrita altera B136/B140. Ambos reprovam. Registrar a opção escolhida no diálogo.
+1. **Cópias e sobrescrita são casos distintos:** a coordenação autorizou `keep_create` no diálogo de inserção, com manifesto dos novos recursos próprios. O runtime gerou `DUP_<label>1`, `2` etc. Novos CPTs e metas do kit correspondentes são esperados quando declarados e conferidos; sobrescrever os globals anteriores continua reprovado. A regra inicial de reprovar toda cópia era uma proposta de QA, não um gate do responsável.
 2. **Sonda A não verificável por hash:** a coleção de variáveis é um único JSON no kit; watermark muda mesmo após restaurar. Hash diferente é esperado e não prova que só `e-gv-7c25e70` mudou nem que voltou para `#1F6F5C`. Exige readback do valor das **variáveis próprias** antes/durante/depois.
 3. **Sonda invalida cache do site A inteiro** (fonte, adendo 7 do preflight): `_elementor_css`/`_element_cache`/`_page_assets` em todos os posts A e options de validade. Isso é cache, não conteúdo; exige nova renderização de A66 e de um controle A.
 4. **Independência real** só se prova no frontend: com A azul, B135 continua verde e B134 vermelho; depois A66 volta para verde. Readback de hash não substitui isso.
@@ -36,8 +36,8 @@ Fonte de apoio: ZIP pinado `elementor.4.4.2.zip`, SHA-256 `e767e637…c4a3ed5` r
 Cada item exige evidência própria no `evidence` final. Mocks ou observação sem artefato não contam.
 
 1. Snapshot "after" pelo mesmo `keyed-snapshot` e comparador sem `FAIL`. Se houver `UNKNOWN`, `NEEDS_READBACK` ou promoção/feeds remotos, cada um aparece listado e explicado.
-2. Nenhum post novo/removido (exceto revisões, fora do escopo); B141 e CPTs B136/B140 com `_elementor_global_class_data` idênticos; kit B sem mudança em `_elementor_global_variables` e `_elementor_global_classes_*`.
-3. Readback de B135: árvore com a classe `g-263313c`; referência à variável `e-gv-645a8f2`, sem `g-2ba113f`/`e-gv-bacf386`; nenhum override local que mascare a classe.
+2. Nenhuma exclusão ou adição fora do manifesto. B136/B140 preservam suas definições; alterações de kit devem corresponder aos novos IDs e vir acompanhadas do readback dos recursos anteriores. Na etapa posterior de regenerar cache não se admite novo recurso nem mudança de valor de global.
+3. Readback final de B135: classe nova `g-62dbf9b` e variável `e-gv-409c867`, sem usar `g-2ba113f`/`e-gv-bacf386` do controle vermelho; nenhum override local que mascare a classe. A cópia anterior `g-263313c`/`e-gv-645a8f2` permanece preservada.
 4. Save → reabrir no editor → mesmo readback; status/publicação registrados.
 5. Frontend anônimo, sem extensão, origens externas bloqueadas: B135 `rgb(31,111,92)` e B134 `rgb(176,38,30)` em 1440/768/390; sem URL WebMaster/extensão.
 6. Undo e redo da inserção no editor com resultado observado, globals intactos após undo; estado final salvo = inserção presente.
@@ -45,6 +45,8 @@ Cada item exige evidência própria no `evidence` final. Mocks ou observação s
 8. Relatório separa fonte, fato runtime e hipótese; não marca T06/T07/T11–T13 como totalmente aprovados. O recorte cobre um template, uma classe, uma variável, estado desktop/nulo, um provider B e um navegador.
 
 ## 5. Comparador offline
+
+O comparador descrito nesta seção é a versão inicial, que não conhecia o manifesto dos sete pares criados. Não interpretar seu `FAIL` de adição/kit como prova de corrupção; exige conciliação explícita. Também não substituir essa conciliação pelo exit code do comparador JS da jornada, cujas limitações estão no adendo 7.
 
 Auxiliar privado `.local/globals-native-compare.py` (ignorado pelo Git). Uso:
 `python -I globals-native-compare.py BEFORE AFTER MARKER [--probe-done] [--out OUT]`. Só lê hashes/bytes, não imprime valores e recusa sobrescrever `--out`.
@@ -70,3 +72,30 @@ O auxiliar não reconstitui as metas agregadas do lote anterior (A8/A10/A52). El
 - Python `-I` para inventariar o baseline e mapear os CPTs por hash do ID.
 - Comparador: baseline × baseline → `PASS_KEYED`, saída 0. Dez mutações sintéticas **em memória** validaram o próprio comparador, sem testar o produto: inserção, promoção, option desconhecida, CPT de controle, variáveis de B, variáveis de A com e sem a sonda, post novo, cache de B134 e dados de B134. Os resultados foram `PASS_KEYED`, `REVIEW`, `INCONCLUSIVE`, `FAIL`, `FAIL`, `INCONCLUSIVE`/`FAIL`, `FAIL`, `PASS_KEYED` e `FAIL`, conforme esperado.
 - Nenhuma suíte de produto, Docker, browser, WP ou REST.
+
+## 7. Revisão dos artefatos nativos e do cache
+
+**Resultado do recorte:** inserção/remapeamento, undo/redo e save/reopen têm evidência positiva no editor. O frontend anônimo inicialmente falhou e só passou depois de **um clique nativo em Clear Files & Data**, autorizado pela coordenação no laboratório B. Isso valida o controle de cache observado, não um transporte automático de globals pela extensão. A independência após alterar a origem ainda não foi revisada neste checkpoint. Não há aceite integral de T06/T07/T11–T13 nem do MVP.
+
+Arquivos de execução privados lidos, sem acessar perfis nem cookies:
+
+- `insert-1796401259397/results.json`: `insertedWithKeepCreate`, `undoRedoKeepsGlobals`, `saveReopen` verdadeiros; falha `FRONTEND_COLORS`.
+- `cache-clear-1796402152666/results.json`: `clicks:1`, botão nativo confirmou `success`, contagens 9 classes/9 variáveis.
+- `cache-read-1796402532927/results.json`: readback completo igual ao anterior ao clique — variáveis, labels frontend/preview e estilos dos dois IDs consultados. As duas variáveis originais e a definição da classe vermelha também coincidem com `import-final.json` do checkpoint anterior.
+- `frontend-1796402174357/results.json`: B135 verde, B134 vermelho e A66 verde nas larguras 1440/768/390; variável CSS definida, sem admin bar, painel ou overflow. O código usa contexto novo anônimo, cache HTTP desativado, HTTPS e origem oposta bloqueados.
+
+A normalização de undo/redo preserva IDs de elementos, tipos, referências globais e propriedades; troca apenas os identificadores de estilos locais e suas referências por posições. As chaves removidas pela comparação semântica são estado de editor/valores vazios documentados. O redo é verificado fora de inputs porque o painel de busca recebe foco após undo. Não há escrita direta em `_elementor_data` nem substituição dos elementos por DOM/screenshot.
+
+Os sete novos posts `B143..B149` correspondem por hash de `_elementor_global_class_id` aos IDs do manifesto. Todos são `e_global_class` publicados, parent 0, e seus títulos correspondem aos labels declarados. Seis pares são artefatos órfãos de tentativas abortadas do harness; só `card7/color7` são usados por B135. Eles não foram apagados. Isso não equivale a homologar o CSS dos órfãos.
+
+### Achados concretos e correções
+
+1. **Marcador interpolado no helper de cache original:** a lista de IDs entrava na expressão MAIN sem regex nem serialização JS. O marcador real era seguro, portanto a prova não é invalidada. A versão entregue nesta revisão valida o envelope e os IDs/posts/roots/labels/cores/contagens exatos do recorte antes de construir a expressão ou iniciar o browser; os cinco paths GET são ainda serializados por `JSON.stringify`.
+2. **Lock original não era exclusivo:** `existsSync` antes do login seguido de `writeFileSync` comum permitia duas instâncias passarem e clicarem. A nova reserva usa `openSync(...,'wx')`, `fsync`, fica junto ao caminho canônico do marcador e nunca é apagada em erro/incerteza. Marcadores com hard links são recusados. **O clique antigo já ocorrido precisa ser conciliado pela coordenação para o ledger novo antes de qualquer execução operacional; esta revisão não clicou novamente.**
+3. **Exit 0 do `compareKeyed` da jornada não certifica preservação:** um novo post é listado em `added`, mas não afeta o exit code. As regexes amplas aceitam `foreign_design_system_sync_config` como cache e `foreign_promotion_security_config` como housekeeping. Os três casos foram reproduzidos offline e retornariam 0. Não alterei esse comparador de produção; o review exige manifesto por ID, chaves explícitas e readback, com desconhecidos destacados.
+
+Os novos `global-tokens-cache.mjs` e `global-tokens-cache.verify.mjs` são importáveis sem abrir browser. Testes Node fora do glob Vitest: **24/24 passaram**, incluindo marcador com script/ID incorreto, origem/post/label/cor/contagem incorretos, getter não executado, JSON malformado ou grande, recusa antes do launcher, reserva repetida sem sobrescrita, alias de caminho, reserva vazia/incerta preservada e hard links recusados. `node --check` aprovado. São testes das guardas; não reexecutam o clique nem homologam o fluxo de WordPress.
+
+Comandos desta atualização: leitura de scripts/resultados/Markdown; `node --test apps/extension/scripts/global-tokens-cache.verify.mjs`; `node --check apps/extension/scripts/global-tokens-cache.mjs`; comparadores locais `.local/globals-review-evidence.py` e `.local/globals-compare-false-pass.mjs`. O primeiro verificou os arquivos de execução reais; o segundo alterou cópias em memória do baseline para reproduzir os limites do comparador JS. Nenhum desses auxiliares chama rede ou WordPress e nenhum foi commitado.
+
+A limpeza dos perfis de teste foi bloqueada pela política automática na coordenação. Os diretórios continuam privados e ignorados; não tentei apagar nem contornar o bloqueio. Não foram lidos arquivos de perfil ou segredos.
