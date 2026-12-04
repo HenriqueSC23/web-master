@@ -1,2 +1,2 @@
-/** Experimental checkpoint: native upload has not passed a real end-to-end journey. */
-export const MEDIA_TRANSPORT_ENABLED = false;
+/** Local PNG pilot, restricted to the owned A52/B111 pages. F1 remains in progress. */
+export const MEDIA_TRANSPORT_ENABLED = true;

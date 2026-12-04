@@ -1,44 +1,52 @@
-# Imagem PNG — checkpoint da PoC
+# Transportar imagem PNG — piloto local
 
-Data: 2026-12-04. Este módulo da F1 está em andamento. O fluxo comercial, fontes, globals e outros formatos não fazem parte desta unidade.
+Estado em 2026-12-04: **ativado somente para as páginas próprias A52/B111**. A F1 continua em andamento. Não é biblioteca pessoal persistente nem transporte de imagens pelo clipboard.
 
-## Entrega integrada
+## Como testar
 
-O commit `00f7a54` integra apenas validadores de bytes PNG e URLs de origem, provenientes de `27dffc8` na branch `codex/poc-media-validation`. Os validadores ainda não ativam captura/transporte de imagens no painel integrado.
+1. Recarregue a extensão da pasta `apps/extension/.output/chrome-mv3` do checkout `integration/fase-1` e depois recarregue as abas.
+2. Abra a [origem A52](http://127.0.0.1:8086/wp-admin/post.php?post=52&action=elementor). Selecione um contêiner com exatamente uma imagem PNG local e abra o painel WebMaster.
+3. Na seção **Transportar imagem (piloto)**, clique em **Capturar com imagem**.
+4. Abra o [destino B111](http://127.0.0.1:8087/wp-admin/post.php?post=111&action=elementor), escolha o destino no Elementor e clique em **Preparar destino da imagem → Transportar imagem**.
+5. Confira o resultado e salve pelo botão Publicar/Atualizar do próprio Elementor. A extensão não salva/publica automaticamente.
 
-São aceitos PNG RGB8/RGBA8, sem entrelaçamento, até 64 KiB e 512×512 pixels. A validação confere assinatura, chunks/ordem/CRC, descompressão zlib, tamanho decodificado e filtros de scanline. APNG, paleta, metadados de texto/EXIF/ICC e chunks desconhecidos são recusados. Os bytes são copiados antes de operações assíncronas. A URL deve apontar para PNG em uploads do próprio laboratório 127.0.0.1:8086/8087, sem credenciais, query, fragmento ou travessia. Isso não substitui a validação da resposta de rede pelo chamador.
+A captura vale cinco minutos e fica na memória da mesma instância da extensão. Outra instalação, reinício do worker ou expiração exige nova captura. Resultado incerto bloqueia outra escrita: confira o editor e a biblioteca antes de recarregar; recarregar não desfaz uploads. Desfazer elementos não apaga o attachment da biblioteca.
 
-Foram executados 114 testes específicos de PNG/URL. Na integração: 681 testes de pacotes aprovados, dois skips Windows de symlink; typecheck da extensão e build/gate aprovados. Os nove testes QA e quatro Python de backup são históricos, não repetidos neste lote. Dependências, lockfile, contratos e infraestrutura permanecem inalterados.
+## Recorte aceito
 
-## Investigação nativa
+Uma raiz com Flexbox/Div block, heading, paragraph, button e exatamente uma imagem Atomic com attachment local e tamanho full. Somente estilos locais literais do subconjunto F01. PNG RGB8/RGBA8, sem entrelaçamento, até 64 KiB/512×512; sem link ativo. JPEG/WebP/SVG, background, fontes, globals/variáveis, múltiplas imagens, CSS e conteúdo ativo continuam fora deste piloto. A captura antiga e o clipboard F01 continuam recusando imagens.
 
-Pesquisa somente leitura no código instalado/pinado Elementor 4.4.2 e WordPress 7.1.5: `e-image` referencia um attachment local pelo prop tipado `image-src`; o ID é exclusivo de cada site e não pode ser reaproveitado no destino. O alt vem dos metadados do attachment. O caminho de paste/import não demonstrou remapeamento de imagens Atomic; por isso foi preparado um experimento separado com upload nativo e remapeamento explícito.
+A URL precisa ser PNG público em uploads do próprio laboratório 127.0.0.1:8086/8087, sem query/fragmento/credenciais/travessia. O fetch omite credenciais, recusa redirects e limita tempo/tamanho do stream. Os bytes são validados independentemente de MIME, incluindo assinatura/chunks/ordem/CRC, expansão zlib e filtros. APNG, paleta, texto/EXIF/ICC e chunks desconhecidos são recusados.
 
-O experimento usa `wp.Uploader` no contexto MAIN. Nonce/sessão permanecem sob controle do WordPress; não se retorna `attachment.toJSON()`, pois contém dados privilegiados. São devolvidos somente campos permitidos. Um pacote temporário no service worker transporta a captura entre as duas abas; isso não é clipboard de mídia nem biblioteca pessoal persistente.
+## Prova real
 
-Fontes locais verificadas: Elementor `modules/atomic-widgets/elements/atomic-image/atomic-image.php`, `prop-types/image-prop-type.php`, `image-src-prop-type.php`, `image-attachment-id-prop-type.php`, `props-resolver/transformers/image-transformer.php`, `has-atomic-base.php`; WordPress `wp-includes/js/plupload/wp-plupload.js` e `wp-admin/includes/ajax-actions.php`. São implementações internas destas versões, não APIs públicas estáveis.
+| Jornada | Resultado |
+| --- | --- |
+| Chrome 158.0.8127.108, A52 Free → B111 PRO Elements | Upload, bytes iguais, ID/URL locais, alt/dimensões, inserção/readback, duplo clique, estilos, salvar/reabrir e frontend independente passaram |
+| Edge 158.0.4370.45, A52 Free → B111 PRO Elements | Mesmas verificações passaram; raiz anterior preservada |
+| Coordenação, Chrome sem login/extensão, somente origem B permitida | PNG validada com SHA original em 390/768/1440 px, sem rolagem horizontal |
+| B111 → A52 / histórico / contêiner explícito | Ainda depende das próximas provas registradas; não inferir cobertura |
 
-## Prova real ainda incompleta
+As jornadas usaram a mesma build habilitada, comparada arquivo por arquivo com o checkout integrado. Origem A53: PNG própria 32×32/1791 bytes, SHA-256 `d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32`. Destinos B114 e B118; nenhuma pré-carga de mídia no destino por CLI. Perfis isolados, cliques reais no painel, sessão WordPress local pelo formulário; frontend em BrowserContext novo, sem login, com extensão removida e origem A bloqueada. A coordenação repetiu o frontend em processo limpo, bloqueando também origens externas; uma requisição do tema a Google Fonts foi bloqueada. Isso não prova a matriz completa de acessibilidade nem Pro oficial.
 
-Páginas novas e próprias A52/B111, separadas dos testes manuais A9/B59. Fixture sintética PNG 32×32/1791 bytes, attachment A53 criado apenas na origem como preparação. Captura pelo painel experimental e preparação no destino passaram com cinco elementos. A primeira tentativa de upload não confirmou a conclusão no prazo, ficou incerta e não inseriu a árvore. Não foi comprovado transporte persistente, save/reabertura, undo/redo ou independência da imagem no destino.
+[Resultados sanitizados e hashes](evidence/media-transport-2026-12-04.json). Não há assets/fontes pagos, credenciais, modelos brutos ou perfis no repositório.
 
-A implementação experimental está salva no commit `eabd048` de `feat/poc-extension`, com transporte desativado no build padrão. A frente executou 472 testes de extensão, typecheck e build/gate; esses resultados não substituem a prova real de upload. A hipótese de inicialização do uploader recebeu ajuste ainda não executado no navegador. A consulta posterior não encontrou attachments vinculados a B111, o que não demonstra ausência de attachment órfão em toda a biblioteca. Não apresentar como versão homologada. Timeout não comprova cancelamento: verificar o attachment e o estado da operação antes de qualquer nova tentativa. Sem descarte automático de mídia, sem publicação automática e sem preload do attachment no destino por CLI.
+## Implementação e revisão
 
-Snapshot privado anterior: `20261204T033115073210Z`, quatro artefatos SQL/arquivos completos, serviços recuperados; restore não ensaiado. Comparação privada antes/depois confirmou doze recursos protegidos iguais: A5, B5, B25, B32, A8/A10/B69/B70 e A9/B59/B57/B58. Perfis, bytes de fixtures e modelos brutos permanecem ignorados.
+O pacote é temporário no service worker, separado do canal MAIN. Mensagens e respostas têm variantes fechadas, limites, origem/frame/documentId/post exatos. Preparação é vinculada a pacote/alvo/contagem/expiração e consumida antes de aguardar. Leituras posteriores não liberam uma escrita incerta. Duplicatas conhecidas retornam o resultado anterior; estados pendentes/incertos não são expulsos para aceitar novas escritas.
 
-Próximo passo nesta mesma unidade: resolver o upload incerto, revisar a implementação e provar a jornada A52→B111 com attachment local, bytes iguais e referências do destino; depois salvar/reabrir, undo/redo e frontend sem extensão. A F1 permanece aberta; [estado do projeto](../../docs/PROJECT_STATUS.md).
+`wp.Uploader` faz o upload em MAIN com a sessão/nonce nativos, que nunca são retornados à extensão. Endpoint de upload fixo, endpoint de metadados conferido antes de cada chamada e após esperas. Não se retorna attachment.toJSON(). PNG final é baixada anonimamente e validada/hash comparada antes de remapear ID e importar via comando nativo. Não há escrita direta de dados Elementor, substituição por HTML/screenshot ou plugin auxiliar.
 
-A coordenação conferiu depois os registros de attachments inherit de B pelo prefixo próprio `webmaster-media-`: nenhum candidato encontrado. Isso não audita arquivos órfãos no disco. A leitura do WordPress confirmou `self.init()` no callback `postinit` (wp-plupload.js318–323); a hipótese ajustada ainda exige navegador. [Evidência sanitizada](evidence/media-checkpoint-2026-12-04.json).
+A causa da recompressão inicial foi confirmada no Plupload instalado: resize:false no construtor ainda ativa enabled:true. A instância agora usa setOption após init, confere enabled:false e só então adiciona o File; sem modificar defaults globais, WordPress ou plugins. Conferência de bytes permaneceu rígida.
 
+Quatro achados foram corrigidos e reavaliados em commits fixos: estados de leitura esgotando o limite, resposta de sucesso incompleta, endpoint de metadados alterado após await e resize. [Revisão independente](../../docs/reviews/MEDIA_REVIEW_2026-12-04.md). Probes/mocks da revisão não são a prova do navegador.
 
-## Retomada — guardas integradas e primeira inserção com bytes iguais
+Na integração: **744 testes de pacotes aprovados/2 skips Windows, nove QA, typechecks e build/gate aprovados**. O recorte de mídia tem 168 testes de PNG/URL/guardas, além de nove MAIN. Sem dependência/lockfile/contrato/permissão novos. Os quatro testes Python de backup são históricos, não repetidos nesta unidade.
 
-Em 2026-12-04, o responsável pediu continuar pelo Codex até o limite e autorizou frentes paralelas. As branches antes pendentes foram publicadas: qualidade e validação PNG; não havia arquivos sem commit nem necessidade de commit vazio. A coordenação reuniu o transporte experimental com guardas revisadas, ainda **desativado** no build padrão. Não há ativação comercial ou avanço de fase.
+## Laboratório e limites
 
-A recompressão foi localizada no Plupload instalado: a opção resize recebida no construtor força enabled=true, inclusive quando o valor é false. A instância agora usa setOption depois de init, confere enabled=false e só então adiciona o File. A URL de upload é fixa; o endpoint nativo de metadados é conferido antes das chamadas e após esperas. Nonce/configuração permanecem no WordPress. Defaults globais e plugins não foram modificados.
+Snapshot anterior `20261204T041213797252Z`: quatro artefatos completos, serviços recuperados; restore ainda não ensaiado. Doze recursos protegidos iguais antes/depois: A5, B5, B25, B32, A8/A10/B69/B70 e A9/B59/B57/B58. A hero/fontes e testes manuais não foram usados para escrita.
 
-O transporte exige respostas completas por ação, preparação vinculada a documento/pacote/alvo/quantidade/expiração, conferência do alvo antes e depois do upload, limites de download e bloqueio de operação incerta. Somente estados ociosos seguros podem expirar; não se esquece uma escrita pendente/incerta para liberar repetição. A captura continua temporária e separada do clipboard.
+As tentativas falhas foram reconciliadas sem exclusão automática: B112 foi recomprimida e recusada antes da inserção; B113 recebeu bytes originais, mas uma medição visual transitória interrompeu o harness antes do save. São attachments próprios órfãos conhecidos, preservados. O harness passou a aguardar os estilos estabilizarem. A simples ausência de raiz salva não é promessa de rollback do upload.
 
-Fontes revisadas: `eabd048`, `d3d1eba`, `16475b2`, `34bd14e`, `5f6d7f9`; guardas originais em `d3ad575`. Regressão executada na integração: **744 testes de pacotes aprovados/2 skips Windows, nove QA aprovados, todos os typechecks e build/gate aprovados**. Sem nova permissão, dependência, contrato, lockfile ou infraestrutura.
-
-Snapshot renovado: `20261204T041213797252Z`, quatro artefatos completos, serviços recuperados, restore não ensaiado. Antes da retomada, doze recursos protegidos foram registrados; destino não tinha attachment/arquivo com prefixo próprio. A52/A53 permanecem origem própria; B111 é o destino. O upload recomprimido criou B112 e foi recusado pelo SHA. Após a correção, B113 recebeu os bytes originais e a inserção/readback, IDs/estilos, origem preservada e duplo clique passaram. Uma medição visual transitória do editor interrompeu o harness antes do save. B112/B113 permanecem registrados como mídias próprias órfãs; não foram excluídos. Não confundir essa inserção com persistência ou frontend comprovados. A prova de salvar/reabrir/independência segue em execução nesta mesma unidade.
+Pro oficial, matriz inversa/contêiner/histórico completa, teclado/foco/contraste/reduced-motion completos e formatos adicionais continuam pendentes. Não há avanço para fontes/globals, F2, main ou deploy nesta unidade. [Estado do projeto](../../docs/PROJECT_STATUS.md).

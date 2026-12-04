@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-04",
+  "phase": "F1 local",
+  "scope": "one own RGB/RGBA8 PNG <=64KiB <=512x512; native MAIN upload plus Atomic import, separate from clipboard",
+  "candidateSource": "5f6d7f9",
+  "guardSource": "d3ad575",
+  "qaSource": "23d931b",
+  "integration": {
+    "packageTestsPassed": 744,
+    "packageTestsSkipped": 2,
+    "qaTestsPassed": 9,
+    "packageTypechecks": "passed",
+    "qaTypecheck": "passed",
+    "enabledBuildManifest": "passed",
+    "permissionsUnchanged": true,
+    "mediaPilotEnabled": true
+  },
+  "build": {
+    "files": {
+      "background.js": "d2a71d4b1971d6c3258b96d6a9777812e4c935f8f799a3f0f465c61768c3a144",
+      "content-scripts/editor-bridge.js": "d6a259c37f0aab123ceb122681557e28de85d0400e416a718a8a3aba1e37e7c7",
+      "content-scripts/editor.css": "daf6a88d5888cb8c439a98b29403c201ac9fdb7e68045efe11bbb228ed6f8de1",
+      "content-scripts/editor.js": "97393cf73b5a6f9fad8b4d8588902ea5221692a925a66081d6a48200293da3ec",
+      "manifest.json": "721c3dd1477ff5d29cea61a002bb36fa8fa97f5f1ee612ff1ba87ed7f50e5cea"
+    },
+    "experimentalBuildExists": true,
+    "identicalToRealJourneyBuild": true,
+    "aggregateSha256": "3c861b3d35bad404c72d8aa81e13c0da43d9b5e7ad47d56836496d73f27b5eda"
+  },
+  "realRuns": [
+    {
+      "checkedAt": "2026-12-04T04:26:56.593Z",
+      "browser": "chrome",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 114,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-40fc5280.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "checks": {
+        "oneRootAfterDoubleClick": true,
+        "elementIdsIndependent": true,
+        "styleIdsIndependent": true,
+        "sourceUnchanged": true,
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "attachmentDistinct": true,
+        "localStylesRendered": true,
+        "reopened": true,
+        "reopenedAttachment": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true
+      }
+    },
+    {
+      "checkedAt": "2026-12-04T04:28:32.912Z",
+      "browser": "edge",
+      "browserVersion": "Edg/158.0.4370.45",
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 118,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-2ad2df11.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "checks": {
+        "preexistingDestinationUnchanged": true,
+        "oneRootAfterDoubleClick": true,
+        "elementIdsIndependent": true,
+        "styleIdsIndependent": true,
+        "sourceUnchanged": true,
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "attachmentDistinct": true,
+        "localStylesRendered": true,
+        "reopened": true,
+        "reopenedAttachment": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true
+      }
+    }
+  ],
+  "coordinatorFrontend": {
+    "date": "2026-12-04T04:28:38.805Z",
+    "authenticated": false,
+    "extensionLoaded": false,
+    "widths": [
+      {
+        "width": 390,
+        "scrollWidth": 390,
+        "loggedIn": false,
+        "panelPresent": false,
+        "images": [
+          {
+            "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-40fc5280.png",
+            "alt": "WebMaster PNG de teste",
+            "naturalWidth": 32,
+            "naturalHeight": 32,
+            "left": 24,
+            "right": 56,
+            "width": 32,
+            "height": 32,
+            "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+          }
+        ]
+      },
+      {
+        "width": 768,
+        "scrollWidth": 768,
+        "loggedIn": false,
+        "panelPresent": false,
+        "images": [
+          {
+            "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-40fc5280.png",
+            "alt": "WebMaster PNG de teste",
+            "naturalWidth": 32,
+            "naturalHeight": 32,
+            "left": 24,
+            "right": 56,
+            "width": 32,
+            "height": 32,
+            "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+          }
+        ]
+      },
+      {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "loggedIn": false,
+        "panelPresent": false,
+        "images": [
+          {
+            "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-40fc5280.png",
+            "alt": "WebMaster PNG de teste",
+            "naturalWidth": 32,
+            "naturalHeight": 32,
+            "left": 24,
+            "right": 56,
+            "width": 32,
+            "height": 32,
+            "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+          }
+        ]
+      }
+    ],
+    "ok": true,
+    "blockedOrigins": [
+      "https://fonts.googleapis.com"
+    ]
+  },
+  "protectedResources": {
+    "count": 12,
+    "allEqual": true
+  },
+  "snapshotBefore": {
+    "id": "20261204T041213797252Z",
+    "artifacts": 4,
+    "complete": true,
+    "restoreTested": false
+  },
+  "knownOwnOrphans": [
+    {
+      "site": "B",
+      "id": 112,
+      "reason": "native recompression, byte mismatch refused before insertion"
+    },
+    {
+      "site": "B",
+      "id": 113,
+      "reason": "editor transient appearance interrupted harness before save"
+    }
+  ],
+  "remaining": [
+    "B to A until next recorded proof",
+    "Edge B to A",
+    "explicit container destination",
+    "full media UI accessibility matrix",
+    "Pro official",
+    "JPEG/WebP/SVG/background/fonts/globals"
+  ],
+  "notProven": "full F1 matrix, commercial platform or MVP complete"
+}
