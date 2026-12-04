@@ -243,3 +243,8 @@ Estado: A52 e suas três raízes/mídias originais iguais; B111 preserva as duas
 Snapshots privados completos: pré-lote 20261204T105108840454Z, antes da revisão 20261204T111255114408Z e final 20261204T113348047927Z; quatro artefatos por captura, serviços recuperados. Restore não ensaiado. Perfis de teste privados/ignorados permanecem retidos, com navegadores encerrados. Sem F2, merge main, deploy ou site de cliente. [Guia dos casos](../apps/extension/MEDIA_NATIVE_CASES.md), [evidência](../apps/extension/evidence/media-native-cases-2026-12-04.json), [revisão](reviews/MEDIA_NATIVE_CASES_REVIEW_2026-12-04.md).
 
 F1 continua aberta. Os novos casos foram A→B; contêiner no Free/B→A, falhas 5xx/timeout/metadados/import, Pro oficial e a matriz integral continuam pendentes. A próxima unidade proposta, sujeita à aprovação por módulo, é validar classes e variáveis globais com colisões e preservação de estilos nos laboratórios; nenhuma implementação desse bloco foi iniciada.
+
+
+## Classes e variáveis globais — unidade aprovada
+
+O responsável aprovou explicitamente a próxima unidade em 2026-12-04 e pediu continuar pelo Claude. Novas branches codex/poc-global-tokens e codex/poc-global-tokens-qa, base 8eed015, com duas frentes somente leitura do produto nesta primeira rodada. A implementação pesquisa as APIs nativas instaladas 4.4.2; a revisão define invariantes e colisões próprias para F02/F05. Nenhuma classe/variável global, kit ou página foi modificada. A execução mutante depende primeiro de plano nativo concreto, baseline de todos os recursos globais preexistentes, snapshot e marcador da coordenação. Não há nova confirmação pendente do usuário para essa unidade autorizada. F1 aberta, sem avanço comercial.

@@ -71,3 +71,8 @@ Registrar data, decisão do responsável, contexto, alternativas, consequências
 ## Exceção de quota aprovada em 2026-12-01
 
 O responsável solicitou continuar o próximo passo e autorizou usar o limite de cinco horas do GPT/Codex até 100% enquanto a janela de cinco horas do Claude estiver indisponível. Essa instrução posterior substitui temporariamente o limiar de 50%; mantém escopo F1, gates de aprovação e proibição de API paga/crédito extra/overage. A retomada começa pela validação do painel real.
+
+
+## Aprovação da unidade F1 — classes e variáveis globais, 2026-12-04
+
+Após a publicação dos testes de imagem/contêiner/falha HTTP, o responsável aprovou expressamente: “Sim, avançar com o Claude”, para iniciar classes e variáveis globais nos laboratórios, tratando conflitos e preservando os estilos existentes. A autorização cobre essa unidade da PoC local, com investigação das APIs reais, baseline/backup e recursos novos próprios antes de mutações. Não autoriza sobrescrever recursos preexistentes, F2/SaaS, fontes pagas no repositório, cliente ou deploy. O executor continua pela assinatura Claude existente, sem API paga/crédito extra/overage.
