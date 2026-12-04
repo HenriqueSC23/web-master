@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { asSerialized, createFakeEditor } from '../test/fake-editor';
 import f01 from '../native/fixtures/f01.json';
 import { captureGlobalSelectionInPage } from './capture-page';
+import { parseGlobalBundle } from './bundle';
 
 const g = globalThis as any;
 const capture = asSerialized(captureGlobalSelectionInPage);
@@ -333,5 +335,55 @@ describe('captureGlobalSelectionInPage (serialized MAIN function, not WordPress 
     expect(source).not.toMatch(/\b(?:eval|fetch|XMLHttpRequest|postMessage|querySelector)\s*\(|\b(?:cookie|wpApiSettings)\b|\bimport\s*\(/);
     expect(source).not.toContain('$e.run');
     expect(source).not.toContain('elementorCommon');
+  });
+
+  // Real artifacts from scripts/global-tokens-capture.mjs stay private/ignored; never committed.
+  // WM_GLOBAL_CAPTURE_FILES=<A66.private.json>;<B135.private.json> (path-delimited list).
+  it.skipIf(!process.env.WM_GLOBAL_CAPTURE_FILES)('optionally validates the real captured bundles without committing their bytes', () => {
+    const files = process.env.WM_GLOBAL_CAPTURE_FILES!.split(';').filter(Boolean);
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const captured = JSON.parse(readFileSync(file, 'utf8'));
+      expect(captured.ok).toBe(true);
+      const input = JSON.parse(captured.bundleJson);
+      const result = parseGlobalBundle(input);
+      if (!result.ok) throw Error(JSON.stringify(result));
+      expect(result.counts).toMatchObject({ elements: 4, globalClasses: 1, variables: 1, globalClassReferences: 1 });
+      // No silent normalization: only the documented native empty-background wrapper may be
+      // dropped, exactly where reported (pre-order element / style / variant ordinals).
+      expect(result.normalized.snapshot).toEqual([]);
+      const expected = structuredClone(input);
+      const nodes: any[] = [];
+      const walk = (node: any) => { nodes.push(node); node.elements.forEach(walk); };
+      walk(expected.tree);
+      for (const n of result.normalized.tree) {
+        expect(n.code).toBe('empty-background-unset');
+        const props = (Object.values(nodes[n.element].styles) as any[])[n.style].variants[n.variant].props;
+        expect([{ $$type: 'background', value: [] }, { $$type: 'background', value: {} }, { $$type: 'background', value: { color: null } }])
+          .toContainEqual(props.background);
+        delete props.background;
+      }
+      const diffs: string[] = [];
+      const compare = (a: any, b: any, at: string): void => {
+        if (a && b && typeof a === 'object' && typeof b === 'object') {
+          for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+            if (!Object.hasOwn(b, key)) diffs.push(`-${at}.${key}=${JSON.stringify(a[key])}`);
+            else if (!Object.hasOwn(a, key)) diffs.push(`+${at}.${key}=${JSON.stringify(b[key])}`);
+            else compare(a[key], b[key], `${at}.${key}`);
+          }
+        } else if (JSON.stringify(a) !== JSON.stringify(b)) diffs.push(`~${at}`);
+      };
+      compare(expected, result.bundle, '');
+      // The unchanged sanitizer rebuilds elements: default-only editor flags are dropped and
+      // absent custom_css becomes null (non-default values are refused, never dropped). It is NOT
+      // listed in `omitted`; assert the closed set so nothing else (and nothing in globals) differs.
+      const allowed = /^(?:-\.tree(?:\.elements\.\d+)*\.(?:isInner=false|isLocked=false|interactions=\[\]|editor_settings=\[\])|\+\.tree(?:\.elements\.\d+)*\.styles\.e-[a-z0-9]+-[a-z0-9]+\.variants\.\d+\.custom_css=null)$/;
+      expect(diffs.filter(d => !allowed.test(d))).toEqual([]);
+      expect(result.bundle.globals).toEqual(input.globals);
+      expect(result.omitted).toEqual([]);
+      console.info(JSON.stringify({ omittedDefaults: diffs.length }));
+      expect(result.bundle.tree.id).toBe(captured.sourceId);
+      console.info(JSON.stringify({ file: file.split(/[\/]/).pop(), counts: result.counts, normalized: result.normalized, elementVersions: result.elementVersions.length, types: result.types }));
+    }
   });
 });
