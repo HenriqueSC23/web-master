@@ -31,6 +31,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": null,
       "checkedAt": "2026-12-04T10:56:21.187Z",
       "case": "container",
@@ -60,6 +64,7 @@
       "checks": {
         "setupPreservedPreexisting": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": "d26285b",
         "setupReused": false,
@@ -177,6 +182,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": null,
       "checkedAt": "2026-12-04T10:58:21.974Z",
       "case": "container",
@@ -226,7 +235,6 @@
         "styleIdsIndependent": true,
         "documentIdsUnique": true,
         "sourceUnchanged": true,
-        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
         "bytesEqual": true,
         "alt": true,
         "dimensions": true,
@@ -243,6 +251,9 @@
         "reopenedRoots": true,
         "reopenedContainerChild": false,
         "reopenedPreexistingUnchanged": true
+      },
+      "nonBooleanFieldsMovedFromRawChecks": {
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png"
       },
       "ids": {
         "setupContainer": "d26285b",
@@ -387,6 +398,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:00:36.764Z",
       "case": "verify-container",
@@ -423,7 +438,6 @@
         "reopenedIdsIndependent": true,
         "reopenedDocumentIdsUnique": true,
         "editorNotDirty": true,
-        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
         "bytesEqual": true,
         "alt": true,
         "dimensions": true,
@@ -433,6 +447,9 @@
         "noNewFileAnySite": true,
         "destinationNotSaved": true,
         "sourceDataUnchanged": true
+      },
+      "nonBooleanFieldsMovedFromRawChecks": {
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png"
       },
       "ids": {
         "setupContainer": "d26285b",
@@ -566,6 +583,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:01:55.541Z",
       "case": "verify-container",
@@ -601,7 +622,6 @@
         "reopenedIdsIndependent": true,
         "reopenedDocumentIdsUnique": true,
         "editorNotDirty": true,
-        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png",
         "bytesEqual": true,
         "alt": true,
         "dimensions": true,
@@ -613,6 +633,9 @@
         "noNewFileAnySite": true,
         "destinationNotSaved": true,
         "sourceDataUnchanged": true
+      },
+      "nonBooleanFieldsMovedFromRawChecks": {
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-9bf36232.png"
       },
       "ids": {
         "setupContainer": "d26285b",
@@ -749,6 +772,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:03:12.458Z",
       "case": "http-403",
@@ -795,6 +822,7 @@
         "destinationNotSaved": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": null,
         "setupReused": false,
@@ -952,6 +980,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:05:03.443Z",
       "case": "container",
@@ -1015,6 +1047,7 @@
         "redoPreexistingUnchanged": true,
         "redoIdsUnique": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": "d26285b",
         "setupReused": true,
@@ -1170,6 +1203,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:06:27.532Z",
       "case": "container",
@@ -1242,6 +1279,7 @@
         "exactlyOneNewFileForIt": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": "d26285b",
         "setupReused": true,
@@ -1421,6 +1459,10 @@
       "provenance": "older-resume-same-session",
       "overlappedAnotherOperator": true,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": "20261204T111255114408Z",
       "checkedAt": "2026-12-04T11:14:15.906Z",
       "case": "http-403",
@@ -1468,6 +1510,7 @@
         "destinationRevisionsAndAutosavesUnchanged": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": null,
         "setupReused": false,
@@ -1637,6 +1680,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": true,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": "20261204T111255114408Z",
       "checkedAt": "2026-12-04T11:14:21.546Z",
       "case": "verify-container",
@@ -1688,6 +1735,7 @@
         "destinationRevisionsAndAutosavesUnchanged": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": "d26285b",
         "setupReused": false,
@@ -1852,6 +1900,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": true,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": "20261204T111255114408Z",
       "checkedAt": "2026-12-04T11:15:46.145Z",
       "case": "http-403",
@@ -1899,6 +1951,7 @@
         "destinationRevisionsAndAutosavesUnchanged": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": null,
         "setupReused": false,
@@ -2068,6 +2121,10 @@
       "provenance": "older-resume-same-session",
       "overlappedAnotherOperator": true,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": "20261204T111255114408Z",
       "checkedAt": "2026-12-04T11:16:01.745Z",
       "case": "http-403",
@@ -2115,6 +2172,7 @@
         "destinationRevisionsAndAutosavesUnchanged": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": null,
         "setupReused": false,
@@ -2284,6 +2342,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": true,
       "isolatedFinalProof": false,
+      "harnessIdentity": {
+        "sha256": null,
+        "source": "not recorded; harness was uncommitted during this run"
+      },
       "reviewSnapshot": "20261204T111255114408Z",
       "checkedAt": "2026-12-04T11:17:22.320Z",
       "case": "http-403",
@@ -2331,6 +2393,7 @@
         "destinationRevisionsAndAutosavesUnchanged": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": null,
         "setupReused": false,
@@ -2500,6 +2563,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": true,
+      "harnessIdentity": {
+        "sha256": "40ab67e7f6830925636192e9fa23cb9f522f8a57e173a8e900b14e9c245f3560",
+        "source": "derived after run by coordinator request: script blob of commit 2b68e9a; worktree verified clean before run; not measured during run"
+      },
       "reviewSnapshot": "20261204T111255114408Z",
       "checkedAt": "2026-12-04T11:23:44.308Z",
       "case": "http-403",
@@ -2547,6 +2614,7 @@
         "destinationRevisionsAndAutosavesUnchanged": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": null,
         "setupReused": false,
@@ -2716,6 +2784,10 @@
       "provenance": "current-resume-same-session",
       "overlappedAnotherOperator": false,
       "isolatedFinalProof": true,
+      "harnessIdentity": {
+        "sha256": "40ab67e7f6830925636192e9fa23cb9f522f8a57e173a8e900b14e9c245f3560",
+        "source": "derived after run by coordinator request: script blob of commit 2b68e9a; worktree verified clean before run; not measured during run"
+      },
       "reviewSnapshot": "20261204T111255114408Z",
       "checkedAt": "2026-12-04T11:25:14.877Z",
       "case": "http-403",
@@ -2763,6 +2835,7 @@
         "destinationRevisionsAndAutosavesUnchanged": true,
         "sourceDataUnchanged": true
       },
+      "nonBooleanFieldsMovedFromRawChecks": {},
       "ids": {
         "setupContainer": null,
         "setupReused": false,
@@ -2925,6 +2998,226 @@
           }
         }
       }
+    },
+    {
+      "run": "verify-container-chrome-ab-1796383789571",
+      "round": "final-isolated-verify",
+      "provenance": "current-resume-same-session",
+      "overlappedAnotherOperator": false,
+      "isolatedFinalProof": true,
+      "harnessIdentity": {
+        "sha256": "c31f66f4b2ee4eed95f317342f31a36e50a21b657a739f785188d11d5e9c877f",
+        "source": "measured at run start from the script bytes"
+      },
+      "reviewSnapshot": "20261204T111255114408Z",
+      "checkedAt": "2026-12-04T11:29:49.572Z",
+      "case": "verify-container",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "FINAL isolated read-only verify (H05): both saved children nested checks in editor and anonymous frontend; single operator, zero browsers/harness before.",
+      "declaredNativeSetup": null,
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 130,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-16e22369.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "steps": [
+        "editors-ready",
+        "fresh-reopen-verified-read-only",
+        "frontend-independent-passed"
+      ],
+      "checks": {
+        "reopenedPreexistingUnchanged": true,
+        "reopenedContainerChildrenExact": true,
+        "childReferencesAttachment_7ac891c": true,
+        "childEqualsPersistedSource_7ac891c": true,
+        "childIdsIndependent_7ac891c": true,
+        "readback_7ac891c": true,
+        "childReferencesAttachment_df3bfb5": true,
+        "childEqualsPersistedSource_df3bfb5": true,
+        "childIdsIndependent_df3bfb5": true,
+        "readback_df3bfb5": true,
+        "reopenedDocumentIdsUnique": true,
+        "editorNotDirty": true,
+        "sourceUnchanged": true,
+        "frontendImageNestedInContainer_7ac891c": true,
+        "frontendImageNestedInContainer_df3bfb5": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "destinationRevisionsAndAutosavesUnchanged": true,
+        "sourceDataUnchanged": true
+      },
+      "nonBooleanFieldsMovedFromRawChecks": {},
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "insertedPairs": [
+          {
+            "rootId": "7ac891c",
+            "attachmentId": 125
+          },
+          {
+            "rootId": "df3bfb5",
+            "attachmentId": 130
+          }
+        ],
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {},
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            130,
+            129,
+            125
+          ]
+        },
+        "frontendNesting": {
+          "7ac891c": {
+            "imagesWithUrl": 1,
+            "containerElements": 1,
+            "rootElements": 1,
+            "insideContainer": true,
+            "insideInsertedRoot": true,
+            "rootInsideContainer": true
+          },
+          "df3bfb5": {
+            "imagesWithUrl": 1,
+            "containerElements": 1,
+            "rootElements": 1,
+            "insideContainer": true,
+            "insideInsertedRoot": true,
+            "rootInsideContainer": true
+          }
+        }
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        }
+      }
     }
   ],
   "finalState": {
@@ -2985,8 +3278,8 @@
   },
   "audit": {
     "rawReports": {
-      "total": 14,
-      "okTrue": 10,
+      "total": 15,
+      "okTrue": 11,
       "okFalse": 4,
       "incompleteWithoutReport": 0
     },
@@ -3005,10 +3298,34 @@
       "okTrue": 2,
       "okFalse": 0
     },
+    "finalIsolatedVerify": {
+      "total": 1,
+      "okTrue": 1,
+      "okFalse": 0
+    },
+    "finalProofSet": [
+      "http-403-chrome-ab-1796383424307",
+      "http-403-edge-ab-1796383514876",
+      "verify-container-chrome-ab-1796383789571"
+    ],
+    "outsideProof": [
+      "http-403-chrome-ab-1796382855905",
+      "http-403-edge-ab-1796382961745"
+    ],
     "operationalLimit": "Resolved: an older resume of the same session overlapped the newer one during review-2; final serial isolated runs replace the overlapped proof.",
     "note": "ok counts are taken from raw reports; a run is one harness process, not an aggregated journey."
   },
   "reviewSnapshot": "20261204T111255114408Z",
+  "compositeProofs": {
+    "containerChrome": {
+      "note": "No single ok=true Chrome container run. Insertion/readback/history/native save come from the ok=false run whose post-reopen harness comparison failed; reopen/frontend come from later read-only verifies (final isolated verify included).",
+      "runs": [
+        "container-chrome-ab-1796381901974",
+        "verify-container-chrome-ab-1796382115540",
+        "verify-container-chrome-ab-1796383789571"
+      ]
+    }
+  },
   "limits": [
     "Chrome/Edge headless isolated profiles, loopback CDP; not the user browser.",
     "Elementor Free and Free + PRO Elements 4.4.2 only; not official Pro.",

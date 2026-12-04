@@ -36,10 +36,12 @@ export function markerAllows(marker){
 }
 check(secrets&&fs.existsSync(path.join(secrets,'wp-a-admin-password'))&&fs.existsSync(markerPath),'NEW_LAB_MARKER_REQUIRED');
 const marker=JSON.parse(fs.readFileSync(markerPath,'utf8'));check(markerAllows(marker),'MARKER_MISMATCH');
+/** Review-round marker: ready must be exactly true, new snapshot distinct from lab-ready/historical, optional pages exact. */
+export function reviewAllows(review,marker){return !!(review&&typeof review.snapshot==='string'&&/^\d{8}T\d{6,}Z$/.test(review.snapshot)&&review.snapshot!==marker.snapshot&&!HISTORICAL_SNAPSHOTS.includes(review.snapshot)&&review.ready===true&&(review.allowedPages===undefined||(Object.keys(review.allowedPages).sort().join()==='a,b'&&review.allowedPages.a===52&&review.allowedPages.b===111)));}
 // Review round (2026-12-04): a NEW review-ready marker authorizes this round; lab-ready remains the original own baseline.
 const reviewPath=path.join(path.dirname(markerPath),'review-ready.json');check(fs.existsSync(reviewPath),'REVIEW_MARKER_REQUIRED');
 const review=JSON.parse(fs.readFileSync(reviewPath,'utf8'));
-check(review&&typeof review.snapshot==='string'&&/^\d{8}T\d{6,}Z$/.test(review.snapshot)&&review.snapshot!==marker.snapshot&&!HISTORICAL_SNAPSHOTS.includes(review.snapshot)&&review.ready!==false&&(review.allowedPages===undefined||(Object.keys(review.allowedPages).sort().join()==='a,b'&&review.allowedPages.a===52&&review.allowedPages.b===111)),'REVIEW_MARKER_MISMATCH');
+check(reviewAllows(review,marker),'REVIEW_MARKER_MISMATCH');
 check(fs.readFileSync(path.join(app,'src/media/feature.ts'),'utf8').includes('MEDIA_TRANSPORT_ENABLED = true'),'ENABLED_BUILD_REQUIRED');
 
 const direction=arg('--direction','ab');check(['ab','ba'].includes(direction),'DIRECTION');
@@ -55,7 +57,7 @@ const step=t=>{report.steps.push(t);console.log(t);save();};
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const buildHash=createHash('sha256');report.buildFiles={};
 (function walk(d){for(const name of fs.readdirSync(d).sort()){const f=path.join(d,name);if(fs.statSync(f).isDirectory())walk(f);else{const rel=path.relative(build,f).split(path.sep).join('/'),buf=fs.readFileSync(f);report.buildFiles[rel]=hash(buf);buildHash.update(rel).update(buf);}}})(build);
-report.buildSha256=buildHash.digest('hex');report.findings.buildEqualsApprovedJourneyBuild=report.buildSha256===APPROVED_BUILD;
+report.harnessSha256=hash(fs.readFileSync(new URL(import.meta.url)));report.buildSha256=buildHash.digest('hex');report.findings.buildEqualsApprovedJourneyBuild=report.buildSha256===APPROVED_BUILD;
 report.manifest=JSON.parse(fs.readFileSync(path.join(build,'manifest.json'),'utf8'));
 
 // Read-only WP-CLI/filesystem observation of own data. Only IDs, titles, file names and hashes leave the containers.
@@ -131,6 +133,7 @@ async function anonymousFrontend(ext,containerId,items){
   report.checks.frontendNoLoggedInClass=await cdp.read(`!document.body.classList.contains('logged-in')&&!document.querySelector('#wpadminbar')`,s);
 }
 
+const booleanChecks=()=>Object.values(report.checks).every(v=>typeof v==='boolean');
 try{
   report.browserVersion=(await cdp.send('Browser.getVersion')).product;
   const {id:ext}=await cdp.send('Extensions.loadUnpacked',{path:build});const a=await newTab(cdp),b=await newTab(cdp);
@@ -168,7 +171,7 @@ try{
     report.checks.sourceUnchanged=await cdp.read(docJson,src.sessionId)===beforeSrc;
     check(Object.values(report.checks).every(Boolean),'REOPEN_MISMATCH');step('fresh-reopen-verified-read-only');
     stage='frontend';await anonymousFrontend(ext,containerId,items);
-    check(Object.values(report.checks).every(Boolean),'FINAL_CHECK_FALSE');report.ok=true;step('frontend-independent-passed');
+    check(booleanChecks()&&Object.values(report.checks).every(Boolean),'FINAL_CHECK_FALSE');report.ok=true;step('frontend-independent-passed');
   } else if(kase==='container'){
     let containerId,setupIds,containerBefore;
     if(reuse){
@@ -250,7 +253,7 @@ try{
     report.checks.reopenedPreexistingUnchanged=JSON.stringify((await cdp.read('elementor.elements.toJSON()',dst.sessionId)).slice(0,baseIds.length))===JSON.stringify(baseTrees);
     check(Object.values(report.checks).every(Boolean),'REOPEN_MISMATCH');step('save-and-reopen-passed');
     stage='frontend';await anonymousFrontend(ext,containerId,[{rootId:cReopen.elements.at(-1).id,url:report.destination.url}]);
-    check(Object.values(report.checks).every(Boolean),'FINAL_CHECK_FALSE');report.ok=true;step('frontend-independent-passed');
+    check(booleanChecks()&&Object.values(report.checks).every(Boolean),'FINAL_CHECK_FALSE');report.ok=true;step('frontend-independent-passed');
   } else {
     // ---- HTTP 403 fault injection at the browser boundary, one operation, document-end target. ----
     const uploadUrl=report.destination.origin+'/wp-admin/async-upload.php',beforeDst=await cdp.read(docJson,dst.sessionId);
