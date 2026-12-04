@@ -95,3 +95,52 @@ Arquivo revisado: cópia `.local/media-cases-review-1/media-native-cases.mjs` (n
 Pela leitura, o resultado esperado do 403 é `Recusado: Resultado incerto…` sem ID de mídia: o upload começou (`started:true`), o 403 não é 5xx e o `error` nativo chama o nosso `fail`. O harness aceita `uncertain` ou `upload` e registra qual ocorreu como finding. Isso está correto.
 
 Status: revisão intermediária de uma cópia não comitada. Não aprova o módulo. A revisão final exige o commit fixo e os relatórios reais das execuções.
+
+## Revisão final intermediária — commit fixo `2b68e9a`
+
+Lido somente por `git show` de `2b68e9a` (`codex/poc-media-native-cases`, sobre `971ffc9`, base `904aa3e`): harness, `MEDIA_NATIVE_CASES.md` e evidência. Runtime `src/media/*` sem diff em relação a `904aa3e`. Não executei WordPress, Docker nem browser; os resultados das execuções são do implementador/coordenação, não confirmados por esta QA. Probe offline (modelo do glob e da classificação, não CDP): a URL exata com POST recebe 403; query, barra final, outra origem e GET são pausados, bloqueados e reprovam o check; admin-ajax não é interceptado.
+
+### H01–H08 no código fixo
+
+| Item | Situação |
+| --- | --- |
+| H01 | **Resolvido.** `*/wp-admin/async-upload.php*` na fase Request. Só o POST com a URL exata recebe 403; qualquer variação recebe `failRequest` e conta como `unexpected`. Os eventos guardam só `variant`/método, sem URL completa nem postData/headers. |
+| H02 | **Resolvido.** `paused===1`, `fulfilled403===1`, extras/inesperadas 0, `requestWillBeSent===1` e respostas `[403]`, conferidos após a falha e de novo após as repetições. |
+| H03 | **Resolvido no escopo 403.** IDs de `revision` (`inherit`, que inclui autosave) do post de destino antes e depois; check só no caso 403, apenas registrados nos casos com save. |
+| H04 | **Resolvido como finding.** Contagem de POSTs `admin-ajax.php` só por path/método, declarada como ruído possível. |
+| H05 | **Resolvido no código.** Check por raiz (`7ac891c`/B125 e `df3bfb5`/B130): imagem, contêiner e raiz únicos, imagem ⊂ raiz ⊂ contêiner. Prova apenas na execução verify `…2861545`, que **sobrepôs** a duplicata (abaixo). |
+| H06 | Declaração honesta de retenção privada local. A decisão de apagar fica com a coordenação. |
+| H07 | Declaração honesta: só o Preparar habilitado exercita `isTrusted`. |
+| H08 | Coberto pela execução Edge `…2387531` (pre=1). Literal no JSON em memória após inserir e no redo; undo com igualdade literal do documento inteiro. **Na reabertura a comparação é semântica** (IDs normalizados e `custom_css:null`), não literal. O texto "literalmente igual após … reabrir" exagera; corrigir para "semanticamente igual (persistido × persistido)". |
+
+### Incidente operacional e proveniência
+
+A coordenação informou a causa: o monitor tratou um `result` intermediário vazio como fim do CLI e retomou a sessão com o CLI anterior ainda vivo. Por um breve período, dois workers Claude atuaram com o mesmo UUID/worktree; o PID antigo 32356 foi encerrado e o 27272 seguiu. As execuções `http-403-chrome-ab-1796382855905` e `http-403-edge-ab-1796382961745` vieram desse worker duplicado, **não de agente externo**. O texto "Não sei quem os iniciou" deve ser atualizado com essa proveniência, mantendo-as fora da prova.
+
+As execuções próprias da rodada de revisão (`…2861545` verify, `…2946144` Chrome 403, `…3042319` Edge 403) se sobrepuseram às duplicatas no mesmo B111. Todas registram zero mídia/arquivo/save, mas **não são isoladas**. A coordenação já decidiu não usá-las como base da prova final e roda agora só 403 Chrome + 403 Edge em série.
+
+**Lacuna (P2):** o check H05 de aninhamento para os dois filhos só existe na verify sobreposta, e a nova rodada serial não inclui verify. Recomendo uma verify somente leitura serial, dentro da mesma unidade e sem upload/setup; ou declarar H05 como provado apenas em execução não isolada.
+
+### Auditoria de contagem (evidência: 7 iniciais + 5 extras = 12)
+
+Os números do `audit` conferem com o campo `ok` bruto: inicial 3 true/4 false; revisão própria 3 true; duplicatas 2 true. Valores `url` (string) dentro de `checks` nas execuções 2–4 são truthy e não são checks booleanos; recomendo movê-los para `data`.
+
+| Classe | Execuções |
+| --- | --- |
+| `ok` literal completo | `…2387531` contêiner Edge (36/36, B130); `…2192457` 403 Chrome com padrão **exato, pré-H01** (16 checks) |
+| `ok` literal somente leitura | `…2115540` verify Chrome (rodada inicial, aninhamento ainda finding) |
+| `ok` literal, porém sobreposto | `…2861545` verify, `…2946144` 403 Chrome, `…3042319` 403 Edge |
+| Tentativa que parou | `…1781186` (LAB_TAB; deixou o setup `d26285b` salvo), `…1901974` (REOPEN_MISMATCH; B125 salva), `…2036763` (verify), `…2303442` (HISTORY_DIVERGENCE; **B129 órfã**) |
+| Fora da prova | `…2855905`, `…2961745` (worker duplicado) |
+
+**Contêiner Chrome é comprovação composta, sem execução `ok` completa:** a inserção, o histórico e o save vêm de `…1901974` (`ok=false`, `reopenedContainerChild=false`); a reabertura e o frontend vêm de verifies posteriores. A tabela do Caso 1 deve rotular a linha Chrome como composta. Nenhum check foi afrouxado para isso; a falha foi corrigida no harness (comparação persistido × persistido).
+
+### Outros achados
+
+- **P3:** a evidência não grava o SHA do harness por execução. As execuções 1–7 usaram versões intermediárias não comitadas, e não dá para vincular cada relatório ao `2b68e9a`. Gravar `harnessSha256` nas novas execuções seriais.
+- **P3:** a numeração do documento (1–10 próprias) difere da ordem da evidência (12 itens). Por exemplo, "9 Chrome/10 Edge" no documento correspondem às posições 10/12 da evidência. Citar pelos IDs.
+- O `--review-ready` aceita `ready` ausente (`review.ready!==false`). É mais frouxo que o `lab-ready` (`ready===true`); sugiro exigir `true` no próximo marcador.
+
+### Status
+
+Intermediário. H01–H05 estão resolvidos no código fixo; H06/H07 têm declarações honestas; H08 está coberto, com ressalva de redação. Faltam o commit/tag final e a evidência das novas execuções 403 Chrome/Edge seriais, e a decisão sobre uma verify serial (H05). Não aprova o módulo, nem F1, main ou deploy.
