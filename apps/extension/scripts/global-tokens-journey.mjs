@@ -5,7 +5,8 @@
 //   node scripts/global-tokens-journey.mjs journey --phase frontend --b135-root <id> --b135-class-label <l> --b135-var-label <l> --secrets-dir <dir> --marker <ready.json>
 //
 // `compare` diffs two read-only keyed snapshots (posts by ID, metas by key, Elementor options) and
-// classifies each change (allowed, globalStore, housekeeping, derived, changed). It never prints values.
+// classifies each change (allowed, derived | globalStore, housekeeping | changed, added, removed, invalid).
+// Fail-closed exit: PASS 0, REVIEW 3, FAIL 2. It never prints values.
 // `journey` drives an isolated headless Chrome (no extension, loopback CDP) through the native GUI:
 // insert the already-imported local template into B135, undo/redo, save/reopen, anonymous frontend.
 // The source-variable independence probe is intentionally not implemented until the frontend is positive.
@@ -22,55 +23,116 @@ const isMain = !!process.argv[1] && pathToFileURL(path.resolve(process.argv[1]))
 const arg = (name, fallback) => { const i = args.indexOf(name); return i === -1 ? fallback : args[i + 1]; };
 
 // ---- keyed snapshot comparison ---------------------------------------------------------------
-// Metas/options Elementor rebuilds on its own after any save/import/global change.
+// Fail-closed: only explicit keys/prefixes observed in the F1 labs are cache; everything unknown fails.
+// Sources: Elementor 4.4.2 ZIP e767e637… (see docs/reviews/GLOBAL_TOKENS_NATIVE_REVIEW_2026-12-04.md).
 const DERIVED_META = new Set(['_elementor_css', '_elementor_element_cache', '_elementor_page_assets']);
-const DERIVED_OPTION = [/atomic.*valid/i, /design[-_]system[-_]sync/i, /_elementor_global_css/, /elementor_css_print/i];
-// Kit metas that are the global classes/variables store: expected to change when globals are created,
-// but only acceptable together with a semantic readback of every preexisting ID (done in the journey).
-const GLOBAL_STORE_META = /^_elementor_global_(classes_(labels|order|post_ids)(_preview)?|variables)$/;
-// Editor-load bookkeeping written by Elementor/PRO Elements just by opening the editor or library.
-const HOUSEKEEPING_OPTION = [/promotion/i, /upsell/i];
-const HOUSEKEEPING_META = /^_elementor_migrations_state_/;
+const DERIVED_OPTION = new Set(['_elementor_design_system_sync_css_meta', '_elementor_assets_data', 'elementor-custom-breakpoints-files']);
+const DERIVED_OPTION_PREFIX = ['elementor_atomic_cache_validity__', 'elementor_atomic_styles_fonts-'];
+// Kit metas holding the global classes/variables store. Never accepted here: they need an external
+// readback of every preexisting ID (journey/manifest review), so they are REVIEW, never PASS.
+const GLOBAL_STORE_META = new Set(['_elementor_global_variables', '_elementor_global_classes_labels',
+  '_elementor_global_classes_labels_preview', '_elementor_global_classes_order', '_elementor_global_classes_order_preview',
+  '_elementor_global_classes_post_ids', '_elementor_global_classes_post_ids_preview']);
+// Known promotion/remote-asset options and migration-state metas: listed as REVIEW, no causality assumed.
+const HOUSEKEEPING_OPTION = new Set(['_elementor_free_to_pro_upsell', '_elementor_v4_promotions',
+  'elementor_conversion_banner_assets_data', 'elementor_pointer_assets_data', 'elementor_side_menu_assets_data',
+  '_elementor_onboarding_account_screen_assets', 'elementor_pro_setup_panel_promotion_assets_data',
+  'elementor_sticky_panel_promotion_assets_data', 'elementor_theme_builder_promotion_assets_data']);
+const HOUSEKEEPING_META = /^_elementor_migrations_state_[0-9a-f]{4}$/;
+const POST_FIELDS = ['type', 'status', 'parent', 'titleSha', 'contentSha'];
+const SAFE_NAME = /^[A-Za-z0-9_.:-]{1,191}$/;
+const POST_ID = /^[1-9][0-9]{0,18}$/;
+const ALLOW = /^[a-z]{1,8}:[1-9][0-9]{0,18}$/;
 
+const isPlain = v => v !== null && typeof v === 'object' && !Array.isArray(v)
+  && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+// PHP json_encode([]) gives a list for an empty meta map.
+const metaOf = p => (Array.isArray(p.meta) && p.meta.length === 0 ? {} : p.meta);
+const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
+const isDerivedOption = name => DERIVED_OPTION.has(name) || DERIVED_OPTION_PREFIX.some(p => name.startsWith(p));
+
+function siteShapeError(s) {
+  if (!isPlain(s) || !Number.isSafeInteger(s.kit) || s.kit <= 0 || !isPlain(s.posts) || !isPlain(s.options)) return 'site-shape';
+  for (const [id, p] of Object.entries(s.posts)) {
+    if (!POST_ID.test(id) || !isPlain(p) || typeof p.type !== 'string' || !SAFE_NAME.test(p.type)) return 'post-shape';
+    const m = metaOf(p);
+    if (!isPlain(m) || Object.keys(m).some(k => !SAFE_NAME.test(k))) return 'meta-shape';
+  }
+  if (Object.keys(s.options).some(k => !SAFE_NAME.test(k))) return 'option-shape';
+  return null;
+}
+
+/** Pure, no I/O. Categories: derived/allowed pass; globalStore/housekeeping review; others fail. Never values. */
 export function compareKeyed(before, after, allowedPosts = new Set()) {
-  const out = { derived: [], allowed: [], globalStore: [], housekeeping: [], changed: [], added: [], removed: [] };
-  for (const site of Object.keys(before)) {
+  const out = { derived: [], allowed: [], globalStore: [], housekeeping: [], changed: [], added: [], removed: [], invalid: [] };
+  if (!isPlain(before) || !isPlain(after)) { out.invalid.push({ key: 'snapshot', reason: 'snapshot-shape' }); return out; }
+  for (const site of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (!/^[a-z]{1,8}$/.test(site)) { out.invalid.push({ key: 'site', reason: 'site-name' }); continue; }
+    if (!Object.hasOwn(before, site) || !Object.hasOwn(after, site)) { out.invalid.push({ key: site, reason: 'site-missing' }); continue; }
     const b = before[site], a = after[site];
-    const sitePosts = new Set([...Object.keys(b.posts), ...Object.keys(a.posts)]);
-    for (const id of sitePosts) {
+    const bad = siteShapeError(b) ?? siteShapeError(a);
+    if (bad) { out.invalid.push({ key: site, reason: bad }); continue; }
+    if (b.kit !== a.kit) out.changed.push({ key: `${site}:active_kit`, fields: [], metas: [] });
+    for (const id of new Set([...Object.keys(b.posts), ...Object.keys(a.posts)])) {
       const key = `${site}:${id}`;
       const pb = b.posts[id], pa = a.posts[id];
+      // New/removed posts always fail here, including an --allow'ed ID: accept them only via manifest+readback.
       if (!pb) { out.added.push({ key, type: pa.type }); continue; }
       if (!pa) { out.removed.push({ key, type: pb.type }); continue; }
-      const fields = ['type', 'status', 'parent', 'titleSha', 'contentSha'].filter(f => pb[f] !== pa[f]);
-      const metaKeys = new Set([...Object.keys(pb.meta ?? {}), ...Object.keys(pa.meta ?? {})]);
-      const metas = [...metaKeys].filter(k => JSON.stringify(pb.meta?.[k] ?? null) !== JSON.stringify(pa.meta?.[k] ?? null));
+      const fields = POST_FIELDS.filter(f => !same(pb[f], pa[f]));
+      const mb = metaOf(pb), ma = metaOf(pa);
+      const metas = [...new Set([...Object.keys(mb), ...Object.keys(ma)])].filter(k => !same(mb[k], ma[k])).sort();
       if (!fields.length && !metas.length) continue;
-      const real = [...fields, ...metas.filter(k => !DERIVED_META.has(k))];
+      const real = metas.filter(k => !DERIVED_META.has(k));
       const entry = { key, type: pb.type, fields, metas };
-      if (allowedPosts.has(key)) out.allowed.push(entry);
-      else if (!real.length) out.derived.push(entry);
-      else if (!fields.length && pb.type === 'elementor_library' && Number(id) === b.kit && real.every(k => GLOBAL_STORE_META.test(k))) out.globalStore.push(entry);
+      const isKit = Number(id) === b.kit && pb.type === 'elementor_library';
+      if (allowedPosts.has(key) && !fields.includes('type')) out.allowed.push(entry);
+      else if (!fields.length && !real.length) out.derived.push(entry);
+      else if (!fields.length && isKit && real.every(k => GLOBAL_STORE_META.has(k))) out.globalStore.push(entry);
       else if (!fields.length && real.every(k => HOUSEKEEPING_META.test(k))) out.housekeeping.push(entry);
       else out.changed.push(entry);
     }
-    const optionKeys = new Set([...Object.keys(b.options), ...Object.keys(a.options)]);
-    for (const name of optionKeys) {
-      if (JSON.stringify(b.options[name] ?? null) === JSON.stringify(a.options[name] ?? null)) continue;
-      const entry = { key: `${site}:option:${name}`, metas: [] };
-      (DERIVED_OPTION.some(r => r.test(name)) ? out.derived : HOUSEKEEPING_OPTION.some(r => r.test(name)) ? out.housekeeping : out.changed).push(entry);
+    for (const name of new Set([...Object.keys(b.options), ...Object.keys(a.options)])) {
+      if (same(b.options[name], a.options[name])) continue;
+      const state = !Object.hasOwn(b.options, name) ? 'added' : !Object.hasOwn(a.options, name) ? 'removed' : 'changed';
+      const entry = { key: `${site}:option:${name}`, state, metas: [] };
+      (name === 'elementor_active_kit' ? out.changed : isDerivedOption(name) ? out.derived
+        : HOUSEKEEPING_OPTION.has(name) ? out.housekeeping : out.changed).push(entry);
     }
-    if (b.kit !== a.kit) out.changed.push({ key: `${site}:active_kit`, metas: [] });
   }
   return out;
 }
 
+/** FAIL (exit 2) > REVIEW (exit 3) > PASS (exit 0). PASS only means "keyed scope preserved"; it is not readback. */
+export function keyedVerdict(result) {
+  const n = k => (Array.isArray(result?.[k]) ? result[k].length : 0);
+  const counts = Object.fromEntries(['derived', 'allowed', 'globalStore', 'housekeeping', 'changed', 'added', 'removed', 'invalid'].map(k => [k, n(k)]));
+  const fail = ['invalid', 'added', 'removed', 'changed'].filter(k => counts[k]);
+  const review = ['globalStore', 'housekeeping'].filter(k => counts[k]);
+  if (!result || typeof result !== 'object') return { verdict: 'FAIL', exitCode: 2, reasons: ['invalid'], counts };
+  if (fail.length) return { verdict: 'FAIL', exitCode: 2, reasons: fail, counts };
+  if (review.length) return { verdict: 'REVIEW', exitCode: 3, reasons: review, counts };
+  return { verdict: 'PASS', exitCode: 0, reasons: [], counts };
+}
+
+export function parseAllow(text) {
+  const items = String(text ?? '').split(',').filter(Boolean);
+  if (items.some(x => !ALLOW.test(x))) throw new Error('ALLOW');
+  return new Set(items);
+}
+
 if (isMain && command === 'compare') {
-  const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-  const allowed = new Set(String(arg('--allow', '')).split(',').filter(Boolean));
-  const result = compareKeyed(read(arg('--baseline')), read(arg('--current')), allowed);
-  console.log(JSON.stringify(result, null, 2));
-  process.exitCode = result.changed.length || result.removed.length ? 2 : 0; // globalStore/housekeeping need readback, not silence
+  let report;
+  try {
+    const read = f => { check(typeof f === 'string' && f.length > 0, 'ARGS'); return JSON.parse(fs.readFileSync(f, 'utf8')); };
+    const result = compareKeyed(read(arg('--baseline')), read(arg('--current')), parseAllow(arg('--allow', '')));
+    report = { ...keyedVerdict(result), result };
+  } catch {
+    // Unreadable/malformed input: closed, without echoing raw content or error text.
+    report = { verdict: 'FAIL', exitCode: 2, reasons: ['input'], counts: {}, result: null };
+  }
+  console.log(JSON.stringify(report, null, 2));
+  process.exitCode = report.exitCode; // globalStore/housekeeping need external readback/review, never silence
 }
 
 // ---- page expressions (literal, read-only) -----------------------------------------------------

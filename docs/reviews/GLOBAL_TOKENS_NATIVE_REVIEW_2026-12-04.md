@@ -112,3 +112,35 @@ A limpeza dos perfis de teste foi bloqueada pela política automática na coorde
 ## 8. Independência e finalização (adendo Claude QA)
 
 A revisão dos artefatos de independência (`independence-probe-1796404009154`) e de finalização (`finalize-owned-1796404538892`) está em [GLOBAL_TOKENS_INDEPENDENCE_REVIEW_2026-12-04.md](GLOBAL_TOKENS_INDEPENDENCE_REVIEW_2026-12-04.md). Os itens 7 do §4 (sonda na origem) e o frontend após invalidação nativa têm evidência positiva no recorte. A comparação por chave dos três intervalos resultou em `REVIEW`, sem `FAIL`/`UNKNOWN`/`NEEDS_READBACK`. Duas options de promoção foram reclassificadas por fonte e a migração A74 foi listada separadamente. O PUT de valor igual não é neutro: exige `manage_options`, altera watermark/`updated_at` e limpa o CSS do site. Ele fica aceito **apenas** sobre a variável recém-criada do manifesto. Os demais limites do §3 e a não aprovação de T06/T07/T11–T13 permanecem.
+
+## 9. Correção fail-closed do `compare` da jornada (Claude QA, autorizada pela coordenação)
+
+Corrige o achado 3 do adendo 7. Alterados somente o bloco de comparação/CLI de `apps/extension/scripts/global-tokens-journey.mjs`, acima das expressões de página, e o novo `apps/extension/scripts/global-tokens-compare.verify.mjs`. As fases `journey`, o frontend e o harness de inserção não mudaram. `compareKeyed` continua importável e sem efeitos.
+
+- **Veredito exportado:** `keyedVerdict(result)` devolve `FAIL` (exit 2), `REVIEW` (exit 3) ou `PASS` (exit 0). Também devolve `reasons` e contagens por categoria. `PASS` vale só para o escopo do snapshot, não para readback.
+- **FAIL:** qualquer post novo (`added`, inclusive com ID passado em `--allow`), post removido, campo ou meta desconhecida, mudança de `type`, kit ativo ou option `elementor_active_kit`, site ausente ou extra, snapshot malformado (`invalid`, sem eco de valores) e entrada ilegível no CLI.
+- **Cache (`derived`):** só chaves exatas. Metas `_elementor_css`, `_elementor_element_cache` e `_elementor_page_assets`. Options `_elementor_design_system_sync_css_meta`, `_elementor_assets_data` e `elementor-custom-breakpoints-files`, mais os prefixos exatos `elementor_atomic_cache_validity__` e `elementor_atomic_styles_fonts-`. Cada entrada traz chave e estado. As regexes amplas `/design[-_]system[-_]sync/`, `/promotion/`, `/upsell/`, `/_elementor_global_css/` e `/elementor_css_print/` foram removidas.
+- **REVIEW:** `globalStore`, as sete metas de store do kit ativo, exige readback externo. `housekeeping` cobre as nove options de promoção nomeadas por fonte e as metas `_elementor_migrations_state_xxxx`, sem causalidade presumida. Nenhuma delas resulta em exit 0.
+- **`--allow site:id`:** formato validado; aceita só mudanças de campo/meta da página existente declarada; não aceita post novo nem troca de tipo.
+
+Verificação: `node --check` nos dois arquivos; `node --test apps/extension/scripts/global-tokens-compare.verify.mjs` → **8/8**. Os testes cobrem:
+
+- os três repros: post `b:999999`; options estrangeiras com `design_system_sync`/`promotion`; store e housekeeping como REVIEW;
+- metas desconhecidas, post removido, kit e site ausente;
+- igualdade e cache derivado explícito passando, com o prefixo inexato `elementor_atomic_styles_fonts_x` reprovado;
+- `--allow` restrito ao ID declarado;
+- seis formas de snapshot malformado sem eco;
+- o CLI real com exit 0/3/2.
+
+Sete mutações da correção, em cópia ignorada, foram todas detectadas pelos testes. Elas reintroduziam:
+
+- `added` aceito;
+- regexes amplas de promoção e sync;
+- store aceito;
+- post novo via `--allow`;
+- prefixo frouxo;
+- ausência de validação.
+
+Snapshots sintéticos apenas; sem WP/browser/Docker/REST.
+
+Limite: o `GLOBAL_TOKENS.md:25` ainda descreve as categorias antigas, sem `added`/`invalid` nem os exits. Fica fora da área desta frente e cabe à coordenação atualizá-lo.
