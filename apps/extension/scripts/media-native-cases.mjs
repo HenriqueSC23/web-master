@@ -36,12 +36,16 @@ export function markerAllows(marker){
 }
 check(secrets&&fs.existsSync(path.join(secrets,'wp-a-admin-password'))&&fs.existsSync(markerPath),'NEW_LAB_MARKER_REQUIRED');
 const marker=JSON.parse(fs.readFileSync(markerPath,'utf8'));check(markerAllows(marker),'MARKER_MISMATCH');
+// Review round (2026-12-04): a NEW review-ready marker authorizes this round; lab-ready remains the original own baseline.
+const reviewPath=path.join(path.dirname(markerPath),'review-ready.json');check(fs.existsSync(reviewPath),'REVIEW_MARKER_REQUIRED');
+const review=JSON.parse(fs.readFileSync(reviewPath,'utf8'));
+check(review&&typeof review.snapshot==='string'&&/^\d{8}T\d{6,}Z$/.test(review.snapshot)&&review.snapshot!==marker.snapshot&&!HISTORICAL_SNAPSHOTS.includes(review.snapshot)&&review.ready!==false&&(review.allowedPages===undefined||(Object.keys(review.allowedPages).sort().join()==='a,b'&&review.allowedPages.a===52&&review.allowedPages.b===111)),'REVIEW_MARKER_MISMATCH');
 check(fs.readFileSync(path.join(app,'src/media/feature.ts'),'utf8').includes('MEDIA_TRANSPORT_ENABLED = true'),'ENABLED_BUILD_REQUIRED');
 
 const direction=arg('--direction','ab');check(['ab','ba'].includes(direction),'DIRECTION');
 const srcSite=direction==='ab'?'a':'b',dstSite=direction==='ab'?'b':'a',browser=arg('--browser','chrome');check(['chrome','edge'].includes(browser),'BROWSER');
 const dir=path.join(app,'test-results',`media-case-${kase}-${browser}-${direction}-${Date.now()}`);fs.mkdirSync(dir,{recursive:true});
-const report={checkedAt:new Date().toISOString(),case:kase,browser,direction,snapshot:marker.snapshot,steps:[],checks:{},findings:{},data:{},
+const report={checkedAt:new Date().toISOString(),case:kase,browser,direction,snapshot:marker.snapshot,reviewSnapshot:review.snapshot,steps:[],checks:{},findings:{},data:{},
   declaredNativeSetup:kase==='container'?'document/elements/import of one empty e-flexbox at destination end, saved by real native button; distinct from the panel insertion under test':null,
   faultInjection:kase==='http-403'?'CDP Fetch fulfill HTTP 403 JSON for the exact async-upload.php URL of the destination test tab, once; request never sent to server':null,
   source:{site:srcSite,origin:ORIGIN[srcSite],post:POST[srcSite],attachment:Number(arg('--source-attachment',direction==='ab'?'53':'114'))},
@@ -64,7 +68,8 @@ function observe(site){
   const post=POST[site];
   return{allAttachmentIds:all.map(p=>p.ID).sort((x,y)=>x-y),own,files,
     elementorDataSha256:hash(wp(site,['post','meta','get',String(post),'_elementor_data'])),
-    postModifiedGmt:wp(site,['post','get',String(post),'--field=post_modified_gmt']).trim()};
+    postModifiedGmt:wp(site,['post','get',String(post),'--field=post_modified_gmt']).trim(),
+    revisionIds:wp(site,['post','list','--post_type=revision','--post_parent='+post,'--post_status=inherit','--format=ids']).trim().split(/\s+/).filter(Boolean).map(Number).sort((x,y)=>x-y)};
 }
 function reconcileBoth(label){const out={a:observe('a'),b:observe('b')};report.data[label]=out;save();return out;}
 const before=reconcileBoth('reconciledBefore');
@@ -76,6 +81,7 @@ for(const site of ['a','b']){
 }
 // Coordinator baseline must be intact; any extra own media must be explicitly acknowledged (created by this front).
 for(const site of ['a','b'])check(marker.ownBaseline[site].ownMedia.every(m=>before[site].own.some(p=>p.ID===m.id)),'MARKER_MEDIA_MISSING_'+site.toUpperCase());
+if(review.ownPreexisting)for(const site of ['a','b'])check(isDeepStrictEqual(before[site].own.map(p=>p.ID).sort((x,y)=>x-y),[...review.ownPreexisting[site].ownMediaIds].sort((x,y)=>x-y)),'MEDIA_DIFFERS_FROM_REVIEW_MARKER_'+site.toUpperCase());
 report.findings.ownMediaBeyondMarker={a:before.a.own.map(p=>p.ID).filter(id=>!marker.ownBaseline.a.ownMedia.some(m=>m.id===id)),b:before.b.own.map(p=>p.ID).filter(id=>!marker.ownBaseline.b.ownMedia.some(m=>m.id===id))};
 report.findings.acknowledgedMedia={a:before.a.own.map(p=>p.ID),b:before.b.own.map(p=>p.ID)};
 
@@ -108,16 +114,21 @@ async function readback(tab,attachmentId){
   report.destination.attachment=attachmentId;report.destination.url=m.url;report.destination.sha256=hash(bytes);
   return{bytesEqual:bytes.equals(sourceBytes),alt:m.alt===ALT,dimensions:m.width===32&&m.height===32,local:m.url.startsWith(report.destination.origin+'/wp-content/uploads/')};
 }
-async function anonymousFrontend(ext,url,containerId,rootId){
+async function anonymousFrontend(ext,containerId,items){
   await cdp.send('Extensions.uninstall',{id:ext});
   const ctx=(await cdp.send('Target.createBrowserContext')).browserContextId,targetId=(await cdp.send('Target.createTarget',{url:'about:blank',browserContextId:ctx})).targetId,s=(await cdp.send('Target.attachToTarget',{targetId,flatten:true})).sessionId;
   await cdp.send('Page.enable',{},s);await cdp.send('Runtime.enable',{},s);await cdp.send('Network.enable',{},s);await cdp.send('Network.setBlockedURLs',{urls:[report.source.origin+'/*']},s);
   await cdp.send('Page.navigate',{url:report.destination.origin+'/?page_id='+report.destination.post},s);
-  const img=`[...document.images].find(i=>i.src===${JSON.stringify(url)})`;
-  await cdp.until(`document.readyState==='complete'&&!!(${img})&&${img}.complete&&${img}.naturalWidth===32&&${img}.naturalHeight===32&&${img}.alt===${JSON.stringify(ALT)}`,s,'FRONTEND_IMAGE');
+  report.findings.frontendNesting={};
+  for(const {rootId,url} of items){
+    const img=`[...document.images].find(i=>i.src===${JSON.stringify(url)})`;
+    await cdp.until(`document.readyState==='complete'&&!!(${img})&&${img}.complete&&${img}.naturalWidth===32&&${img}.naturalHeight===32&&${img}.alt===${JSON.stringify(ALT)}`,s,'FRONTEND_IMAGE');
+    const n=await cdp.read(`(()=>{const i=${img},c=document.querySelectorAll('[data-id=${JSON.stringify(containerId)}]'),r=document.querySelectorAll('[data-id=${JSON.stringify(rootId)}]');return{imagesWithUrl:[...document.images].filter(x=>x.src===${JSON.stringify(url)}).length,containerElements:c.length,rootElements:r.length,insideContainer:!!i.closest('[data-id=${JSON.stringify(containerId)}]'),insideInsertedRoot:!!i.closest('[data-id=${JSON.stringify(rootId)}]'),rootInsideContainer:r.length===1&&c.length===1&&c[0]!==r[0]&&c[0].contains(r[0])}})()`,s);
+    report.findings.frontendNesting[rootId]=n;
+    report.checks['frontendImageNestedInContainer_'+rootId]=n.imagesWithUrl===1&&n.containerElements===1&&n.rootElements===1&&n.insideContainer&&n.insideInsertedRoot&&n.rootInsideContainer;
+  }
   report.checks.anonymousFrontendWithoutExtensionSourceBlocked=true;
   report.checks.frontendNoLoggedInClass=await cdp.read(`!document.body.classList.contains('logged-in')&&!document.querySelector('#wpadminbar')`,s);
-  report.findings.frontendNesting=await cdp.read(`(()=>{const i=${img};return{imagesWithUrl:[...document.images].filter(x=>x.src===${JSON.stringify(url)}).length,insideContainer:!!i.closest('[data-id=${JSON.stringify(containerId)}]'),insideInsertedRoot:!!i.closest('[data-id=${JSON.stringify(rootId)}]'),rootInsideContainer:!!document.querySelector('[data-id=${JSON.stringify(containerId)}] [data-id=${JSON.stringify(rootId)}]'),containerHasDataId:!!document.querySelector('[data-id=${JSON.stringify(containerId)}]')}})()`,s);
 }
 
 try{
@@ -133,23 +144,30 @@ try{
   check(flat(srcTree).find(e=>e.widgetType==='e-image').settings.image.value.src.value.id.value===report.source.attachment,'SOURCE_NOT_OWN_IMAGE');
   const knownOwnRoots=String(arg('--known-own-roots','')).split(',').filter(Boolean),reuse=arg('--setup-container');check(!reuse||knownOwnRoots.at(-1)===reuse,'SETUP_CONTAINER_MUST_BE_LAST_KNOWN_ROOT');
   const currentIds=await cdp.read(roots,dst.sessionId);check(currentIds.length===Number(arg('--existing-destination-roots'))&&isDeepStrictEqual(currentIds,[...marker.ownBaseline[dstSite].rootIds,...knownOwnRoots]),'DESTINATION_BASELINE_CHANGED');
+  if(review.ownPreexisting)check(isDeepStrictEqual(currentIds,review.ownPreexisting[dstSite].rootIds),'ROOTS_DIFFER_FROM_REVIEW_MARKER');
   const baseIds=reuse?currentIds.slice(0,-1):currentIds,baseTrees=(await cdp.read('elementor.elements.toJSON()',dst.sessionId)).slice(0,baseIds.length);report.data.preexistingDestinationIds=baseIds;report.data.knownOwnRoots=knownOwnRoots;
 
   if(kase==='verify-container'){
-    stage='verify-saved';const containerId=arg('--setup-container'),attachmentId=Number(arg('--inserted-attachment'));check(containerId&&attachmentId>0&&knownOwnRoots.includes(containerId),'VERIFY_ARGS');
-    report.data.setupContainerId=containerId;report.data.readOnly=true;
-    const cReopen=await cdp.read(tree(containerId),dst.sessionId),child=cReopen.elements[0];report.data.insertedRootId=child?.id;
+    stage='verify-saved';const containerId=arg('--setup-container'),pairs=String(arg('--inserted-pairs','')).split(',').filter(Boolean).map(p=>{const [rootId,att]=p.split(':');return{rootId,attachmentId:Number(att)};});
+    check(containerId&&knownOwnRoots.includes(containerId)&&pairs.length>0&&pairs.every(p=>/^[a-z0-9]{7}$/.test(p.rootId)&&p.attachmentId>0),'VERIFY_ARGS');
+    report.data.setupContainerId=containerId;report.data.readOnly=true;report.data.insertedPairs=pairs;report.data.readbacks={};
+    const cReopen=await cdp.read(tree(containerId),dst.sessionId);
     report.checks.reopenedPreexistingUnchanged=isDeepStrictEqual(currentIds,[...marker.ownBaseline[dstSite].rootIds,...knownOwnRoots]);
-    report.checks.reopenedContainerExactlyOneChild=cReopen.elements.length===1&&cReopen.elType==='e-flexbox';
-    report.checks.reopenedChildReferencesAttachment=flat(cReopen).filter(e=>e.widgetType==='e-image').map(e=>e.settings.image.value.src.value.id.value).join()===String(attachmentId);
-    report.findings.reopenedChildLiteralSemanticEqualsSource=isDeepStrictEqual(semantic(child,{attachment:true}),semantic(srcTree,{attachment:true}));
-    report.checks.reopenedChildEqualsPersistedSource=isDeepStrictEqual(nullCss(semantic(child,{attachment:true})),nullCss(semantic(srcTree,{attachment:true})));if(!report.checks.reopenedChildEqualsPersistedSource)report.findings.reopenDifferences=diffs(semantic(srcTree,{attachment:true}),semantic(child,{attachment:true}));
-    report.checks.reopenedIdsIndependent=!ids(srcTree).some(id=>ids(child).includes(id))&&!styles(srcTree).some(id=>styles(child).includes(id));
+    report.checks.reopenedContainerChildrenExact=cReopen.elType==='e-flexbox'&&isDeepStrictEqual(cReopen.elements.map(e=>e.id),pairs.map(p=>p.rootId));
+    const items=[];
+    for(const [i,p] of pairs.entries()){
+      const child=cReopen.elements[i];check(child,'VERIFY_CHILD_MISSING');
+      report.checks['childReferencesAttachment_'+p.rootId]=flat(child).filter(e=>e.widgetType==='e-image').map(e=>e.settings.image.value.src.value.id.value).join()===String(p.attachmentId);
+      report.checks['childEqualsPersistedSource_'+p.rootId]=isDeepStrictEqual(nullCss(semantic(child,{attachment:true})),nullCss(semantic(srcTree,{attachment:true})));
+      report.checks['childIdsIndependent_'+p.rootId]=!ids(srcTree).some(id=>ids(child).includes(id))&&!styles(srcTree).some(id=>styles(child).includes(id));
+      const rb=await readback(dst,p.attachmentId);report.data.readbacks[p.rootId]={attachmentId:p.attachmentId,url:report.destination.url,sha256:report.destination.sha256,...rb};
+      report.checks['readback_'+p.rootId]=Object.values(rb).every(Boolean);items.push({rootId:p.rootId,url:report.destination.url});
+    }
     const all=await cdp.read('elementor.elements.toJSON()',dst.sessionId),allIds=all.flatMap(ids),allStyles=all.flatMap(styles);report.checks.reopenedDocumentIdsUnique=new Set(allIds).size===allIds.length&&new Set(allStyles).size===allStyles.length;
     report.checks.editorNotDirty=await cdp.read('!elementor.documents.getCurrent().editor.isChanged',dst.sessionId);
-    Object.assign(report.checks,await readback(dst,attachmentId));report.checks.sourceUnchanged=await cdp.read(docJson,src.sessionId)===beforeSrc;
+    report.checks.sourceUnchanged=await cdp.read(docJson,src.sessionId)===beforeSrc;
     check(Object.values(report.checks).every(Boolean),'REOPEN_MISMATCH');step('fresh-reopen-verified-read-only');
-    stage='frontend';await anonymousFrontend(ext,report.destination.url,containerId,child.id);
+    stage='frontend';await anonymousFrontend(ext,containerId,items);
     check(Object.values(report.checks).every(Boolean),'FINAL_CHECK_FALSE');report.ok=true;step('frontend-independent-passed');
   } else if(kase==='container'){
     let containerId,setupIds,containerBefore;
@@ -231,7 +249,7 @@ try{
     report.findings.reopenedEqualsInMemoryRedo=isDeepStrictEqual(semantic(cReopen.elements.at(-1)),semantic(cRedo.elements.at(-1)));if(!report.findings.reopenedEqualsInMemoryRedo)report.findings.memoryToPersistedDifferences=diffs(semantic(cRedo.elements.at(-1)),semantic(cReopen.elements.at(-1)));
     report.checks.reopenedPreexistingUnchanged=JSON.stringify((await cdp.read('elementor.elements.toJSON()',dst.sessionId)).slice(0,baseIds.length))===JSON.stringify(baseTrees);
     check(Object.values(report.checks).every(Boolean),'REOPEN_MISMATCH');step('save-and-reopen-passed');
-    stage='frontend';await anonymousFrontend(ext,report.destination.url,containerId,cReopen.elements.at(-1).id);
+    stage='frontend';await anonymousFrontend(ext,containerId,[{rootId:cReopen.elements.at(-1).id,url:report.destination.url}]);
     check(Object.values(report.checks).every(Boolean),'FINAL_CHECK_FALSE');report.ok=true;step('frontend-independent-passed');
   } else {
     // ---- HTTP 403 fault injection at the browser boundary, one operation, document-end target. ----
@@ -240,23 +258,27 @@ try{
     stage='capture';await select(src,sourceRoots[0]);await panel(src,report.source.origin,ext);report.data.capture=await click(src,'Capturar com imagem','Captura de imagem pronta');step('panel-capture-passed');
     stage='prepare';await panel(dst,report.destination.origin,ext);report.data.prepare=await click(dst,'Preparar destino da imagem','Destino de imagem preparado: fim do documento');step('panel-prepare-document-passed');
     const fault={paused:0,fulfilled403:0,blockedExtra:0,unexpected:0,events:[]};report.data.fault=fault;
-    const net={requests:0,responses:[]};report.data.uploadNetwork=net;
+    const net={requests:0,responses:[],adminAjaxPostsDuringWindow:0};report.data.uploadNetwork=net;
+    const pathOf=u=>{try{return new URL(u).pathname;}catch{return '';}};
     cdp.on(m=>{
       if(m.sessionId!==dst.sessionId)return;
-      if(m.method==='Network.requestWillBeSent'&&m.params.request.url===uploadUrl)net.requests++;
-      if(m.method==='Network.responseReceived'&&m.params.response.url===uploadUrl)net.responses.push(m.params.response.status);
+      // Only URL path and method are read; request headers and postData are never read or stored.
+      if(m.method==='Network.requestWillBeSent'&&pathOf(m.params.request.url)==='/wp-admin/async-upload.php')net.requests++;
+      if(m.method==='Network.requestWillBeSent'&&pathOf(m.params.request.url)==='/wp-admin/admin-ajax.php'&&m.params.request.method==='POST')net.adminAjaxPostsDuringWindow++;
+      if(m.method==='Network.responseReceived'&&pathOf(m.params.response.url)==='/wp-admin/async-upload.php')net.responses.push(m.params.response.status);
       if(m.method!=='Fetch.requestPaused')return;
       // Only the URL and method are inspected; request headers and postData are never read or stored.
       const {requestId,request}=m.params,exact=request.url===uploadUrl&&request.method==='POST';fault.paused++;
       if(exact&&fault.fulfilled403===0){fault.fulfilled403++;fault.events.push({at:Date.now(),path:'/wp-admin/async-upload.php',method:'POST',action:'fulfill-403'});
         cdp.send('Fetch.fulfillRequest',{requestId,responseCode:403,responseHeaders:[{name:'Content-Type',value:'application/json; charset=UTF-8'}],body:Buffer.from(JSON.stringify({success:false,data:{message:'WebMaster browser fault injection 403',filename:null}})).toString('base64')},dst.sessionId).catch(()=>{fault.unexpected++;});}
-      else{exact?fault.blockedExtra++:fault.unexpected++;fault.events.push({at:Date.now(),path:exact?'/wp-admin/async-upload.php':'other',action:'blocked'});cdp.send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'},dst.sessionId).catch(()=>{});}
+      else{exact?fault.blockedExtra++:fault.unexpected++;fault.events.push({at:Date.now(),path:exact?'/wp-admin/async-upload.php':'variant',method:request.method==='POST'?'POST':'other',action:'blocked'});cdp.send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'},dst.sessionId).catch(()=>{});}
     });
     await cdp.send('Network.enable',{},dst.sessionId);
-    await cdp.send('Fetch.enable',{patterns:[{urlPattern:uploadUrl,requestStage:'Request'}]},dst.sessionId);step('fault-injection-armed');
+    // Fail closed: every variation of the endpoint pauses; only the exact local POST is fulfilled, all others fail in the browser.
+    await cdp.send('Fetch.enable',{patterns:[{urlPattern:'*/wp-admin/async-upload.php*',requestStage:'Request'}]},dst.sessionId);step('fault-injection-armed');
     stage='transport-with-403';report.data.transport=await clickStatus(dst,'Transportar imagem',{double:true});step('transport-returned');
     await pause(4000);
-    report.checks.oneInterceptedUploadOnly=fault.paused===1&&fault.fulfilled403===1&&fault.blockedExtra===0&&fault.unexpected===0;
+    report.checks.oneInterceptedUploadOnly=fault.paused===1&&fault.fulfilled403===1&&fault.blockedExtra===0&&fault.unexpected===0&&net.requests===1&&isDeepStrictEqual(net.responses,[403]);
     report.checks.conservativeRefusal=report.data.transport.startsWith('Recusado:')&&!report.data.transport.includes('transportada');
     report.findings.replyClassifiedUncertain=report.data.transport.includes('Resultado incerto');
     report.findings.replyMentionsAttachment=/Mídia possivelmente criada/.test(report.data.transport);
@@ -277,7 +299,8 @@ try{
     report.findings.prepareAfterFailureUncertain=report.data.prepareAfterFailure.includes('Resultado incerto');
     report.data.transportEnabledAfterPrepare=!(await cdp.read(`${btn('Transportar imagem')}.disabled`,dst.sessionId));
     await pause(3000);
-    report.checks.noFurtherUploadRequests=fault.paused===1&&net.requests<=1;
+    report.checks.noFurtherUploadRequests=fault.paused===1&&fault.fulfilled403===1&&fault.blockedExtra===0&&fault.unexpected===0&&net.requests===1&&isDeepStrictEqual(net.responses,[403]);
+    report.findings.adminAjaxPostsDuringWindow=net.adminAjaxPostsDuringWindow; // noise (heartbeat/editor) possible; not evidence of zero internal actions
     report.checks.stillNoElementInserted=await cdp.read(docJson,dst.sessionId)===beforeDst;
     report.checks.stillNotDirty=await cdp.read('!elementor.documents.getCurrent().editor.isChanged',dst.sessionId);
     await cdp.send('Fetch.disable',{},dst.sessionId);step('repeat-attempts-observed');
@@ -296,6 +319,7 @@ finally{
       report.checks.noNewAttachmentAnySite=!newIds('a').length&&!newIds('b').length;
       report.checks.noNewFileAnySite=!report.findings.newOwnFiles.a.length&&!report.findings.newOwnFiles.b.length;
       report.checks.destinationNotSaved=after[dstSite].elementorDataSha256===b4[dstSite].elementorDataSha256&&after[dstSite].postModifiedGmt===b4[dstSite].postModifiedGmt;
+      report.checks.destinationRevisionsAndAutosavesUnchanged=isDeepStrictEqual(after[dstSite].revisionIds,b4[dstSite].revisionIds);
       report.checks.sourceDataUnchanged=report.findings.sourceDataUnchanged;
       if(report.ok)report.ok=Object.values(report.checks).every(Boolean);
     } else if(report.ok){

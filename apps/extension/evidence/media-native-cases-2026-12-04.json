@@ -27,6 +27,9 @@
   "runs": [
     {
       "run": "container-chrome-ab-1796381781186",
+      "round": "initial",
+      "startedByThisSession": true,
+      "reviewSnapshot": null,
       "checkedAt": "2026-12-04T10:56:21.187Z",
       "case": "container",
       "browserVersion": "Chrome/158.0.8127.108",
@@ -60,6 +63,7 @@
         "setupReused": false,
         "containerChildrenBefore": null,
         "insertedRoot": null,
+        "insertedPairs": null,
         "preexistingDestinationRoots": [
           "e44f18d",
           "3db9970"
@@ -99,7 +103,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -116,7 +122,9 @@
             ],
             "allAttachmentCount": 16,
             "elementorDataSha256": "96d01ab62f115359cef43c2c0c780b2d2efdd1a722f2edce31f13c4ed8215f05",
-            "postModifiedGmt": "2026-12-04 04:29:23"
+            "postModifiedGmt": "2026-12-04 04:29:23",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         },
         "reconciledAfter": {
@@ -135,7 +143,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -152,13 +162,18 @@
             ],
             "allAttachmentCount": 16,
             "elementorDataSha256": "1707bc516db378717eef4513490532d78c7e056b8edae3929299039c048e865d",
-            "postModifiedGmt": "2026-12-04 10:57:21"
+            "postModifiedGmt": "2026-12-04 10:57:21",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         }
       }
     },
     {
       "run": "container-chrome-ab-1796381901974",
+      "round": "initial",
+      "startedByThisSession": true,
+      "reviewSnapshot": null,
       "checkedAt": "2026-12-04T10:58:21.974Z",
       "case": "container",
       "browserVersion": "Chrome/158.0.8127.108",
@@ -230,6 +245,7 @@
         "setupReused": true,
         "containerChildrenBefore": null,
         "insertedRoot": "7ac891c",
+        "insertedPairs": null,
         "preexistingDestinationRoots": [
           "e44f18d",
           "3db9970"
@@ -293,7 +309,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -310,7 +328,9 @@
             ],
             "allAttachmentCount": 16,
             "elementorDataSha256": "1707bc516db378717eef4513490532d78c7e056b8edae3929299039c048e865d",
-            "postModifiedGmt": "2026-12-04 10:57:21"
+            "postModifiedGmt": "2026-12-04 10:57:21",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         },
         "reconciledAfter": {
@@ -329,7 +349,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -348,13 +370,18 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         }
       }
     },
     {
       "run": "verify-container-chrome-ab-1796382036763",
+      "round": "initial",
+      "startedByThisSession": true,
+      "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:00:36.764Z",
       "case": "verify-container",
       "browserVersion": "Chrome/158.0.8127.108",
@@ -406,6 +433,7 @@
         "setupReused": false,
         "containerChildrenBefore": null,
         "insertedRoot": "7ac891c",
+        "insertedPairs": null,
         "preexistingDestinationRoots": [
           "e44f18d",
           "3db9970"
@@ -456,7 +484,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -475,7 +505,9 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         },
         "reconciledAfter": {
@@ -494,7 +526,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -513,13 +547,18 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         }
       }
     },
     {
       "run": "verify-container-chrome-ab-1796382115540",
+      "round": "initial",
+      "startedByThisSession": true,
+      "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:01:55.541Z",
       "case": "verify-container",
       "browserVersion": "Chrome/158.0.8127.108",
@@ -572,6 +611,7 @@
         "setupReused": false,
         "containerChildrenBefore": null,
         "insertedRoot": "7ac891c",
+        "insertedPairs": null,
         "preexistingDestinationRoots": [
           "e44f18d",
           "3db9970"
@@ -625,7 +665,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -644,7 +686,9 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         },
         "reconciledAfter": {
@@ -663,7 +707,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -682,13 +728,18 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         }
       }
     },
     {
       "run": "http-403-chrome-ab-1796382192457",
+      "round": "initial",
+      "startedByThisSession": true,
+      "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:03:12.458Z",
       "case": "http-403",
       "browserVersion": "Chrome/158.0.8127.108",
@@ -739,6 +790,7 @@
         "setupReused": false,
         "containerChildrenBefore": null,
         "insertedRoot": null,
+        "insertedPairs": null,
         "preexistingDestinationRoots": [
           "e44f18d",
           "3db9970",
@@ -814,7 +866,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -833,7 +887,9 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         },
         "reconciledAfter": {
@@ -852,7 +908,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -871,13 +929,18 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         }
       }
     },
     {
       "run": "container-edge-ab-1796382303442",
+      "round": "initial",
+      "startedByThisSession": true,
+      "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:05:03.443Z",
       "case": "container",
       "browserVersion": "Edg/158.0.4370.45",
@@ -947,6 +1010,7 @@
           "7ac891c"
         ],
         "insertedRoot": "6126284",
+        "insertedPairs": null,
         "preexistingDestinationRoots": [
           "e44f18d",
           "3db9970"
@@ -1016,7 +1080,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -1035,7 +1101,9 @@
             ],
             "allAttachmentCount": 17,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         },
         "reconciledAfter": {
@@ -1054,7 +1122,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -1075,13 +1145,18 @@
             ],
             "allAttachmentCount": 18,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         }
       }
     },
     {
       "run": "container-edge-ab-1796382387531",
+      "round": "initial",
+      "startedByThisSession": true,
+      "reviewSnapshot": null,
       "checkedAt": "2026-12-04T11:06:27.532Z",
       "case": "container",
       "browserVersion": "Edg/158.0.4370.45",
@@ -1160,6 +1235,7 @@
           "7ac891c"
         ],
         "insertedRoot": "df3bfb5",
+        "insertedPairs": null,
         "preexistingDestinationRoots": [
           "e44f18d",
           "3db9970"
@@ -1249,7 +1325,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -1270,7 +1348,9 @@
             ],
             "allAttachmentCount": 18,
             "elementorDataSha256": "985f1cb711bd4b4c4f6310be5ca816b1246a8cd14ee4ca4e457279f0637f28d5",
-            "postModifiedGmt": "2026-12-04 10:59:12"
+            "postModifiedGmt": "2026-12-04 10:59:12",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           }
         },
         "reconciledAfter": {
@@ -1289,7 +1369,9 @@
             ],
             "allAttachmentCount": 4,
             "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
-            "postModifiedGmt": "2026-12-04 04:39:50"
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
           },
           "b": {
             "ownAttachmentIds": [
@@ -1312,7 +1394,1078 @@
             ],
             "allAttachmentCount": 19,
             "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
-            "postModifiedGmt": "2026-12-04 11:07:13"
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": null,
+            "revisionIdsSha256": null
+          }
+        }
+      }
+    },
+    {
+      "run": "http-403-chrome-ab-1796382855905",
+      "round": "review-2",
+      "startedByThisSession": false,
+      "reviewSnapshot": "20261204T111255114408Z",
+      "checkedAt": "2026-12-04T11:14:15.906Z",
+      "case": "http-403",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "UNATTRIBUTED: found in this worktree, not started by this Claude session; overlapped its runs. Not counted as proof of this front.",
+      "declaredNativeSetup": null,
+      "faultInjection": "CDP Fetch fulfill HTTP 403 JSON for the exact async-upload.php URL of the destination test tab, once; request never sent to server",
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111
+      },
+      "steps": [
+        "editors-ready",
+        "panel-capture-passed",
+        "panel-prepare-document-passed",
+        "fault-injection-armed",
+        "transport-returned",
+        "post-failure-state-observed",
+        "repeat-attempts-observed"
+      ],
+      "checks": {
+        "noSelectionBeforePrepare": true,
+        "oneInterceptedUploadOnly": true,
+        "conservativeRefusal": true,
+        "noElementInserted": true,
+        "editorNotDirty": true,
+        "sourceUnchanged": true,
+        "repeatRealClickNoChange": true,
+        "syntheticClicksIgnored": true,
+        "uncertainContextNotReused": true,
+        "noFurtherUploadRequests": true,
+        "stillNoElementInserted": true,
+        "stillNotDirty": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "destinationRevisionsAndAutosavesUnchanged": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": null,
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "insertedPairs": null,
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970",
+          "d26285b"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: fim do documento. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload. O upload pode ter criado mídia; confira a biblioteca antes de recarregar.",
+        "prepareAfterFailure": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload."
+      },
+      "fault": {
+        "paused": 1,
+        "fulfilled403": 1,
+        "blockedExtra": 0,
+        "unexpected": 0,
+        "events": [
+          {
+            "path": "/wp-admin/async-upload.php",
+            "method": "POST",
+            "action": "fulfill-403"
+          }
+        ]
+      },
+      "uploadNetwork": {
+        "requests": 1,
+        "responses": [
+          403
+        ],
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "transportDisabledAfterFailure": true,
+      "transportEnabledAfterPrepare": false,
+      "wpUploaderErrorsCount": 1,
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            130,
+            129,
+            125
+          ]
+        },
+        "replyClassifiedUncertain": true,
+        "replyMentionsAttachment": false,
+        "prepareAfterFailureUncertain": true,
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        }
+      }
+    },
+    {
+      "run": "verify-container-chrome-ab-1796382861545",
+      "round": "review-2",
+      "startedByThisSession": true,
+      "reviewSnapshot": "20261204T111255114408Z",
+      "checkedAt": "2026-12-04T11:14:21.546Z",
+      "case": "verify-container",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "Review round, read-only: both saved children (7ac891c/B125, df3bfb5/B130) reopened; frontend nesting promoted to checks.",
+      "declaredNativeSetup": null,
+      "faultInjection": null,
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 130,
+        "url": "http://127.0.0.1:8087/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-16e22369.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "steps": [
+        "editors-ready",
+        "fresh-reopen-verified-read-only",
+        "frontend-independent-passed"
+      ],
+      "checks": {
+        "reopenedPreexistingUnchanged": true,
+        "reopenedContainerChildrenExact": true,
+        "childReferencesAttachment_7ac891c": true,
+        "childEqualsPersistedSource_7ac891c": true,
+        "childIdsIndependent_7ac891c": true,
+        "readback_7ac891c": true,
+        "childReferencesAttachment_df3bfb5": true,
+        "childEqualsPersistedSource_df3bfb5": true,
+        "childIdsIndependent_df3bfb5": true,
+        "readback_df3bfb5": true,
+        "reopenedDocumentIdsUnique": true,
+        "editorNotDirty": true,
+        "sourceUnchanged": true,
+        "frontendImageNestedInContainer_7ac891c": true,
+        "frontendImageNestedInContainer_df3bfb5": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "destinationRevisionsAndAutosavesUnchanged": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": "d26285b",
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "insertedPairs": [
+          {
+            "rootId": "7ac891c",
+            "attachmentId": 125
+          },
+          {
+            "rootId": "df3bfb5",
+            "attachmentId": 130
+          }
+        ],
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970"
+        ]
+      },
+      "panelStatus": {},
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            130,
+            129,
+            125
+          ]
+        },
+        "frontendNesting": {
+          "7ac891c": {
+            "imagesWithUrl": 1,
+            "containerElements": 1,
+            "rootElements": 1,
+            "insideContainer": true,
+            "insideInsertedRoot": true,
+            "rootInsideContainer": true
+          },
+          "df3bfb5": {
+            "imagesWithUrl": 1,
+            "containerElements": 1,
+            "rootElements": 1,
+            "insideContainer": true,
+            "insideInsertedRoot": true,
+            "rootInsideContainer": true
+          }
+        }
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        }
+      }
+    },
+    {
+      "run": "http-403-chrome-ab-1796382946144",
+      "round": "review-2",
+      "startedByThisSession": true,
+      "reviewSnapshot": "20261204T111255114408Z",
+      "checkedAt": "2026-12-04T11:15:46.145Z",
+      "case": "http-403",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "Review round: fail-closed pattern */wp-admin/async-upload.php*, exact counters, revision/autosave IDs.",
+      "declaredNativeSetup": null,
+      "faultInjection": "CDP Fetch fulfill HTTP 403 JSON for the exact async-upload.php URL of the destination test tab, once; request never sent to server",
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111
+      },
+      "steps": [
+        "editors-ready",
+        "panel-capture-passed",
+        "panel-prepare-document-passed",
+        "fault-injection-armed",
+        "transport-returned",
+        "post-failure-state-observed",
+        "repeat-attempts-observed"
+      ],
+      "checks": {
+        "noSelectionBeforePrepare": true,
+        "oneInterceptedUploadOnly": true,
+        "conservativeRefusal": true,
+        "noElementInserted": true,
+        "editorNotDirty": true,
+        "sourceUnchanged": true,
+        "repeatRealClickNoChange": true,
+        "syntheticClicksIgnored": true,
+        "uncertainContextNotReused": true,
+        "noFurtherUploadRequests": true,
+        "stillNoElementInserted": true,
+        "stillNotDirty": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "destinationRevisionsAndAutosavesUnchanged": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": null,
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "insertedPairs": null,
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970",
+          "d26285b"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: fim do documento. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload. O upload pode ter criado mídia; confira a biblioteca antes de recarregar.",
+        "prepareAfterFailure": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload."
+      },
+      "fault": {
+        "paused": 1,
+        "fulfilled403": 1,
+        "blockedExtra": 0,
+        "unexpected": 0,
+        "events": [
+          {
+            "path": "/wp-admin/async-upload.php",
+            "method": "POST",
+            "action": "fulfill-403"
+          }
+        ]
+      },
+      "uploadNetwork": {
+        "requests": 1,
+        "responses": [
+          403
+        ],
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "transportDisabledAfterFailure": true,
+      "transportEnabledAfterPrepare": false,
+      "wpUploaderErrorsCount": 1,
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            130,
+            129,
+            125
+          ]
+        },
+        "replyClassifiedUncertain": true,
+        "replyMentionsAttachment": false,
+        "prepareAfterFailureUncertain": true,
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        }
+      }
+    },
+    {
+      "run": "http-403-edge-ab-1796382961745",
+      "round": "review-2",
+      "startedByThisSession": false,
+      "reviewSnapshot": "20261204T111255114408Z",
+      "checkedAt": "2026-12-04T11:16:01.745Z",
+      "case": "http-403",
+      "browserVersion": "Edg/158.0.4370.45",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "UNATTRIBUTED: found in this worktree, not started by this Claude session; overlapped its runs. Not counted as proof of this front.",
+      "declaredNativeSetup": null,
+      "faultInjection": "CDP Fetch fulfill HTTP 403 JSON for the exact async-upload.php URL of the destination test tab, once; request never sent to server",
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111
+      },
+      "steps": [
+        "editors-ready",
+        "panel-capture-passed",
+        "panel-prepare-document-passed",
+        "fault-injection-armed",
+        "transport-returned",
+        "post-failure-state-observed",
+        "repeat-attempts-observed"
+      ],
+      "checks": {
+        "noSelectionBeforePrepare": true,
+        "oneInterceptedUploadOnly": true,
+        "conservativeRefusal": true,
+        "noElementInserted": true,
+        "editorNotDirty": true,
+        "sourceUnchanged": true,
+        "repeatRealClickNoChange": true,
+        "syntheticClicksIgnored": true,
+        "uncertainContextNotReused": true,
+        "noFurtherUploadRequests": true,
+        "stillNoElementInserted": true,
+        "stillNotDirty": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "destinationRevisionsAndAutosavesUnchanged": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": null,
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "insertedPairs": null,
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970",
+          "d26285b"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: fim do documento. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload. O upload pode ter criado mídia; confira a biblioteca antes de recarregar.",
+        "prepareAfterFailure": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload."
+      },
+      "fault": {
+        "paused": 1,
+        "fulfilled403": 1,
+        "blockedExtra": 0,
+        "unexpected": 0,
+        "events": [
+          {
+            "path": "/wp-admin/async-upload.php",
+            "method": "POST",
+            "action": "fulfill-403"
+          }
+        ]
+      },
+      "uploadNetwork": {
+        "requests": 1,
+        "responses": [
+          403
+        ],
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "transportDisabledAfterFailure": true,
+      "transportEnabledAfterPrepare": false,
+      "wpUploaderErrorsCount": 1,
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            130,
+            129,
+            125
+          ]
+        },
+        "replyClassifiedUncertain": true,
+        "replyMentionsAttachment": false,
+        "prepareAfterFailureUncertain": true,
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        }
+      }
+    },
+    {
+      "run": "http-403-edge-ab-1796383042319",
+      "round": "review-2",
+      "startedByThisSession": true,
+      "reviewSnapshot": "20261204T111255114408Z",
+      "checkedAt": "2026-12-04T11:17:22.320Z",
+      "case": "http-403",
+      "browserVersion": "Edg/158.0.4370.45",
+      "direction": "ab",
+      "ok": true,
+      "failure": null,
+      "note": "Review round: same corrected 403 case in Edge.",
+      "declaredNativeSetup": null,
+      "faultInjection": "CDP Fetch fulfill HTTP 403 JSON for the exact async-upload.php URL of the destination test tab, once; request never sent to server",
+      "source": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 53
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111
+      },
+      "steps": [
+        "editors-ready",
+        "panel-capture-passed",
+        "panel-prepare-document-passed",
+        "fault-injection-armed",
+        "transport-returned",
+        "post-failure-state-observed",
+        "repeat-attempts-observed"
+      ],
+      "checks": {
+        "noSelectionBeforePrepare": true,
+        "oneInterceptedUploadOnly": true,
+        "conservativeRefusal": true,
+        "noElementInserted": true,
+        "editorNotDirty": true,
+        "sourceUnchanged": true,
+        "repeatRealClickNoChange": true,
+        "syntheticClicksIgnored": true,
+        "uncertainContextNotReused": true,
+        "noFurtherUploadRequests": true,
+        "stillNoElementInserted": true,
+        "stillNotDirty": true,
+        "noNewAttachmentAnySite": true,
+        "noNewFileAnySite": true,
+        "destinationNotSaved": true,
+        "destinationRevisionsAndAutosavesUnchanged": true,
+        "sourceDataUnchanged": true
+      },
+      "ids": {
+        "setupContainer": null,
+        "setupReused": false,
+        "containerChildrenBefore": null,
+        "insertedRoot": null,
+        "insertedPairs": null,
+        "preexistingDestinationRoots": [
+          "e44f18d",
+          "3db9970",
+          "d26285b"
+        ]
+      },
+      "panelStatus": {
+        "prepare": "Destino de imagem preparado: fim do documento. Origem http://127.0.0.1:8086, SHA-256 d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32. Confira e clique em Transportar imagem.",
+        "transport": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload. O upload pode ter criado mídia; confira a biblioteca antes de recarregar.",
+        "prepareAfterFailure": "Recusado: Resultado incerto: confira o editor e a biblioteca antes de outra tentativa. Recarregar não desfaz o upload."
+      },
+      "fault": {
+        "paused": 1,
+        "fulfilled403": 1,
+        "blockedExtra": 0,
+        "unexpected": 0,
+        "events": [
+          {
+            "path": "/wp-admin/async-upload.php",
+            "method": "POST",
+            "action": "fulfill-403"
+          }
+        ]
+      },
+      "uploadNetwork": {
+        "requests": 1,
+        "responses": [
+          403
+        ],
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "transportDisabledAfterFailure": true,
+      "transportEnabledAfterPrepare": false,
+      "wpUploaderErrorsCount": 1,
+      "findings": {
+        "newAttachments": {
+          "a": [],
+          "b": []
+        },
+        "newOwnFiles": {
+          "a": [],
+          "b": []
+        },
+        "sourceDataUnchanged": true,
+        "ownMediaBeyondMarker": {
+          "a": [],
+          "b": [
+            130,
+            129,
+            125
+          ]
+        },
+        "replyClassifiedUncertain": true,
+        "replyMentionsAttachment": false,
+        "prepareAfterFailureUncertain": true,
+        "adminAjaxPostsDuringWindow": 1
+      },
+      "diffPaths": {
+        "insertedVsSource": [],
+        "memoryToPersisted": [],
+        "reopenVsSource": []
+      },
+      "reconciled": {
+        "reconciledBefore": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
+          }
+        },
+        "reconciledAfter": {
+          "a": {
+            "ownAttachmentIds": [
+              53,
+              57,
+              58,
+              62
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-b1b9c564.png",
+              "webmaster-media-d08ea158f14c4741-b9678538.png",
+              "webmaster-media-d08ea158f14c4741-e2d85f1a.png",
+              "webmaster-media-own.png"
+            ],
+            "allAttachmentCount": 4,
+            "elementorDataSha256": "6f3d149847bec6232714747cc76d4c31fe46aa8983987577d9222e26250dd875",
+            "postModifiedGmt": "2026-12-04 04:39:50",
+            "revisionIdsCount": 9,
+            "revisionIdsSha256": "9eb298a9ac18a7f0f28c19561bf65d008ed2f3d16e683ea0b668254f6d45929b"
+          },
+          "b": {
+            "ownAttachmentIds": [
+              112,
+              113,
+              114,
+              118,
+              125,
+              129,
+              130
+            ],
+            "ownFiles": [
+              "webmaster-media-d08ea158f14c4741-003ea182.png",
+              "webmaster-media-d08ea158f14c4741-16e22369.png",
+              "webmaster-media-d08ea158f14c4741-2ad2df11.png",
+              "webmaster-media-d08ea158f14c4741-40fc5280.png",
+              "webmaster-media-d08ea158f14c4741-41197b93.png",
+              "webmaster-media-d08ea158f14c4741-5ee7f56d.png",
+              "webmaster-media-d08ea158f14c4741-9bf36232.png"
+            ],
+            "allAttachmentCount": 19,
+            "elementorDataSha256": "ff89b7d1beab3d8219cee8f582784247fa78c4468a46343071993b0f5819cfa5",
+            "postModifiedGmt": "2026-12-04 11:07:13",
+            "revisionIdsCount": 15,
+            "revisionIdsSha256": "6db9f16bdb2585ddf51d52df8f07f0b60f252443737c05378cd62a626f6a61c7"
           }
         }
       }
@@ -1374,11 +2527,34 @@
       ]
     }
   },
+  "audit": {
+    "initialRound": {
+      "total": 7,
+      "okTrue": 3,
+      "okFalse": 4
+    },
+    "reviewRoundThisSession": {
+      "total": 3,
+      "okTrue": 3,
+      "okFalse": 0
+    },
+    "reviewRoundUnattributed": {
+      "total": 2,
+      "okTrue": 2,
+      "okFalse": 0
+    },
+    "note": "ok counts are taken from raw reports; a run is one harness process, not an aggregated journey."
+  },
+  "reviewSnapshot": "20261204T111255114408Z",
   "limits": [
     "Chrome/Edge headless isolated profiles, loopback CDP; not the user browser.",
     "Elementor Free and Free + PRO Elements 4.4.2 only; not official Pro.",
     "HTTP 403 was injected at the browser boundary (CDP Fetch); not a spontaneous server error. 5xx not exercised because installed wp-plupload.js retries sub-sizes on 5xx.",
     "Container setup was a declared native document/elements/import plus native save, distinct from the panel insertion under test.",
-    "No cleanup performed; B129 orphan preserved."
+    "No cleanup performed; B129 orphan preserved.",
+    "Temporary profiles retained locally in git-ignored run folders (private local retention, not versioned).",
+    "Synthetic click on an already-disabled button proves little; only the enabled Prepare exercises the isTrusted guard.",
+    "Two 403 reports were not started by this session and are listed as unattributed.",
+    "5xx with native retry/cleanup (X-WP-Upload-Attachment-ID) is a different case, not exercised; native cleanup is not WebMaster rollback."
   ]
 }

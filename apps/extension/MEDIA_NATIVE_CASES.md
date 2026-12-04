@@ -35,11 +35,16 @@ Relatório da frente Claude (branch `codex/poc-media-native-cases`, base `904aa3
 
 ## Caso 2: falha HTTP de upload induzida (403)
 
-**Fault injection HTTP no navegador, não erro espontâneo do servidor.** Antes do clique, `Fetch.enable` foi ativado somente na aba de teste B111, com o padrão exato `http://127.0.0.1:8087/wp-admin/async-upload.php` no estágio Request. A primeira requisição pausada (POST exato) recebeu `Fetch.fulfillRequest` 403 com JSON próprio `{"success":false,…"WebMaster browser fault injection 403"}`. O corpo multipart nunca foi enviado ao servidor. Qualquer pausa adicional seria bloqueada e contada. O handler lê só URL e método; `postData`, headers, nonce e cookies não foram lidos nem gravados.
+**Fault injection HTTP no navegador, não erro espontâneo do servidor.** Antes do clique, `Fetch.enable` foi ativado somente na aba de teste B111, no estágio Request. Na execução 5 o padrão era a URL exata; nas execuções 9 (Chrome) e 10 (Edge), depois do H01, o padrão `*/wp-admin/async-upload.php*` falha fechado. A primeira requisição pausada (POST exato) recebeu `Fetch.fulfillRequest` 403 com JSON próprio `{"success":false,…"WebMaster browser fault injection 403"}`. O corpo multipart nunca foi enviado ao servidor. Qualquer pausa adicional seria bloqueada e contada. O handler lê só URL e método; `postData`, headers, nonce e cookies não foram lidos nem gravados.
 
-Escolha do 403: no `wp-includes/js/plupload/wp-plupload.js` instalado (WP 7.1.5), linhas 216–217, um 5xx de imagem chama `tryAgain`. Sem header `X-WP-Upload-Attachment-ID`, ele termina em erro (linhas 125–137), mas o caminho com header faria `admin-ajax media-create-image-subsizes`. O 403 vai direto a `error()`, sem nenhuma requisição adicional. O 5xx não foi exercitado.
+Escolha do 403, conferida na fonte instalada `wp-includes/js/plupload/wp-plupload.js` (WP 7.1.5; leitura própria, confirmada pela coordenação):
+- `error()` (211–218) só entra em `tryAgain` para imagem com status 500–599.
+- `tryAgain` (122–198) lê `x-wp-upload-attachment-id`. Sem esse header, termina em erro sem rede. Com ele, faz até cinco POSTs `media-create-image-subsizes` para `ajaxurl` e depois um POST com `_wp_upload_failed_cleanup` (linha 155), que é **cleanup nativo do WordPress**.
+- No erro, o 403 chama `file.attachment.destroy()` (221–223) sobre o **modelo temporário do cliente** criado pelo uploader. Isso é comportamento nativo, não rollback do WebMaster: a extensão não apaga mídia nem desfaz upload.
 
-Resultado (Chrome, A52→B111, alvo fim do documento sem seleção):
+O 5xx com header real (fase Response, depois de o servidor criar o attachment) é outro caso, que pode terminar em sucesso, incerteza ou remoção pelo cleanup nativo. Não foi exercitado e não há garantia universal sobre ele.
+
+Resultado (A52→B111, alvo fim do documento sem seleção; a execução 5 no Chrome, confirmada com contagens estritas pelas 9 no Chrome e 10 no Edge):
 - Pausas: 1. Respostas 403: 1. Extras bloqueadas e inesperadas: 0. Uma requisição e uma resposta 403 observadas na aba; `wp.Uploader.errors` = 1.
 - **Resposta conservadora:** `Recusado: Resultado incerto… O upload pode ter criado mídia; confira a biblioteca antes de recarregar.` A extensão classifica como **incerto**, não como falha limpa, porque o `addFile` já tinha iniciado (`started:true`). Isso é intencional e não finge rollback. Nenhum ID de mídia foi citado.
 - Nenhum elemento inserido (JSON do documento idêntico), editor não sujo, origem A inalterada.
@@ -47,17 +52,41 @@ Resultado (Chrome, A52→B111, alvo fim do documento sem seleção):
 - Reconciliação depois: nenhum attachment novo em A ou B (lista completa de IDs igual), nenhum arquivo `webmaster-media-*` novo, e `_elementor_data`/`post_modified_gmt` de B111 iguais, logo sem salvamento automático.
 - O contexto incerto existia só na memória daquele navegador temporário, que foi fechado. Nenhuma operação seguinte o reutilizou; a seguinte começou com perfil novo e reconciliação completa.
 
-## Todas as tentativas, incluindo falhas
+## Revisão intermediária do harness (QA) e correções
 
-| # | Execução | Resultado | Efeito no laboratório |
-| --- | --- | --- | --- |
-| 1 | contêiner Chrome | Falhou em `LAB_TAB` antes de qualquer ação do painel: o harness passou a exigir o `targetId` da aba, e os alvos `tab`/`page` têm IDs distintos. Corrigido para a busca por URL, como no harness aprovado. | Só o setup declarado: `d26285b` vazio salvo. Sem upload. |
-| 2 | contêiner Chrome | Inserção, readback, histórico e save passaram. Falhou no harness ao comparar memória × persistido. | B125 inserida e salva no contêiner. |
-| 3 | verify Chrome | Falhou na comparação por `custom_css:null` do provider. Somente leitura. | Nenhum. |
-| 4 | verify Chrome | Passou: reabertura e frontend. | Nenhum. |
-| 5 | http-403 Chrome | Passou. | Nenhum. |
-| 6 | contêiner Edge | Inserção, readback e undo passaram. O check de redo do harness procurou a imagem no irmão (bug introduzido ao generalizar para contêiner não vazio); o redo literal do filho novo, incluindo o ID 129, passou. Não salvo. | **B129 órfã própria conhecida**, com bytes exatos, preservada. |
-| 7 | contêiner Edge | Passou completo. | B130 inserida e salva. |
+A revisão da frente QA sobre uma cópia fixa anterior (`61286b75…`) apontou H01–H08. Correções feitas só no harness, na documentação e na evidência; o runtime ficou intacto.
+- **H01 (P2):** a interceptação agora falha fechada. O padrão `*/wp-admin/async-upload.php*` pausa qualquer variação do endpoint; só o POST com a URL local exata esperada recebe 403, e todo o resto recebe `Fetch.failRequest` no navegador. Contadores de upload passam a usar o path, não igualdade exata. A primeira execução 403 usava padrão exato e também provou zero attachments, mas não falharia fechada diante de variações.
+- **H02:** exige `requestWillBeSent === 1`, respostas exatamente `[403]` e `paused === 1`, logo após a falha e de novo depois das repetições e do novo Preparar.
+- **H03:** a reconciliação lista os IDs de revisões/autosaves (`post_type=revision`, `post_parent`) do post de destino antes e depois; só IDs.
+- **H04:** a quantidade de POSTs `admin-ajax.php` na janela da falha é registrada como finding (só path e método). Heartbeat/editor geram ruído, então isso não prova ausência de ações internas.
+- **H05:** o aninhamento no frontend virou check por raiz nova: imagem única, contêiner e raiz únicos, imagem dentro da raiz e raiz dentro do contêiner. Provado em verificação somente leitura dos filhos já salvos.
+- **H06:** os perfis temporários ficam em `test-results/media-case-*/profile`, ignorados pelo Git, como **retenção local privada** (contêm a sessão WordPress local do laboratório). Não foram apagados nem versionados; nenhuma credencial aparece em logs, evidência ou commits.
+- **H07:** `syntheticClicksIgnored` tem escopo limitado. Em Transportar, o botão já estava desabilitado (um evento em botão `disabled` não chega aos listeners). Só o Preparar habilitado exercita a recusa de `isTrusted` do painel. Não é prova universal contra spoofing.
+- **H08:** o contêiner vazio (Chrome) não cobre o prefixo, mas a execução Edge inseriu no mesmo contêiner já com o filho `7ac891c`, que ficou literalmente igual após inserir, desfazer, refazer e reabrir. O prefixo está coberto por essa única execução Edge.
+
+## Todas as execuções, incluindo falhas
+
+Contagem tirada do campo `ok` de cada relatório bruto. Uma execução é um processo do harness, não uma jornada agregada. Na rodada inicial (marcador `lab-ready`, snapshot `20261204T105108840454Z`), as 7 execuções deram **3 `ok=true` e 4 `ok=false`**. Um relato anterior desta frente dizia "4 passaram e 3 falharam"; estava invertido e foi corrigido aqui.
+
+| # | Execução | `ok` | Resultado | Efeito no laboratório |
+| --- | --- | --- | --- | --- |
+| 1 | contêiner Chrome | false | Falhou em `LAB_TAB` antes de qualquer ação do painel: o harness passou a exigir o `targetId` da aba, e os alvos `tab`/`page` têm IDs distintos. Corrigido para a busca por URL, como no harness aprovado. | Só o setup declarado: `d26285b` vazio salvo. Sem upload. |
+| 2 | contêiner Chrome | false | Inserção, readback, histórico e save passaram. Falhou no harness ao comparar memória × persistido. | B125 inserida e salva no contêiner. |
+| 3 | verify Chrome | false | Falhou na comparação por `custom_css:null` do provider. Somente leitura. | Nenhum. |
+| 4 | verify Chrome | true | Passou: reabertura e frontend. | Nenhum. |
+| 5 | http-403 Chrome (padrão exato, antes do H01) | true | Passou. | Nenhum. |
+| 6 | contêiner Edge | false | Inserção, readback e undo passaram. O check de redo do harness procurou a imagem no irmão (bug introduzido ao generalizar para contêiner não vazio); o redo literal do filho novo, incluindo o ID 129, passou. Não salvo. | **B129 órfã própria conhecida**, com bytes exatos, preservada. |
+| 7 | contêiner Edge | true | Passou completo. | B130 inserida e salva. |
+
+Rodada de revisão (novo marcador `review-ready`, snapshot `20261204T111255114408Z`; `lab-ready` continua como baseline original). Sem upload bem-sucedido novo, sem setup novo, só A52/B111.
+
+| # | Execução | `ok` | Resultado | Efeito no laboratório |
+| --- | --- | --- | --- | --- |
+| 8 | verify Chrome (somente leitura) | true | 22/22 checks. Contêiner com exatamente `[7ac891c, df3bfb5]`; cada filho referencia sua mídia (B125/B130), é igual à fonte persistida, tem IDs independentes e readback exato. No frontend anônimo, sem extensão e com origem A bloqueada: para cada raiz, uma imagem, um contêiner e uma raiz, com imagem ⊂ raiz ⊂ contêiner (agora checks, H05). Revisões/autosaves iguais. | Nenhum. |
+| 9 | http-403 Chrome (H01–H04) | true | 17/17. `paused=1`, `fulfilled403=1`, 0 extras, 0 inesperadas, `requestWillBeSent=1`, respostas `[403]` logo após a falha e depois das repetições. Resposta "Resultado incerto", sem ID de mídia. Revisões/autosaves, `_elementor_data` e `post_modified` iguais. Finding: 1 POST `admin-ajax.php` na janela (ruído possível; não indica ação). | Nenhum. |
+| 10 | http-403 Edge (H01–H04) | true | Mesmos 17/17 e as mesmas contagens. | Nenhum. |
+
+**Execuções não atribuídas:** havia neste worktree dois relatórios 403 que **esta sessão não iniciou**: `http-403-chrome-ab-1796382855905` (11:14:15Z) e `http-403-edge-ab-1796382961745` (11:16:01Z). Os dois usam o harness corrigido, têm `ok=true` e não registram mídia nem save. Eles se sobrepõem no tempo às execuções 8 e 9, o que contraria a regra de operador único. Não sei quem os iniciou. Estão listados na evidência com `startedByThisSession:false` e não contam como prova desta frente. Não foram apagados. Mesmo com a sobreposição, a reconciliação de cada execução própria e a leitura final não mostraram mudança.
 
 Nenhuma falha exigiu mudar o runtime `src/media/*`. Todas foram do harness novo e estão registradas. Nenhuma expectativa de produto (hash, limites, remetente, incerteza) foi afrouxada.
 
@@ -65,13 +94,15 @@ Nenhuma falha exigiu mudar o runtime `src/media/*`. Todas foram do harness novo 
 
 - A52: sem alterações desde o marcador (`_elementor_data` e `post_modified` iguais). Raízes `916b1e0/1574c53/8f3b8e8`; mídias 53/57/58/62.
 - B111: raízes `e44f18d`, `3db9970` (iguais) e o contêiner próprio `d26285b` com os filhos `7ac891c` (B125) e `df3bfb5` (B130). Mídias próprias 112/113/114/118 do baseline, mais 125/130 em uso e **129 órfã**. Nada foi apagado e não houve escrita fora de A52/B111.
-- Todos os navegadores temporários desta frente foram fechados. **PAUSADO_PARA_SNAPSHOT.**
+- Leitura final WP-CLI depois da rodada de revisão: A52 `post_modified` 04:39:50 inalterado; B111 `post_modified` 11:07:13 (save Edge da execução 7), sem saves posteriores; mídias próprias A 53/57/58/62 e B 112/113/114/118/125/129/130, iguais ao `review-ready`.
+- Nenhum processo Chrome/Edge com perfil `media-case-*` ficou ativo. **PAUSADO_PARA_SNAPSHOT.**
 
 ## Verificação executada
 
 - `pnpm run build` com check-manifest OK; `pnpm run test`: 529 testes em 25 arquivos passaram; `pnpm run typecheck` OK. Não houve mudança de runtime; os testes foram executados para confirmar a base.
-- Sete execuções reais acima. [Evidência sanitizada](evidence/media-native-cases-2026-12-04.json): checks, IDs, SHAs, status e reconciliações, sem bytes, árvores brutas, caminhos de perfil ou segredos. Relatórios brutos ficam ignorados em `test-results/media-case-*`.
+- Na rodada de revisão, o runtime e a build estavam idênticos, então build, testes e typecheck não foram repetidos; só `node --check` do harness e uma simulação Node pura do critério de interceptação (modelo, não CDP).
+- Dez execuções próprias acima, mais duas não atribuídas. [Evidência sanitizada](evidence/media-native-cases-2026-12-04.json): checks, IDs, SHAs, status e reconciliações, sem bytes, árvores brutas, caminhos de perfil ou segredos. Relatórios brutos ficam ignorados em `test-results/media-case-*`.
 
 ## Limites
 
-Uma direção (A→B) por caso. O B→A com contêiner e o 403 no Edge não foram exercitados. O 5xx, o timeout real do uploader e a falha durante metadados/import não foram induzidos. Não houve Pro oficial nem auditoria completa de acessibilidade. O setup do contêiner é preparação nativa declarada, não fluxo de usuário. O restore do snapshot não foi ensaiado por esta frente. A F1 não é encerrada por este relatório.
+Os perfis temporários são mantidos localmente e ignorados (H06). Uma direção (A→B) por caso. O B→A com contêiner não foi exercitado. O 5xx, o timeout real do uploader e a falha durante metadados/import não foram induzidos. Não houve Pro oficial nem auditoria completa de acessibilidade. O setup do contêiner é preparação nativa declarada, não fluxo de usuário. O restore do snapshot não foi ensaiado por esta frente. A F1 não é encerrada por este relatório.
