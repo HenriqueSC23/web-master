@@ -297,25 +297,29 @@ describe('import nativo keep_create (fluxo completo com fakes)', () => {
     expect(inserted.settings.classes.value).not.toContain('g-a000001');
     expect(reply.elementIds).not.toContain(f01.id);
     expect(reply.styleIds.some(id => Object.keys(bundle.tree.styles).includes(id))).toBe(false);
-    expect(reply.notes).toEqual(expect.arrayContaining(['site-css-cache-cleared', 'variables-updated-at-changed', 'variables-watermark-changed']));
+    expect(reply.notes).toEqual(expect.arrayContaining(['site-css-cache-cleared', 'variables-updated-at-changed', 'variables-watermark-changed', 'document-unsaved']));
+    expect(globalsReplySchema.safeParse({ ...globalsToWire(reply) as object, notes: reply.notes.filter(n => n !== 'document-unsaved') }).success).toBe(false);
     // A página de origem só foi lida.
     expect(env.a.site.calls.every(c => c.method === 'GET' && !c.ajax)).toBe(true);
   });
 
-  it('sem finalizeCache: nenhum PUT; o frontend é relatado como possivelmente obsoleto', async () => {
+  it('variáveis sem finalizeCache: gate recusa antes de qualquer MAIN/escrita e preserva a captura', async () => {
     const env = setup();
     const { svc, bundle } = await captured(env);
-    const reply = await svc.handle(message(importAction(bundle, false), 135), senderB);
-    expect(reply).toMatchObject({ ok: true, cache: 'not-requested', notes: expect.arrayContaining(['frontend-css-may-be-stale']) });
-    expect(writes(env.b).map(c => c.ajax ?? c.method)).toEqual(['process_global_styles']);
+    env.calls.length = 0;
+    expect(await svc.handle(message(importAction(bundle, false), 135), senderB)).toEqual({ ok: false, code: 'cache-gate', detail: 'finalize-required' });
+    expect(env.calls).toHaveLength(0);
+    expect(writes(env.b)).toHaveLength(0);
+    expect(env.target.win.$e.calls).toHaveLength(0);
     expect(env.b.site.cacheClears).toBe(0);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: true });
   });
 
-  it('sem variáveis no bundle: não envia snapshot de variáveis nem chama mutate de cache', async () => {
+  it.each([true, false])('sem variáveis, finalizeCache=%s: não envia snapshot nem faz PUT', async finalizeCache => {
     const env = setup({ sourceVariables: false });
     const { svc, bundle } = await captured(env);
-    const reply = await svc.handle(message(importAction(bundle, true), 135), senderB);
-    expect(reply).toMatchObject({ ok: true, cache: 'no-variables', variableMap: {} });
+    const reply = await svc.handle(message(importAction(bundle, finalizeCache), 135), senderB);
+    expect(reply).toMatchObject({ ok: true, cache: 'no-variables', variableMap: {}, notes: ['document-unsaved'] });
     const w = writes(env.b);
     expect(w).toHaveLength(1);
     expect(w[0]!.data.global_variables).toBeNull();
@@ -339,18 +343,44 @@ describe('origem própria, ledger e concorrência', () => {
     expect(env.calls).toHaveLength(0);
   });
 
-  it('uma operação por documento+requestId: replay lembrado, conteúdo divergente recusado, duplo clique ocupado', async () => {
+  it('trava por alvo entre abas/recargas e preserva replay, sem repetir escritas', async () => {
     const env = setup();
     const { svc, bundle } = await captured(env);
     const first = svc.handle(message(importAction(bundle), 135), senderB);
-    const second = svc.handle(message(importAction(bundle), 135, 's'.repeat(32)), senderB);
+    const second = svc.handle(message(importAction(bundle), 135, 's'.repeat(32)), { ...senderB, tab: { id: 3 }, documentId: DOC_A });
     expect(await second).toEqual({ ok: false, code: 'busy' });
     const done = await first;
     expect(done).toMatchObject({ ok: true, replayed: false });
-    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: true, replayed: true });
+    expect(await svc.handle(message(importAction(bundle), 135), { ...senderB, documentId: DOC_A })).toMatchObject({ ok: true, replayed: true });
     expect(await svc.handle(message(importAction(bundle, false), 135), senderB)).toEqual({ ok: false, code: 'rejected' });
     expect(writes(env.b).filter(c => c.ajax)).toHaveLength(1);
     expect(env.target.rootIds()).toHaveLength(2);
+  });
+});
+
+describe('consumo de captura e escopo de leitura', () => {
+  it('outro requestId exige recaptura; o digest consumido não inicia outro MAIN', async () => {
+    const env = setup();
+    const { svc, bundle } = await captured(env);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: true });
+    env.calls.length = 0;
+    expect(await svc.handle(message(importAction(bundle), 135, 's'.repeat(32)), senderB)).toEqual({ ok: false, code: 'source' });
+    expect(env.calls).toHaveLength(0);
+    await captured(env, svc);
+    expect(await svc.handle(message(importAction(bundle), 135, 't'.repeat(32)), senderB)).toMatchObject({ ok: true });
+    expect(writes(env.b).filter(c => c.ajax)).toHaveLength(2);
+  });
+
+  it('B135 continua autorizado como fonte somente leitura', async () => {
+    const env = setup();
+    const tree = structuredClone(f01) as any;
+    tree.settings.classes.value.push('g-b000001');
+    env.target.add(tree);
+    env.target.select(tree.id);
+    const svc = service(env.exec);
+    expect(await svc.handle(message({ type: 'capture' }, 135), senderB)).toMatchObject({ ok: true, type: 'capture', source: { origin: senderB.origin, postId: 135 }, counts: { globalClasses: 1, variables: 0 } });
+    expect(writes(env.b)).toHaveLength(0);
+    expect(env.target.win.$e.calls).toHaveLength(0);
   });
 });
 
@@ -369,8 +399,10 @@ describe('falhas antes da escrita (documento liberado)', () => {
     expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: false, code: 'target' });
     expect(writes(env.b)).toHaveLength(0);
     env.hooks.beforeStep = undefined;
-    // Sem incerteza: uma nova operação pode seguir.
-    expect(await svc.handle(message(importAction(bundle), 135, 't'.repeat(32)), senderB)).toMatchObject({ ok: true });
+    // Não houve incerteza, mas a reivindicação consumiu a captura antes do primeiro MAIN.
+    expect(await svc.handle(message(importAction(bundle), 135, 't'.repeat(32)), senderB)).toEqual({ ok: false, code: 'source' });
+    await captured(env, svc);
+    expect(await svc.handle(message(importAction(bundle), 135, 'u'.repeat(32)), senderB)).toMatchObject({ ok: true });
   });
 });
 
@@ -383,7 +415,7 @@ describe('falhas depois da escrita (incerto + manifesto, sem retry/limpeza)', ()
     const before = preexisting(env.b);
     const reply = await svc.handle(message(importAction(bundle), 135), senderB);
     const next = await svc.handle(message(importAction(bundle), 135, 'n'.repeat(32)), senderB);
-    return { env, reply, next, before };
+    return { env, svc, reply, next, before };
   }
   const neverImported = (env: ReturnType<typeof setup>) => {
     expect(env.target.win.$e.calls).toHaveLength(0);
@@ -391,13 +423,58 @@ describe('falhas depois da escrita (incerto + manifesto, sem retry/limpeza)', ()
   };
 
   it('permissão negada no PUT: aborta sem fingir sucesso, mantém os globals novos e relata manifesto', async () => {
-    const { env, reply, next, before } = await failing('normal', e => { e.b.site.manageOptions = false; });
+    const { env, svc, reply, next, before } = await failing('normal', e => { e.b.site.manageOptions = false; });
     expect(reply).toMatchObject({ ok: false, code: 'permission', manifest: { classes: [{ label: 'DUP_wm-card' }], variables: [{ label: 'DUP_wm-color1' }], unattributed: 0 } });
     expect(next).toEqual({ ok: false, code: 'uncertain' });
     neverImported(env);
     expect(writes(env.b).map(c => c.ajax ?? c.method)).toEqual(['process_global_styles', 'PUT']);
     expect(env.b.site.classes.size).toBe(2);
     expect(preexisting(env.b)).toEqual(before);
+    const callsBefore = env.calls.length;
+    const reloaded = { ...senderB, documentId: DOC_A };
+    const otherTab = { ...senderB, tab: { id: 3 }, documentId: DOC_A };
+    expect(await svc.handle(message(importAction({}), 135, 'q'.repeat(32)), reloaded)).toEqual({ ok: false, code: 'uncertain' });
+    expect(await svc.handle(message(importAction({}), 135, 'x'.repeat(32)), otherTab)).toEqual({ ok: false, code: 'uncertain' });
+    expect(await svc.handle(message({ type: 'capture' }, 135), otherTab)).toEqual({ ok: false, code: 'uncertain' });
+    expect(env.calls).toHaveLength(callsBefore);
+    expect(reply).toMatchObject({ finalizedVariableIds: [] });
+    expect(globalsReplySchema.safeParse(globalsToWire(reply)).success).toBe(true);
+  });
+
+  it('finalização parcial mantém IDs confirmados novos, sem importar', async () => {
+    const env = setup();
+    env.a.site.variables['e-gv-a000002'] = { ...SOURCE_VARIABLE, label: 'wm-color2', value: '#222222', order: 1 };
+    env.a.site.classes.get('g-a000001')!.variants[0].props.color = { $$type: 'global-color-variable', value: 'e-gv-a000002' };
+    const base = env.b.apiFetch.getMockImplementation()!;
+    let puts = 0;
+    env.b.apiFetch.mockImplementation(async req => {
+      if (req.method === 'PUT' && ++puts === 2) throw { code: 'rest_forbidden', data: { status: 403 } };
+      return base(req);
+    });
+    const { svc, bundle } = await captured(env);
+    const reply = await svc.handle(message(importAction(bundle), 135), senderB);
+    expect(reply).toMatchObject({ ok: false, code: 'permission', finalizedVariableIds: [expect.stringMatching(/^e-gv-c/)] });
+    if (reply.ok) return;
+    expect(reply.finalizedVariableIds).toEqual([reply.manifest!.variables[0]!.id]);
+    expect(reply.finalizedVariableIds).not.toContain('e-gv-b000001');
+    expect(env.b.site.cacheClears).toBe(1);
+    expect(globalsReplySchema.safeParse(globalsToWire(reply)).success).toBe(true);
+    neverImported(env);
+  });
+
+  it('falha MAIN não pode atribuir finalização a um ID preexistente', async () => {
+    const env = setup();
+    env.b.site.manageOptions = false;
+    const tampered: ExecuteInMain = async call => {
+      const result = await env.exec(call);
+      if ((call.args[0] as any).step === 'finalize') (result[0]!.result as any).finalized = ['e-gv-b000001'];
+      return result;
+    };
+    const { svc, bundle } = await captured(env, service(tampered));
+    const reply = await svc.handle(message(importAction(bundle), 135), senderB);
+    expect(reply).toMatchObject({ ok: false, code: 'cache-finalize', detail: 'finalized-set' });
+    expect(reply).not.toHaveProperty('finalizedVariableIds');
+    neverImported(env);
   });
 
   it('processo falha depois de criar parte: incerto com manifesto do que apareceu', async () => {

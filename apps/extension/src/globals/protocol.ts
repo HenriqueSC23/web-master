@@ -30,7 +30,11 @@ export function isWithinGlobalsLimits(value: unknown, limits: Readonly<PayloadLi
   }
 }
 
-/** Páginas-fonte de captura própria (registradas pela coordenação para a F1 de globals). */
+/**
+ * Páginas-fonte de captura própria, somente leitura (registradas pela coordenação para a F1 de
+ * globals). B135 como FONTE foi confirmada pela coordenação (captura read-only já provada em A66/B135);
+ * isso não autoriza escrita em nenhuma página além do destino abaixo.
+ */
 export const GLOBAL_SOURCE_PAGES: Readonly<Record<string, readonly number[]>> = Object.freeze({
   'http://127.0.0.1:8086': Object.freeze([66]),
   'http://localhost:8086': Object.freeze([66]),
@@ -61,7 +65,8 @@ export const globalsRequestSchema = z.strictObject({
       target: z.strictObject({ kind: z.literal('document') }),
       /**
        * Gate explícito: `true` permite o PUT same-value SOMENTE nas variáveis criadas por esta
-       * operação (invalida o cache CSS do site inteiro). `false` deixa o frontend possivelmente obsoleto.
+       * operação (invalida o cache CSS do site inteiro). Com variáveis, `false` é recusado ANTES de
+       * qualquer escrita (`cache-gate`): sem invalidação o frontend falhou na prova nativa.
        */
       finalizeCache: z.boolean(),
     }),
@@ -93,6 +98,7 @@ export const GLOBALS_FAILURES = [
   'preexisting-changed',
   'permission',
   'cache-finalize',
+  'cache-gate',
   'import',
   'exception',
 ] as const;
@@ -115,7 +121,8 @@ export type GlobalsNote =
   | 'variables-watermark-changed'
   | 'variables-updated-at-changed'
   | 'site-css-cache-cleared'
-  | 'frontend-css-may-be-stale';
+  /** Obrigatória no sucesso: a extensão não salva/publica; a árvore só existe no editor até o save do usuário. */
+  | 'document-unsaved';
 
 export type GlobalsCaptureReply = {
   ok: true;
@@ -137,11 +144,18 @@ export type GlobalsImportReply = {
   classMap: Record<string, string>;
   variableMap: Record<string, string>;
   manifest: GlobalsManifest;
-  cache: 'finalized' | 'not-requested' | 'no-variables';
+  cache: 'finalized' | 'no-variables';
   notes: GlobalsNote[];
   replayed: boolean;
 };
-export type GlobalsFailureReply = { ok: false; code: GlobalsFailure; detail?: string; manifest?: GlobalsManifest };
+export type GlobalsFailureReply = {
+  ok: false;
+  code: GlobalsFailure;
+  detail?: string;
+  manifest?: GlobalsManifest;
+  /** PUTs confirmados, somente IDs novos do manifesto. Ausente quando o resultado é desconhecido. */
+  finalizedVariableIds?: string[];
+};
 export type GlobalsReply = GlobalsCaptureReply | GlobalsImportReply | GlobalsFailureReply;
 
 const elementId = z.string().regex(/^[a-z0-9]{1,16}$/);
@@ -176,8 +190,9 @@ export const globalsReplySchema = z.discriminatedUnion('type', [
     classMap: z.record(classId, classId),
     variableMap: z.record(variableId, variableId),
     manifest: manifestSchema,
-    cache: z.enum(['finalized', 'not-requested', 'no-variables']),
-    notes: z.array(z.enum(['variables-watermark-changed', 'variables-updated-at-changed', 'site-css-cache-cleared', 'frontend-css-may-be-stale'])).max(4),
+    cache: z.enum(['finalized', 'no-variables']),
+    notes: z.array(z.enum(['variables-watermark-changed', 'variables-updated-at-changed', 'site-css-cache-cleared', 'document-unsaved'])).max(4)
+      .refine(notes => notes.includes('document-unsaved')),
     replayed: z.boolean(),
   }),
   z.strictObject({
@@ -186,6 +201,7 @@ export const globalsReplySchema = z.discriminatedUnion('type', [
     code: z.enum(GLOBALS_FAILURES),
     detail: detail.optional(),
     manifest: manifestSchema.optional(),
+    finalizedVariableIds: z.array(variableId).max(10).refine(ids => new Set(ids).size === ids.length).optional(),
   }),
 ]);
 
