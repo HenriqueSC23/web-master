@@ -58,6 +58,7 @@
 .wm-input:focus-visible { outline: 2px solid #1c1c1b; outline-offset: 2px; }
 .wm-status { min-height: 1.45em; margin: 8px 0; }
 .wm-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.wm-media-status { overflow-wrap: anywhere; }
 .wm-table { width: 100%; border-collapse: collapse; }
 .wm-table caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
 .wm-table th, .wm-table td {
