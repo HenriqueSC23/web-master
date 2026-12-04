@@ -500,6 +500,23 @@ Redo de duas colagens pelo diálogo falhou em independência dos estilos em4/4, 
 
 Achados resolvidos: dependência is-paste-enabled sem rebuild modelada no fake-editor e comprovada no lab; rebuild no subconjunto de raiz contêiner; Ctrl+V com localStorage nativo primado por Copy real e seleção ativa não escreveu; baseline não sobrevive a escritas próprias; UI diz estrutura e comparação manual de digest, sem atribuir origem; leitura transitória mantém base sem desbloquear incerteza de escrita; discriminantes por operação e códigos de tamanho/IDs distintos. URLs REST exatas observadas na instalação; clipboard limitado a127.0.0.1/A9/B59. isWellFormed desde111 foi verificado pela QA e não exigiu mudança de mínimo.
 
-Unitários da extensão352, contratos123, importador92:567 aprovados/2 skips de symlink Windows. QA9 normais; typechecks e build/gate aprovados. Mesma build na integração e na matriz final. Smoke4/4 com Tab/Shift+Tab/saída não modal, Escape/foco, 1440/768/390, contraste/reduced-motion e cleanup. Quatro Python de backup históricos, não repetidos; lockfile/deps inalterados.
+Unitários da extensão352, contratos 123, importador92:567 aprovados/2 skips de symlink Windows. QA9 normais; typechecks e build/gate aprovados. Mesma build na integração e na matriz final. Smoke4/4 com Tab/Shift+Tab/saída não modal, Escape/foco, 1440/768/390, contraste/reduced-motion e cleanup. Quatro Python de backup históricos, não repetidos; lockfile/deps inalterados.
 
 Falhas intermediárias preservadas: lookup tab/page, controles fora do scroll, foco/intervalo entre undo, conteúdo editável rico, dependência do paste assistido, limite fixo de Tabs do smoke, regex do digest após corrigir texto e destino selecionado após paste. A repetição final corrigiu o harness usando entrada real, sem fabricar clipboard/storage para aprovar. Novas leituras/provas não certificam conversão universal, Pro oficial, mídia/fonts/globals, T05 completo ou privacidade universal. Oito recursos protegidos permaneceram iguais; snapshot privado renovado, restore não ensaiado. F1 aberta.
+
+
+## Lote 10 — PNG local, contêiner e falha de upload
+
+A build PNG 3c861b3d35bad404c72d8aa81e13c0da43d9b5e7ad47d56836496d73f27b5eda passou nas quatro jornadas documento Chrome/Edge ×A→B/B→A do lote anterior. A retomada Claude 2.1.333/Pro adicionou apenas roteiro, evidências e documentação, sem modificar a distribuição.529 testes da extensão, typecheck/build/gate foram executados pela frente;744 pacotes/9 QA são históricos da integração anterior.
+
+| Recorte | Resultado e limite |
+| --- | --- |
+| T04/T08, contêiner vazio, Chrome A→B | Inserção/readback/undo/redo/save; reabertura/frontend confirmados depois em prova composta |
+| T04/T08, alvo com filho e irmãos, Edge A→B | Execução completa, preservando prefixo/raízes/propriedades; comparação semântica após reabrir |
+| T08/T15, HTTP 403 Chrome e Edge A→B | Rodadas finais seriais 17/17 cada; resposta induzida antes do servidor, nenhum dado/arquivo/mídia/revisão novos, contexto incerto não reaproveitado |
+| T12/T13, verificação final isolada | 22/22; ambos os filhos e imagens locais aninhados no frontend anônimo sem extensão/origem A |
+| Auditoria | 15 relatórios, 11 com ok=true e 4 com ok=false; sobreposição operacional identificada e fora da prova final |
+
+Revisão independente final do commit eb48278: nenhum achado prioritário no escopo fixo. A QA leu código/evidência e fez probes offline; não executou browser/WordPress. Pequena redação excessiva do H08 foi corrigida na integração. A coordenação verificou os 12 recursos protegidos e as raízes/mídias anteriores, sem diferença. Backup final 20261204T113348047927Z completo, quatro serviços recuperados; restore não ensaiado.
+
+T08/T11 e F1 permanecem parciais na matriz integral: B→A/Free nos novos casos, 5xx com retry/cleanup nativo, timeout real e falhas de metadados/import não foram induzidos. Pro oficial continua fora do laboratório inicial. [Método e limites](../apps/extension/MEDIA_NATIVE_CASES.md), [evidência](../apps/extension/evidence/media-native-cases-2026-12-04.json), [revisão fixa](reviews/MEDIA_NATIVE_CASES_REVIEW_2026-12-04.md). Nada de main/F2/deploy.

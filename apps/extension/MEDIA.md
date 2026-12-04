@@ -27,7 +27,7 @@ A URL precisa ser PNG público em uploads do próprio laboratório 127.0.0.1:808
 | Coordenação, Chrome sem login/extensão, somente origem B permitida | PNG validada com SHA original em 390/768/1440 px, sem rolagem horizontal |
 | Chrome B111 PRO Elements → A52 Free | Upload, bytes/ID locais, undo/redo, salvar/reabrir e frontend independente passaram |
 | Edge B111 PRO Elements → A52 Free | Upload, bytes/ID locais, undo/redo, salvar/reabrir e frontend independente passaram |
-| Contêiner explícito / falha HTTP induzida | Pendentes; não inferir cobertura |
+| Contêiner explícito / HTTP403 induzido, A→B | Novas provas restritas Chrome/Edge; [método e limites](MEDIA_NATIVE_CASES.md) |
 
 As quatro jornadas usaram a mesma build habilitada, comparada arquivo por arquivo com o checkout integrado. Origem A53: PNG própria 32×32/1791 bytes, SHA-256 `d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32`. Destinos B114/B118 e A58/A62; nenhuma pré-carga de mídia no destino por CLI. Perfis isolados, cliques reais no painel, sessão WordPress local pelo formulário; frontend em BrowserContext novo, sem login, com extensão removida e origem A bloqueada. A coordenação repetiu o frontend em processo limpo, bloqueando também origens externas; uma requisição do tema a Google Fonts foi bloqueada. Isso não prova a matriz completa de acessibilidade nem Pro oficial.
 
@@ -60,3 +60,5 @@ Snapshot final privado `20261204T044008160392Z` completo, quatro artefatos, serv
 A coordenação executou também Edge B111→A52 com o mesmo harness/build e baseline de duas raízes em cada site. Novo attachment A62 local, bytes/alt/dimensões iguais, terceira raiz independente no destino; undo/redo, preexistentes preservados, salvar/reabrir e frontend anônimo sem extensão/origem B passaram. Quatro jornadas no total; isso não conclui todos os casos T01–T19.
 
 Verificação adicional da coordenação: painel real em 390 px, claro/escuro e reduced motion, com limites horizontais corretos; Tab alcançou Capturar com imagem, Escape fechou o painel e aria-busy/status foram conferidos. Nenhuma ação de captura/upload foi disparada nesse teste. É cobertura básica de teclado/semântica, não auditoria completa de contraste/assistência.
+
+Atualização Claude: casos de contêiner e resposta HTTP403 controlada A→B concluídos no recorte descrito em [MEDIA_NATIVE_CASES.md](MEDIA_NATIVE_CASES.md). O Chrome é prova composta; Edge cobre alvo com filho preexistente. Duas rodadas HTTP finais seriais e uma verificação isolada de frontend substituem os ensaios de revisão sobrepostos. Não mudam o runtime nem concluem toda a matriz F1.
