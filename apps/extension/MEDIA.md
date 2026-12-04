@@ -29,3 +29,16 @@ Snapshot privado anterior: `20261204T033115073210Z`, quatro artefatos SQL/arquiv
 Próximo passo nesta mesma unidade: resolver o upload incerto, revisar a implementação e provar a jornada A52→B111 com attachment local, bytes iguais e referências do destino; depois salvar/reabrir, undo/redo e frontend sem extensão. A F1 permanece aberta; [estado do projeto](../../docs/PROJECT_STATUS.md).
 
 A coordenação conferiu depois os registros de attachments inherit de B pelo prefixo próprio `webmaster-media-`: nenhum candidato encontrado. Isso não audita arquivos órfãos no disco. A leitura do WordPress confirmou `self.init()` no callback `postinit` (wp-plupload.js318–323); a hipótese ajustada ainda exige navegador. [Evidência sanitizada](evidence/media-checkpoint-2026-12-04.json).
+
+
+## Retomada — guardas integradas e primeira inserção com bytes iguais
+
+Em 2026-12-04, o responsável pediu continuar pelo Codex até o limite e autorizou frentes paralelas. As branches antes pendentes foram publicadas: qualidade e validação PNG; não havia arquivos sem commit nem necessidade de commit vazio. A coordenação reuniu o transporte experimental com guardas revisadas, ainda **desativado** no build padrão. Não há ativação comercial ou avanço de fase.
+
+A recompressão foi localizada no Plupload instalado: a opção resize recebida no construtor força enabled=true, inclusive quando o valor é false. A instância agora usa setOption depois de init, confere enabled=false e só então adiciona o File. A URL de upload é fixa; o endpoint nativo de metadados é conferido antes das chamadas e após esperas. Nonce/configuração permanecem no WordPress. Defaults globais e plugins não foram modificados.
+
+O transporte exige respostas completas por ação, preparação vinculada a documento/pacote/alvo/quantidade/expiração, conferência do alvo antes e depois do upload, limites de download e bloqueio de operação incerta. Somente estados ociosos seguros podem expirar; não se esquece uma escrita pendente/incerta para liberar repetição. A captura continua temporária e separada do clipboard.
+
+Fontes revisadas: `eabd048`, `d3d1eba`, `16475b2`, `34bd14e`, `5f6d7f9`; guardas originais em `d3ad575`. Regressão executada na integração: **744 testes de pacotes aprovados/2 skips Windows, nove QA aprovados, todos os typechecks e build/gate aprovados**. Sem nova permissão, dependência, contrato, lockfile ou infraestrutura.
+
+Snapshot renovado: `20261204T041213797252Z`, quatro artefatos completos, serviços recuperados, restore não ensaiado. Antes da retomada, doze recursos protegidos foram registrados; destino não tinha attachment/arquivo com prefixo próprio. A52/A53 permanecem origem própria; B111 é o destino. O upload recomprimido criou B112 e foi recusado pelo SHA. Após a correção, B113 recebeu os bytes originais e a inserção/readback, IDs/estilos, origem preservada e duplo clique passaram. Uma medição visual transitória do editor interrompeu o harness antes do save. B112/B113 permanecem registrados como mídias próprias órfãs; não foram excluídos. Não confundir essa inserção com persistência ou frontend comprovados. A prova de salvar/reabrir/independência segue em execução nesta mesma unidade.

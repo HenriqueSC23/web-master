@@ -198,3 +198,12 @@ A pesquisa do código local 4.4.2/WordPress 7.1.5 identificou referência Atomic
 Snapshot privado `20261204T033115073210Z`: quatro artefatos completos e serviços recuperados; restore não ensaiado. Doze recursos anteriores comparados iguais, incluindo as páginas de teste manual A9/B59, hero B25 e fontes B32. Nenhum original Figma, cliente ou fonte paga foi usado no novo pacote. F1 aberta; próxima ação é concluir/revisar a mesma unidade de imagens, sem iniciar fontes/globals, F2, merge main ou deploy.
 
 Checkpoint experimental da frente: `eabd048`, transporte desativado em build padrão, 472 testes de extensão/typecheck/build aprovados. Correção hipotética de inicialização do uploader ainda sem prova real. Preservado em branch própria, fora da integração e sem homologação de mídia.
+
+
+## Retomada de imagens com Codex — 2026-12-04
+
+Publicação pendente concluída nas respectivas branches, incluindo `test/poc-quality` e `codex/poc-media-validation`; não havia alteração sem commit. O responsável autorizou continuar com agentes até o limite Codex. A coordenação integrou o código experimental, mantendo o canal e controles de mídia **desativados** até a jornada final. Três frentes: upload nativo, guardas/testes, revisão fixa independente.
+
+Correções da inicialização/recompressão do Plupload, endpoints de metadados após await, respostas fechadas por ação, alvo preparado/expiração e estados incertos. Quatro achados QA revisados; probes não equivalem a integração. Na integração: 744 testes de pacotes aprovados/2 skips Windows, nove QA aprovados, todos os typechecks e build/gate aprovados; mesmas permissões/dependências. Snapshot privado `20261204T041213797252Z`, completo e serviços recuperados; restore não ensaiado.
+
+Primeira tentativa desta retomada criou B112 recomprimida e foi recusada pelo hash; correção preserva a conferência rígida. A tentativa seguinte criou B113 com bytes originais, IDs locais e inserção/readback aprovados; duplo clique não duplicou. O harness parou em medição visual transitória antes do save e as duas mídias ficaram registradas sem remoção automática. Persistência/frontend e a matriz real ainda não estão concluídos. [Detalhes atuais](../apps/extension/MEDIA.md#retomada--guardas-integradas-e-primeira-inserção-com-bytes-iguais). F1 aberta; sem F2/main/deploy.
