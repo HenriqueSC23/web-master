@@ -4,6 +4,8 @@ Atualizado em 2026-12-04, America/Sao_Paulo. Progresso observado; requisitos em 
 
 ## Estado atual
 
+**Checkpoint globals de 2026-12-04:** criação GUI, save/reopen e frontend de controles próprios A66/B134 aprovados no recorte Chrome; export local A74 e import `keep_create` criaram novos IDs, preservando os globals vermelhos de controle. B135 segue vazia, sem prova de inserção/render da cópia. Claude esgotou a janela; Codex retomou pela exceção e chegou a98% antes do fechamento. Unidade ainda aberta, sem adaptação da extensão. [Evidências e retomada](experiments/GLOBAL_TOKENS_NATIVE_CHECKPOINT.md).
+
 **Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT com piloto Atomic local, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
 
 **F1 não está concluída.** A hero real extraída pelo Bridge já tem montagem Atomic assistida, mídia/fontes locais, adaptação responsiva, save/reabertura e edição de texto com undo/redo no laboratório B. Em 2026-12-03, inserção pelo botão e captura temporária de F01 passaram em Chrome/Edge × Free/PRO Elements. O piloto aceita apenas páginas próprias; clipboard e captura F01 usam um subconjunto sem mídia/fontes/globals. Transporte PNG restrito passou nas provas registradas abaixo. Clipboard real do navegador entre A9/B59 foi provado no módulo seguinte, sem mídia/fontes/globals. Biblioteca pessoal persistente, transporte completo entre sites e a matriz completa continuam pendentes. Nenhum caso T01–T19 foi integralmente aprovado em toda a matriz. O painel passou no recorte Chrome/Edge × Free/PRO Elements; a hero foi exercitada em Chrome/B. [Prova e limites](../apps/extension/ASSISTED_HERO.md).
@@ -243,3 +245,8 @@ Estado: A52 e suas três raízes/mídias originais iguais; B111 preserva as duas
 Snapshots privados completos: pré-lote 20261204T105108840454Z, antes da revisão 20261204T111255114408Z e final 20261204T113348047927Z; quatro artefatos por captura, serviços recuperados. Restore não ensaiado. Perfis de teste privados/ignorados permanecem retidos, com navegadores encerrados. Sem F2, merge main, deploy ou site de cliente. [Guia dos casos](../apps/extension/MEDIA_NATIVE_CASES.md), [evidência](../apps/extension/evidence/media-native-cases-2026-12-04.json), [revisão](reviews/MEDIA_NATIVE_CASES_REVIEW_2026-12-04.md).
 
 F1 continua aberta. Os novos casos foram A→B; contêiner no Free/B→A, falhas 5xx/timeout/metadados/import, Pro oficial e a matriz integral continuam pendentes. A próxima unidade proposta, sujeita à aprovação por módulo, é validar classes e variáveis globais com colisões e preservação de estilos nos laboratórios; nenhuma implementação desse bloco foi iniciada.
+
+
+## Classes e variáveis globais — unidade aprovada
+
+O responsável aprovou explicitamente a próxima unidade em 2026-12-04 e pediu continuar pelo Claude. Novas branches codex/poc-global-tokens e codex/poc-global-tokens-qa, base 8eed015, com duas frentes somente leitura do produto nesta primeira rodada. A implementação pesquisa as APIs nativas instaladas 4.4.2; a revisão define invariantes e colisões próprias para F02/F05. Nenhuma classe/variável global, kit ou página foi modificada. A execução mutante depende primeiro de plano nativo concreto, baseline de todos os recursos globais preexistentes, snapshot e marcador da coordenação. Não há nova confirmação pendente do usuário para essa unidade autorizada. F1 aberta, sem avanço comercial.
