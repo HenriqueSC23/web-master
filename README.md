@@ -2,7 +2,7 @@
 
 SaaS comercial para criar sites com uma biblioteca própria de componentes, templates, design systems e recursos reutilizáveis. O primeiro produto é **WebMaster Elementor**: plataforma web central, extensão Chromium integrada ao editor e fluxo assistido Figma → Elementor Atomic.
 
-**Estado em 2026-12-02:** Fase 0 concluída e plano de execução aprovado. Preparação operacional e Fase 1 — PoC local em andamento na branch de integração, com contratos e frentes isoladas. A plataforma comercial, autenticação e banco SaaS permanecem fora desta fase. O remoto é [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master); main recebe somente entregas aprovadas.
+**Estado em 2026-12-03:** Fase 0 concluída e plano de execução aprovado. Preparação operacional e Fase 1 — PoC local em andamento na branch de integração, com contratos e frentes isoladas. A plataforma comercial, autenticação e banco SaaS permanecem fora desta fase. O remoto é [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master); main recebe somente entregas aprovadas.
 
 ## Decisões já aprovadas
 
@@ -57,7 +57,7 @@ Os prints fornecidos mostram 1 vCPU, 4 GB de RAM, 50 GB de disco, Ubuntu 24.04 L
 
 ## Execução e verificação local
 
-Node 24 e pnpm 12.25.1 estão definidos no workspace. Os três pacotes reais são contratos, extensão de diagnóstico e importador assistido. Depois de instalar com scripts desativados, preparar os tipos gerados do WXT antes dos testes:
+Node 24 e pnpm 12.25.1 estão definidos no workspace. Os três pacotes reais são contratos, extensão com piloto Atomic local e importador assistido. Depois de instalar com scripts desativados, preparar os tipos gerados do WXT antes dos testes:
 
 ```powershell
 pnpm install --frozen-lockfile --ignore-scripts
@@ -69,10 +69,10 @@ pnpm test:poc
 pnpm typecheck:poc
 ```
 
-No checkout integrado: **392 testes de pacotes aprovados, 2 ignorados**, mais 9 testes de QA aprovados e 4 de backup do lote anterior, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
+No checkout integrado: **500 testes de pacotes aprovados, 2 ignorados**, mais 9 testes de QA aprovados e 4 de backup do lote anterior, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
 
-Carregar `apps/extension/.output/chrome-mv3` como extensão local no navegador de teste. Ela só atua nos editores dos laboratórios 8086/8087 e abre pelo ícone. Não há inserção/captura habilitada. CLI e formato de snapshot: [runbook Figma](docs/FIGMA_POC_RUNBOOK.md). Bootstrap e operação dos dois WordPress: [laboratório](docs/POC_LAB.md). Credenciais não são versionadas.
+Carregar `apps/extension/.output/chrome-mv3` como extensão local no navegador de teste. Ela só atua nos editores dos laboratórios 8086/8087 e abre pelo ícone. Há inserção e captura temporária de um subconjunto Atomic nas páginas próprias autorizadas; a hero25 continua protegida. Após recarregar a extensão e a aba, use a página B69 e o [guia do piloto nativo](apps/extension/NATIVE_INSERTION.md). CLI e formato de snapshot: [runbook Figma](docs/FIGMA_POC_RUNBOOK.md). Bootstrap e operação dos dois WordPress: [laboratório](docs/POC_LAB.md). Credenciais não são versionadas.
 
 ## Continuidade
 
-A F1 segue em andamento pelo [plano aprovado](docs/DEVELOPMENT_PLAN.md). Claude Code Pro retomou a implementação e a revisão em 2026-12-02, pela assinatura existente. O painel passou na matriz Chrome/Edge × Free/PRO Elements ([evidências](apps/extension/NATIVE_PANEL.md)). A hero real do Figma Bridge foi montada com elementos Atomic, imagens/fontes locais e adaptação responsiva salva/reaberta no laboratório B; edição de texto e undo/redo foram exercitados ([prova e limites](apps/extension/ASSISTED_HERO.md)). Clipboard/botão de inserção da extensão, captura, globals, transporte entre sites e a matriz completa da hero continuam pendentes. Snapshot privado renovado; restore ainda não ensaiado. Não há plataforma comercial nem MVP concluído.
+A F1 segue em andamento pelo [plano aprovado](docs/DEVELOPMENT_PLAN.md). Claude Code Pro retomou a implementação e a revisão em 2026-12-02, pela assinatura existente. O painel passou na matriz Chrome/Edge × Free/PRO Elements ([evidências](apps/extension/NATIVE_PANEL.md)). A hero real do Figma Bridge foi montada com elementos Atomic, imagens/fontes locais e adaptação responsiva salva/reaberta no laboratório B; edição de texto e undo/redo foram exercitados ([prova e limites](apps/extension/ASSISTED_HERO.md)). Em 2026-12-03, o botão de inserção/captura temporária passou com fixture sintética nas quatro combinações Chrome/Edge × Free/PRO Elements. Clipboard do SO, transporte de imagens/fontes, globals, biblioteca pessoal persistente, transporte entre sites e a matriz completa da hero continuam pendentes. Snapshot privado renovado; restore ainda não ensaiado. Não há plataforma comercial nem MVP concluído.
