@@ -144,3 +144,46 @@ Os números do `audit` conferem com o campo `ok` bruto: inicial 3 true/4 false; 
 ### Status
 
 Intermediário. H01–H05 estão resolvidos no código fixo; H06/H07 têm declarações honestas; H08 está coberto, com ressalva de redação. Faltam o commit/tag final e a evidência das novas execuções 403 Chrome/Edge seriais, e a decisão sobre uma verify serial (H05). Não aprova o módulo, nem F1, main ou deploy.
+
+## Revisão final — commit fixo `eb48278`
+
+Lido por `git show` de `eb48278` (sobre `49e9466`/`2b68e9a`/`971ffc9`, base `904aa3e`). Delta `2b68e9a..eb48278`: harness (+11/−? linhas), `MEDIA_NATIVE_CASES.md` e evidência. Sem diff em `apps/extension/src`, `packages`, `package.json`, `pnpm-lock.yaml` nem `wxt.config.ts` desde `904aa3e`. Esta QA **não executou** WordPress, Docker, browser nem suítes; as execuções são do implementador sob a coordenação. Verificação própria: leitura do delta e auditoria offline da evidência JSON (contagens, tipos, SHA do blob do harness por commit, igualdade das reconciliações antes/depois).
+
+### Delta do harness
+
+- `reviewAllows` exige `ready===true`, snapshot novo distinto do `lab-ready` e dos históricos, e páginas exatas 52/111. Resolve o P3 do marcador.
+- `booleanChecks()` passa a exigir checks booleanos no `ok` final de verify/contêiner. Na evidência, os 15 relatórios têm apenas checks booleanos; as URLs foram para `data`/`nonBooleanFieldsMovedFromRawChecks`. Por isso as contagens de checks das execuções iniciais caíram em 1 (ex.: `…1901974` 30→29), sem afrouxar nenhum check.
+- `harnessSha256` é medido a partir dos bytes do script no início da execução.
+
+### Identidade do harness (SHA-256 do blob por commit, calculado por esta QA)
+
+| Commit | SHA do `media-native-cases.mjs` |
+| --- | --- |
+| `2b68e9a` = `49e9466` | `40ab67e7f6830925636192e9fa23cb9f522f8a57e173a8e900b14e9c245f3560` |
+| `eb48278` | `c31f66f4b2ee4eed95f317342f31a36e50a21b657a739f785188d11d5e9c877f` |
+
+- A verify isolada `…3789571` registra `c31f66f4…` **medido na execução**, igual ao blob de `eb48278`.
+- As HTTP seriais `…3424307`/`…3514876` registram `40ab67e7…` como **derivado depois da execução** (blob de `2b68e9a`, worktree conferido limpo antes). Está declarado corretamente como não medido.
+- As execuções 1–12 não têm SHA; as versões intermediárias estão declaradas como indisponíveis.
+
+### Prova final
+
+| Execução | Checks | Conferido na evidência |
+| --- | --- | --- |
+| `http-403-chrome-ab-1796383424307` | 17/17 | `paused=1`, `fulfilled403=1`, extras/inesperadas 0, `requests=1`, `responses=[403]`, "Resultado incerto" sem ID, Transportar desabilitado e Preparar recusado. Reconciliação A e B antes = depois (IDs/arquivos próprios, `_elementor_data`, `post_modified`, revisões: A 9, B 15). |
+| `http-403-edge-ab-1796383514876` | 17/17 | Mesmas contagens; reconciliação antes = depois. |
+| `verify-container-chrome-ab-1796383789571` | **22/22** (não 23) | Filhos exatamente `[7ac891c, df3bfb5]`, cada um com sua mídia (B125/B130), readback exato e `frontendImageNestedInContainer_*` true para os dois (1 imagem, 1 contêiner, 1 raiz, imagem ⊂ raiz ⊂ contêiner), frontend anônimo sem extensão com origem A bloqueada, editor não sujo, sem attachment/arquivo/save/revisão nova, reconciliação antes = depois. **Fecha H05 em execução isolada.** |
+
+O isolamento (zero browsers/harness antes, operador único) consta como declaração do implementador e da coordenação no campo `overlappedAnotherOperator:false`; esta QA não observou os processos.
+
+### Auditoria de contagem
+
+Literal da evidência: **15 relatórios, 11 `ok=true`, 4 `ok=false`, 0 incompletos**. Inicial 7 (3/4); revisão sobreposta 5 (5 true; `…2855905`/`…2961745` fora da prova e 3 só como histórico); final 3 (3 true). `finalProofSet` = as três execuções acima. O contêiner Chrome está rotulado como **prova composta** (`…1901974` com `ok=false` + verifies `…2115540`/`…3789571`), sem execução única `ok=true`. O contêiner Edge `…2387531` (36/36) é a única execução de inserção `ok=true` completa. A proveniência das duplicatas está registrada como retomada anterior da mesma sessão, não agente externo.
+
+### Achado residual (P3, não bloqueante)
+
+`MEDIA_NATIVE_CASES.md:29`, linha Edge do Caso 1, ainda diz que o irmão ficou "literalmente igual após inserir, desfazer, refazer e reabrir". Isso contradiz a correção correta do H08 na linha 65: literal no editor, semântica após reabrir. Correção mínima: trocar por "literalmente igual no editor após inserir, desfazer e refazer; semanticamente igual (persistido × persistido) após reabrir". A evidência e o check (`reopenedSiblingsUnchanged`, semântico) estão corretos; só o texto exagera.
+
+### Síntese final
+
+**Nenhum achado prioritário no escopo fixo `eb48278`; evidências com limites.** H01–H05 resolvidos, H05 agora em verify isolada; H06/H07 declarados honestamente; H08 coberto, com o ajuste textual P3 acima. Limites que permanecem: uma direção (A→B) por caso; contêiner Chrome só como prova composta; 5xx/retry/cleanup nativo, timeout real e falha durante metadados/import não induzidos; 403 é injeção no browser, não erro espontâneo do servidor; B129 é órfã preservada; perfis retidos localmente; apenas Free/PRO Elements 4.4.2, sem Pro oficial; acessibilidade não auditada por completo. Isto não homologa o módulo, não conclui T08/T11 em toda a matriz, não fecha a F1 nem autoriza main/deploy/novo módulo.
