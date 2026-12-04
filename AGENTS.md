@@ -2,9 +2,20 @@
 
 ## Autorização vigente e leitura
 
-O novo briefing de 2026-12-01 substitui o planejamento anterior. A fase atualmente autorizada é **Fase 0: pesquisa e documentação**. Não implementar plataforma/extensão/banco, instalar dependências, iniciar PoC, provisionar serviços ou acessar/modificar sites de clientes nesta fase.
+O novo briefing de 2026-12-01 substitui o planejamento anterior. O responsável aprovou em seguida o plano de execução e solicitou implementá-lo. Estão autorizadas a **preparação operacional e a Fase 1 — PoC local**, incluindo extensão WXT, contratos, testes, extração/conversão assistida e laboratórios Docker próprios. Não implementar a plataforma comercial, autenticação/banco SaaS ou fazer deploy em VPS/clientes antes dos gates seguintes.
 
 Leia README.md, docs/DECISIONS.md, docs/PROJECT_STATUS.md e documentos relevantes antes da tarefa. SPEC.md é fonte de requisitos; ARCHITECTURE.md de arquitetura; ROADMAP.md de sequência; documentos especializados evitam duplicação. Ao terminar cada módulo/fase, relatar o resultado e aguardar aprovação para o seguinte, conforme pedido explícito do responsável. Preserve autorizações posteriores e não peça novamente aprovação já dada.
+
+## Coordenação e trabalho paralelo
+
+- Este chat coordenador integra o trabalho. Usar até três frentes ativas além da coordenação: duas de implementação e uma de qualidade.
+- Cada frente trabalha no worktree/branch atribuído e somente na sua área. Não alterar contratos, lockfile, migrações ou documentação de estado compartilhados sem coordenação.
+- main contém entregas aprovadas; integration/fase-1 recebe a PoC por commits/PRs revisados. Não fazer merge em main ou push pela frente especializada.
+- Retornar relatório final com commit, comandos, testes realmente executados, evidências e bloqueios. A coordenação lê o resultado; não é necessário enviar mensagem a outro chat.
+- Conferir a quota antes de iniciar novo lote. Se restar menos de 50% da janela de **5 horas** do Codex, terminar uma unidade segura, produzir checkpoint e parar novas implementações Codex. A coordenação transfere ao Claude Code com assinatura existente. Não ativar API paga/créditos extras; janela semanal não aciona o limiar.
+- Exceção posterior autorizada pelo responsável em 2026-12-01: enquanto a janela de cinco horas do Claude estiver indisponível, pode continuar a implementação Codex até 100% da janela de cinco horas. Conferir disponibilidade antes de novo lote; não acionar reset, crédito extra, overage ou API paga. Retomar o executor em uma unidade limpa, preservando checkpoints e o máximo de três frentes. Esta exceção substitui a parada aos 50% somente durante essa indisponibilidade.
+- Laboratórios iniciais: Elementor Free e Free + PRO Elements, com origem/versões registradas. Provar compatibilidade com Pro oficial posteriormente, em ambiente separado; não confundir os providers.
+- Google com convites foi escolhido para a F2; não implementar login na PoC.
 
 ## Decisões aprovadas
 
@@ -38,7 +49,7 @@ MVP inclui conversão assistida Figma, captura pessoal, coleções, projetos/tok
 - Arquivo final contém bytes efetivamente validados, com chave nova imutável; staging e publicação idempotentes e reconciliáveis. Arquivos privados nunca viram públicos por conhecer o caminho.
 - Assets, fontes, estilos e dependências necessários devem persistir no WordPress. URLs privadas/temporárias ou API WebMaster no frontend final reprovam independência.
 - Não escrever `_elementor_data` diretamente nem manipular só o DOM renderizado para simular elementos reais. APIs internas ficam em adaptadores com detecção/testes por capacidade.
-- MCP local nunca deve ser exposto à internet. A instalação inspecionada do Bridge usa listener curinga; não presumir loopback pelo comportamento de uma versão upstream. Tratar antes de usar dados privados na PoC, sem alterar configuração durante F0.
+- MCP local nunca deve ser exposto à internet. O Bridge instalado0.0.22 usava listener curinga; na F1 recebeu ajuste local reversível para127.0.0.1 e helper temporário, ver docs/FIGMA_HERO_TEST.md. Confirmar o bind real antes de cada nova extração; atualização/reinício pode mudar o estado. Bind local não é autenticação de clientes. Usar o Bridge conforme pedido do responsável, sem trocar pelo MCP oficial por conveniência.
 - Não enviar designs/dados de cliente à IA sem necessidade e consentimento aplicável. Não incluir segredos, arquivos privados ou assets pagos em logs, fixtures e commits.
 
 ## Figma, conversão e previews

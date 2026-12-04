@@ -123,7 +123,7 @@ O runtime de preview é ferramenta de renderização, não outro backend do dom�
 
 Web chama serviços diretamente no processo; API `/api/v1` existe para extensão e importação autenticada. Primeiros contratos: catálogo por escopo/categoria, detalhe e revisão compatível, entrega de artefatos, captura pessoal, clientes/projetos/tokens, coleções/favoritos e sessões de extensão. Mutações exigem autorização, revisão otimista e idempotência onde há repetição. Erros têm código, mensagem segura e request ID. Não abrir endpoint de execução de código.
 
-Árvore proposta, não criada nesta fase:
+Estrutura alvo: contratos, extensão, importador assistido e laboratório local foram iniciados na F1. Os demais módulos permanecem futuros; progresso real em PROJECT_STATUS.md:
 
 ```text
 web-master/
@@ -142,7 +142,7 @@ web-master/
 ├── database/{schema,migrations}/ # somente na F2
 ├── tests/{fixtures,e2e}/          # dados próprios autorizados
 ├── infra/                        # Compose/deploy após autorização
-└── pnpm-workspace.yaml           # criar quando os pacotes reais justificarem
+└── pnpm-workspace.yaml           # workspace inicial da F1
 ```
 
 Não criar pastas de todos os módulos, servidor MCP, plugin WordPress ou pacote UI apenas para completar a árvore. A PoC pode começar só em extensão, sem banco/web. CI/deploy, custos, backups e observabilidade têm fonte de verdade em [INFRASTRUCTURE](docs/INFRASTRUCTURE.md).

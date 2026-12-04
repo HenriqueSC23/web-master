@@ -17,7 +17,7 @@ Data: 2026-12-01. Fonte de verdade para distinguir decisões do responsável, re
 | A09 | Clientes/projetos e design system individual | Oferecer original, genérico disponível e adaptação ao projeto; confirmar sobrescrita global |
 | A10 | IA inicialmente apenas OpenAI/Anthropic | Outros provedores não entram; custos, consentimento e BYOK exigem avaliação |
 | A11 | Light/dark/sistema | Preferência consistente na web e painel; identidade definitiva ainda não aprovada |
-| A12 | Aprovação ao final de cada módulo/fase | Agora somente F0; aguardar autorização da PoC antes de código/dependências |
+| A12 | Aprovação ao final de cada módulo/fase | Preparação e F1 autorizadas pelo plano de execução; demais gates permanecem |
 | A13 | Sites independentes após inserção | Elementos, mídias, estilos e dependências locais; cancelamento não quebra uso anterior |
 | A14 | Cópias editáveis e atualizações sem propagação retroativa | Revisões internas para manutenção; sem sincronização automática com sites |
 | A15 | MVP inclui web, extensão, Figma assistido e recursos básicos | Não reduzir a upload/download manual de JSON ou screenshots |
@@ -43,17 +43,19 @@ A13 trata dependências do WebMaster; WordPress/Elementor e recursos de terceiro
 | P08 | BYOK opcional no futuro, exclusivamente no servidor, com consumo/limites e consentimento | Aprovação específica antes de implementar IA comercial |
 | P09 | GSAP só em presets necessários e após avaliação da licença para o modo de distribuição | Antes de incorporar/distribuir biblioteca de animações |
 | P10 | Navegação/fluxos e diretrizes preliminares de DESIGN_GUIDELINES, sem marca/paleta definitiva | Antes da interface completa; PoC pode usar UI neutra funcional |
-| P11 | PoC local descrita em PROOF_OF_CONCEPT, sem auth/banco/comercial | Única autorização imediata solicitada após revisar a F0 |
+| P11 | PoC local descrita em PROOF_OF_CONCEPT, sem auth/banco/comercial | Aprovada pelo responsável com a instrução de implementar o plano |
 
-Não é necessário escolher login, billing ou futura IA para autorizar uma PoC sem backend. Também não é permitido chamar a implementação da PoC de “pesquisa” para contornar A12.
+O responsável também aprovou: coordenação neste chat; três frentes isoladas (duas implementam e uma revisa); worktrees/branches próprios; Google com convites na F2; Docker local com Free + PRO Elements no laboratório inicial e Pro oficial posteriormente; continuidade por Claude Code com assinatura existente quando a janela de cinco horas do Codex ficar abaixo de 50% restante. A janela semanal não aciona esse limiar. Fonte operacional: [plano de execução](DEVELOPMENT_PLAN.md).
 
-## Fatos locais e informações ainda necessárias
+Não é necessário implementar login, billing ou futura IA para executar a PoC sem backend. Demais gates de aprovação permanecem.
 
-- Bridge instalado declara versão 0.0.22; upstream consultado declara 0.0.29. Não houve atualização, fork ou alteração da configuração.
-- Consulta de arquivos conectados retornou lista vazia. Precisa de Figma Desktop/plugin e um frame real autorizado para F1.
-- Código local e listener observado não restringem a porta 1994 a loopback. Não houve teste de acessibilidade pela internet; restringir transporte/firewall antes da PoC com dados privados.
+## Fatos locais e informações ainda necessárias — atualização F1 em 2026-12-02
+
+- Bridge instalado 0.0.22, sem atualização/fork. Ajuste local reversível e helper restringiram o listener a 127.0.0.1 antes da extração; conferir bind real em cada nova sessão. [Registro](FIGMA_HERO_TEST.md).
+- A consulta inicial vazia foi superada: arquivo conectado e hero 281:79 do frame 281:78 fornecido pelo responsável foram lidos pelo Bridge, sem modificar original.
+- Listener do experimento confirmado em loopback; isso não autentica clientes locais nem comprova segurança de toda a instalação. Não houve exposição pública/túnel/firewall novo.
 - VPS fornecida por prints: 1 vCPU, 4 GB RAM, 50 GB disco, Ubuntu 24.04 LTS, Campinas, backup semanal. Serviços concorrentes, Docker/proxy existentes, destino de backup externo e custo de renovação não foram verificados.
-- Precisamos escolher laboratórios WordPress, versões Elementor/Core/Pro, tema/PHP e permissões de edição/mídia; não solicitar senhas em documentos do repositório.
+- Laboratórios locais Free e Free + PRO Elements 4.4.2 registrados em [POC_LAB](POC_LAB.md). Pro oficial continua pendente. Segredos ficam fora do Git; não solicitar senhas em documentos.
 - Definir direitos de uso/redistribuição do primeiro acervo, domínio/subdomínios e responsável operacional antes de publicar conteúdo real.
 
 ## Propostas anteriores superadas
@@ -65,3 +67,12 @@ Princípios compatíveis foram preservados: identidade neutra, revisões indepen
 ## Como registrar decisões futuras
 
 Registrar data, decisão do responsável, contexto, alternativas, consequências e fase autorizada. Não atribuir aprovação à criação de documentação ou à ausência de resposta. Questões rotineiras e reversíveis de um módulo já autorizado podem ser resolvidas sem repetir autorização, preservando limites e decisões.
+
+## Exceção de quota aprovada em 2026-12-01
+
+O responsável solicitou continuar o próximo passo e autorizou usar o limite de cinco horas do GPT/Codex até 100% enquanto a janela de cinco horas do Claude estiver indisponível. Essa instrução posterior substitui temporariamente o limiar de 50%; mantém escopo F1, gates de aprovação e proibição de API paga/crédito extra/overage. A retomada começa pela validação do painel real.
+
+
+## Aprovação da unidade F1 — classes e variáveis globais, 2026-12-04
+
+Após a publicação dos testes de imagem/contêiner/falha HTTP, o responsável aprovou expressamente: “Sim, avançar com o Claude”, para iniciar classes e variáveis globais nos laboratórios, tratando conflitos e preservando os estilos existentes. A autorização cobre essa unidade da PoC local, com investigação das APIs reais, baseline/backup e recursos novos próprios antes de mutações. Não autoriza sobrescrever recursos preexistentes, F2/SaaS, fontes pagas no repositório, cliente ou deploy. O executor continua pela assinatura Claude existente, sem API paga/crédito extra/overage.

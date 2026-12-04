@@ -1,0 +1,139 @@
+{
+  "historical": true,
+  "historyNote": "Artefato anterior a instalacao das fontes licenciadas e a adaptacao responsiva. Medicoes preservadas como observadas na epoca; nao reescritas.",
+  "supersededFields": {
+    "anonymous.fontResources": "0 na epoca; apos a biblioteca local, 2 recursos WOFF2 da propria origem (ver evidence/local-font-library-2026-12-01.json)",
+    "limitations.font-binaries-not-provided": "superado pela biblioteca local B; licenca declarada pelo usuario",
+    "limitations.responsive-clipping": "superado no laboratorio B por evidence/responsive-hero-2026-12-02.json",
+    "keyboard": "rotulos por passo indisponiveis nos dados brutos sobreviventes desta execucao; ordem rotulada observada apos fontes, mesma arvore, em evidence/local-font-library-2026-12-01.json"
+  },
+  "supersededBy": [
+    "evidence/local-font-library-2026-12-01.json",
+    "evidence/responsive-hero-2026-12-02.json"
+  ],
+  "provenance": {
+    "builder": "apps/extension/scripts/bridge-atomic-layers.mjs",
+    "builderBlobAt8b56e76": "6914ca562b49b27bb29f10106975589699e46159",
+    "note": "prepared.json privado foi gerado as 21:36 -03, antes do commit 8b56e76 (21:45). Reexecucao em memoria em 2026-12-02 com o blob de 8b56e76 e com o builder corrigido (Q10/Q11) reproduziu o mesmo conteudo normalizado (IDs aleatorios ignorados). As validacoes novas nao geraram retroativamente o modelo.",
+    "privatePointer": "apps/extension/.local/hero/{prepare.mjs,prepared.json,reopened.json} (ignorado)"
+  },
+  "externalFontAttempt": "fonts.googleapis.com tentado e bloqueado; nao e dependencia operacional observada",
+  "date": "2026-12-01",
+  "status": "partial-desktop-native-test",
+  "environment": {
+    "browser": "Chrome/158.0.8127.89",
+    "site": "B",
+    "core": "4.4.2",
+    "provider": "pro-elements",
+    "companion": "4.4.2",
+    "providerBasis": "lab-inventory"
+  },
+  "frontend": "http://127.0.0.1:8087/?page_id=25",
+  "mechanism": "document/elements/import",
+  "save": "native-ui",
+  "nativeTree": {
+    "count": 33,
+    "types": {
+      "e-flexbox": 4,
+      "e-image": 10,
+      "e-heading": 1,
+      "e-paragraph": 11,
+      "e-button": 7
+    },
+    "sameElementIdsAfterReopen": true,
+    "localStyleReferencesValid": true
+  },
+  "media": {
+    "count": 10,
+    "allComplete": true,
+    "allSameOrigin": true,
+    "preparation": "wp-cli-media-import"
+  },
+  "anonymous": {
+    "adminBar": false,
+    "extensionRemoved": true,
+    "externalOriginsBlocked": true,
+    "blockedOrigins": [
+      "https://fonts.googleapis.com"
+    ],
+    "fontResources": 0,
+    "headings": 1,
+    "buttons": 7,
+    "decorativeText": 1,
+    "reducedMotion": true
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "scrollWidth": 1920,
+      "height": 900,
+      "rootWidth": 1920,
+      "clippedButtons": 0
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 900,
+      "rootWidth": 1440,
+      "clippedButtons": 2
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "height": 900,
+      "rootWidth": 768,
+      "clippedButtons": 6
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 900,
+      "rootWidth": 390,
+      "clippedButtons": 7
+    }
+  ],
+  "keyboard": [
+    {
+      "step": 1,
+      "tag": "BUTTON",
+      "focusVisible": true
+    },
+    {
+      "step": 2,
+      "tag": "BUTTON",
+      "focusVisible": true
+    },
+    {
+      "step": 3,
+      "tag": "BUTTON",
+      "focusVisible": true
+    },
+    {
+      "step": 4,
+      "tag": "BUTTON",
+      "focusVisible": true
+    },
+    {
+      "step": 5,
+      "tag": "BUTTON",
+      "focusVisible": true
+    },
+    {
+      "step": 6,
+      "tag": "BUTTON",
+      "focusVisible": true
+    },
+    {
+      "step": 7,
+      "tag": "BUTTON",
+      "focusVisible": true
+    }
+  ],
+  "limitations": [
+    "responsive-clipping",
+    "font-binaries-not-provided",
+    "actions-not-configured",
+    "clipboard-and-extension-insertion-not-validated",
+    "full-fidelity-not-approved"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "fixtureId": "f01",
+  "title": "WebMaster F01 (sintética)",
+  "tree": "f01.json",
+  "treeSha256": "b74aaa3d19600f1caa4d97be5c4cdb3802590f2ae3baeb7c49e63f1c6a84e677",
+  "provenance": {
+    "method": "Created with native $e.run(\"document/elements/create\") in the authenticated editor, saved by a real CDP click on the native Publish button, editor reopened and model read back with elementor.elements.toJSON(); only editSettings/defaultEditSettings (editor UI state) removed.",
+    "lab": "B http://127.0.0.1:8087 (Core 4.4.2 + PRO Elements 4.4.2), WordPress 7.1.5",
+    "ownPage": 57,
+    "date": "2026-12-03",
+    "browser": "Chrome 158 headless (temporary profile)",
+    "readbackSha256": "47b9b5f9ea57be141fe5aea1b1dc7be703ad38da3907bc5f3c9f9c66173d3a83",
+    "readbackBytes": 3159
+  },
+  "rights": "Synthetic content written for this test; no client design, asset or font.",
+  "media": "none (images are not part of the portable subset; see NATIVE_INSERTION.md)"
+}

@@ -1,0 +1,728 @@
+{
+  "date": "2026-12-02",
+  "status": "responsive-adaptation-verified-in-lab-b-with-limits",
+  "revision": "second (legibility floor 1025-1439); first revision measurements kept under history",
+  "environment": {
+    "browser": "Chrome/158.0.8127.89",
+    "node": "v24.11.1",
+    "site": "B",
+    "core": "4.4.2",
+    "provider": "pro-elements",
+    "companion": "4.4.2",
+    "activeBreakpoints": {
+      "tablet": "max 1024",
+      "mobile": "max 767",
+      "others": "disabled (laptop, tablet_extra, mobile_extra, widescreen); kit not changed"
+    }
+  },
+  "provenance": {
+    "helper": "apps/extension/scripts/atomic-responsive-layout.mjs",
+    "helperBlob": "9af9933f4683da3ac36d193b97f87c894b8d366b",
+    "desktopBuilderBlob": "c5302f5e6a1ba4ae17f6007a285b954e9c484aef",
+    "sourceTree": "saved/reopened desktop tree of 2026-12-01 (private .local/hero/reopened.json)",
+    "privatePointer": "apps/extension/.local/hero/{responsive-plan.mjs,responsive-prepare.mjs,responsive-run.mjs,responsive/} (ignored)",
+    "run": "run-1796245811676.json"
+  },
+  "frontend": "http://127.0.0.1:8087/?page_id=25",
+  "mechanism": {
+    "replaceOwnRoot": "document/elements/delete + document/elements/import (root id checked); internal 4.4.2 commands, not public API",
+    "save": "native Publish button, real CDP click; isSaving=false and isChanged=false awaited",
+    "reopen": "editor reloaded; structure compared with prepared"
+  },
+  "nativeTree": {
+    "elements": 42,
+    "types": {
+      "e-flexbox": 13,
+      "e-image": 10,
+      "e-button": 7,
+      "e-heading": 1,
+      "e-paragraph": 11
+    },
+    "htmlTags": {
+      "header": 1,
+      "h1": 1
+    },
+    "variantsByBreakpoint": {
+      "desktop": 42,
+      "tablet": 42,
+      "mobile": 27
+    },
+    "reopenedSameShapeAsPrepared": true,
+    "importAccepted": true,
+    "saveAlerts": 0,
+    "htmlWidget": false,
+    "customCss": false,
+    "customUnitSizes": {
+      "count": 26,
+      "forms": [
+        "max(Npx, Nvw)"
+      ],
+      "note": "native size control \"custom\" unit, generated only as max(Npx, Nvw) from validated numbers"
+    }
+  },
+  "adaptation": {
+    "desktop": "design composition scaled with vw; header/menu as native flex rows; legibility floor max(12px, vw) on menu, header button, hero CTA and stat labels; header width floor 720px",
+    "tablet": "declared adaptation: native flex flow",
+    "mobile": "declared adaptation: single column",
+    "sourceHasMobileFrame": false,
+    "fidelity": "approximate composition; typographic/vertical differences to Figma remain; visual review pending"
+  },
+  "anonymous": {
+    "extensionLoaded": false,
+    "externalOriginsBlocked": true,
+    "blockedOrigins": [
+      "https://fonts.googleapis.com"
+    ],
+    "externalFontAttempt": "blocked; local weights loaded without it",
+    "reducedMotion": true,
+    "fonts": [
+      {
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "weight": "800",
+        "status": "loaded"
+      }
+    ],
+    "mediaRulesForRoot": [
+      "(max-width: 1024px)",
+      "(max-width: 767px)"
+    ]
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 900,
+      "scrollWidth": 1920,
+      "rootHeight": 900,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 16,
+      "minNonDecorativeTextPx": 20,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "rootHeight": 675,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 12,
+      "minNonDecorativeTextPx": 15,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "rootHeight": 600,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 12,
+      "minNonDecorativeTextPx": 13.33,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    },
+    {
+      "width": 1025,
+      "height": 800,
+      "scrollWidth": 1025,
+      "rootHeight": 480,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 12,
+      "minNonDecorativeTextPx": 12,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "rootHeight": 1510,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 14,
+      "minNonDecorativeTextPx": 18,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "rootHeight": 1294,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 14,
+      "minNonDecorativeTextPx": 18,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    },
+    {
+      "width": 767,
+      "height": 1024,
+      "scrollWidth": 767,
+      "rootHeight": 1635,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 14,
+      "minNonDecorativeTextPx": 16,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "rootHeight": 1291,
+      "buttons": {
+        "total": 7,
+        "inViewport": 7,
+        "hitTestReachable": 7,
+        "textFitsBox": 7,
+        "clippingAncestors": 0
+      },
+      "minButtonFontPx": 14,
+      "minNonDecorativeTextPx": 16,
+      "textHorizontalOverflow": 0,
+      "textVerticalInkOverflowUnclipped": 8,
+      "textClipped": 0,
+      "elementsOutsideRoot": 0,
+      "textButtonOverlaps": 0,
+      "images": {
+        "total": 10,
+        "loadedAndVisible": 10,
+        "sameOrigin": 10
+      },
+      "keyboardOrder": [
+        {
+          "step": 1,
+          "control": "menu-1",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 2,
+          "control": "menu-2",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 3,
+          "control": "menu-3",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 4,
+          "control": "menu-4",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 5,
+          "control": "menu-5",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 6,
+          "control": "header-cta",
+          "focusVisible": true,
+          "inViewport": true
+        },
+        {
+          "step": 7,
+          "control": "hero-cta",
+          "focusVisible": true,
+          "inViewport": true
+        }
+      ]
+    }
+  ],
+  "pixelComparison": [
+    {
+      "label": "1440-vs-figma-reference",
+      "sizeA": [
+        1440,
+        675
+      ],
+      "sizeB": [
+        1440,
+        900
+      ],
+      "compared": [
+        1440,
+        675
+      ],
+      "meanAbsDiff": 13.26,
+      "pixelsOver40": 8.59,
+      "meaning": "against the private Figma reference export; informative only, no approval threshold"
+    },
+    {
+      "label": "1920-vs-previous-render",
+      "sizeA": [
+        1920,
+        900
+      ],
+      "sizeB": [
+        1920,
+        900
+      ],
+      "compared": [
+        1920,
+        900
+      ],
+      "meanAbsDiff": 0.02,
+      "pixelsOver40": 0,
+      "meaning": "against the 2026-12-01 Elementor render (private frontend.png), NOT against Figma"
+    }
+  ],
+  "history": {
+    "firstRevision": {
+      "date": "2026-12-02",
+      "commit": "a7cd093",
+      "desktopMinButtonFontPx": {
+        "1025": 8.54,
+        "1280": 10.67,
+        "1440": 12
+      },
+      "result": "failed legibility below 1440; superseded by this revision"
+    }
+  },
+  "t05": {
+    "status": "partial",
+    "scope": "text of the hero CTA only, via panel text control (TipTap/ProseMirror); gap and typography via controls not executed",
+    "ranOn": "first responsive revision (a7cd093); not repeated after re-import",
+    "checks": {
+      "editChangedModel": true,
+      "undoRestoredOriginal": true,
+      "redoReappliedEdit": true,
+      "persistedAfterReopen": true,
+      "restoredValueEqual": true,
+      "treeHashEqual": false
+    },
+    "undo": "Ctrl+Z",
+    "redo": "Ctrl+Shift+Z",
+    "frontendShowedEditAfterSave": true,
+    "frontendRestored": true,
+    "residual": "opening the button panel persisted an empty link prop {isTargetBlank:null}; removed by the later re-import of this revision (current CTA settings: classes, text)"
+  },
+  "t11": {
+    "status": "partial",
+    "note": "undo/redo covered a text edit only; undo/redo of the insertion itself was not tested"
+  },
+  "limits": [
+    "Mobile/tablet are adaptations, not reproduction of absent frames.",
+    "Approximate desktop composition: 1920 equals the previous render, not Figma; typography/vertical differences to the Figma reference remain.",
+    "Vertical glyph ink exceeds 100% line-height boxes (design value); not clipped.",
+    "alt text, contrast over texture and focus ring contrast not homologated.",
+    "Button actions absent in the design; none invented.",
+    "Editor tablet/mobile preview not captured; proof is persisted variants + public render.",
+    "Only Chrome headless on lab B; Edge, Free, official Pro and transport untested."
+  ]
+}
