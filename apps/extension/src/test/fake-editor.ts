@@ -35,6 +35,12 @@ export interface FakeOptions {
   importMode?: 'normal' | 'noop' | 'throw' | 'keep-style-ids' | 'navigate' | 'two-roots';
   /** Comportamento de `document/elements/paste`; `ajax-fail` simula recusa do import_from_json. */
   pasteMode?: 'normal' | 'ajax-fail' | 'throw' | 'keep-style-ids' | 'navigate' | 'noop';
+  /**
+   * Estado oculto do destino: clipboard nativo no localStorage (`elementorCommon.storage`). A
+   * dependência nativa `is-paste-enabled` (4.4.2) só é avaliada sem `rebuild` e consulta ESTE estado,
+   * não o `data` colado. Padrão: vazio (perfil sem copy nativo anterior).
+   */
+  nativeClipboard?: boolean;
   /** Hook after-paste ausente. */
   pasteHook?: boolean;
   /** URL REST relatada pela página (`elementorCommon.config.urls.rest`); null = ausente. */
@@ -139,6 +145,8 @@ export function createFakeEditor(options: FakeOptions = {}) {
   /** Forma de `paste.js` 4.4.2: rawdata → envelope; siteurl diferente → AJAX; create clone em `at`. */
   async function paste(args: Json): Promise<any> {
     const mode = options.pasteMode ?? 'normal';
+    // Dependência (HookBreak → run devolve false) antes do apply, só quando !rebuild.
+    if (args.rebuild !== true && options.nativeClipboard !== true) return false;
     if (mode === 'throw') throw new Error('boom');
     let data: Json;
     try {
@@ -154,14 +162,21 @@ export function createFakeEditor(options: FakeOptions = {}) {
       elements = JSON.parse(JSON.stringify(elements));
     }
     if (mode === 'noop') return [];
-    // Dependência nativa `is-paste-enabled`: documento só aceita colagem com rebuild.
-    if (args.container === docContainer && args.rebuild !== true) return false;
     const target = args.container;
-    let at = args.at;
+    let at = args.at ?? target.model.children.length;
     const result: any[] = [];
     for (const element of elements) {
       const model = new FakeModel(cloneTree(element));
       if (mode !== 'keep-style-ids') regenerate(model);
+      if (args.rebuild === true && element.elType === 'widget') {
+        // Ramo rebuild 4.4.2: widget Atomic ganha um wrapper e-div-block (useHistory:false).
+        const wrapper = new FakeModel({ id: newId(), elType: 'e-div-block', settings: {}, styles: {} });
+        wrapper.children.push(model);
+        target.model.children.splice(at++, 0, wrapper);
+        containerFor(wrapper, target);
+        result.push([containers.get(String(model.get('id')))]);
+        continue;
+      }
       target.model.children.splice(at++, 0, model);
       result.push([containerFor(model, target)]);
     }

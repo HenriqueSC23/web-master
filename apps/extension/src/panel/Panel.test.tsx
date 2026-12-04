@@ -139,3 +139,31 @@ describe('Panel — copiar/colar entre sites', () => {
     expect(q('#wm-clipboard-status')!.textContent).toContain('not-text');
   });
 });
+
+describe('Panel — conferência estrutural', () => {
+  it('não atribui a origem da raiz nem afirma fidelidade; escrita do WebMaster limpa a preparação exibida', async () => {
+    const send = vi.fn()
+      .mockResolvedValueOnce({ ok: true, type: 'baseline', baseline: { nodes: [{ id: 'document', parent: '', children: [] }], styles: [] }, elementCount: 0 })
+      .mockResolvedValueOnce({ ok: true, type: 'verify', rootId: 'abc1234', parent: 'document', index: 0, elementCount: 4, types: ['e-flexbox'], styleCount: 4, digest: '0123456789abcdef', omitted: [] })
+      .mockResolvedValueOnce({ ok: true, type: 'baseline', baseline: { nodes: [{ id: 'document', parent: '', children: [] }], styles: [] }, elementCount: 0 })
+      .mockResolvedValueOnce({ ok: true, type: 'inspect', target: { kind: 'document', childCount: 0 }, selection: 'none' })
+      .mockResolvedValueOnce({ ok: true, type: 'insert', rootId: 'abc1234', index: 0, elementIds: ['abc1234'], styleIds: [], replayed: false });
+    const native = createNativeClient({ postId: 59, send });
+    act(() => {
+      root.render(<Panel postId={59} onClose={vi.fn()} diagnose={() => new Promise(() => {})} native={native} isTrustedGesture={() => true} />);
+    });
+    await act(async () => buttonByText('Preparar conferência')!.click());
+    await act(async () => buttonByText('Conferir colagem')!.click());
+    const text = q('#wm-verify-status')!.textContent!;
+    expect(text).toContain('Estrutura conferida');
+    expect(text).toContain('não identifica qual ação criou');
+    expect(text).toContain('compare a impressão 0123456789abcdef');
+    expect(text).not.toMatch(/Colagem conferida|Paste from other site/);
+    await act(async () => buttonByText('Preparar conferência')!.click());
+    expect(buttonByText('Conferir colagem')!.disabled).toBe(false);
+    await act(async () => buttonByText('Ler destino')!.click());
+    await act(async () => buttonByText('Inserir F01')!.click());
+    expect(q('#wm-baseline-status')!.textContent).toBe('');
+    expect(buttonByText('Conferir colagem')!.disabled).toBe(true);
+  });
+});

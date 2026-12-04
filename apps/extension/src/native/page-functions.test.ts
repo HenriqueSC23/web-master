@@ -46,7 +46,11 @@ describe('autocontenção', () => {
     const paste = asSerialized(pasteEnvelopeInPage);
     const fake = createFakeEditor({ postId: 59, href: 'http://127.0.0.1:8087/wp-admin/post.php?post=59&action=elementor' });
     install(fake);
-    expect(await paste({ postId: 59, target: { kind: 'document' }, envelopeJson: '{"type":"page"}', maxIds: 256 })).toEqual({ ok: false, code: 'refused' });
+    expect(await paste({ postId: 59, target: { kind: 'document' }, envelopeJson: JSON.stringify({ type: 'page', elements: [f01] }), maxIds: 256 })).toEqual({ ok: false, code: 'refused' });
+    // Raiz widget criaria wrapper no ramo rebuild: recusada antes do comando.
+    const widgetRoot = JSON.stringify({ type: 'elementor', siteurl: 'x', elements: [{ ...f01.elements[0] }] });
+    expect(await paste({ postId: 59, target: { kind: 'document' }, envelopeJson: widgetRoot, maxIds: 256 })).toEqual({ ok: false, code: 'target' });
+    expect(fake.win.$e.calls.filter((c: any) => c.command === 'document/elements/paste')).toHaveLength(1);
     expect(await paste({ postId: 59, target: { kind: 'container', id: 'nope' }, envelopeJson: '{}', maxIds: 256 })).toEqual({ ok: false, code: 'target' });
     expect(await paste({ postId: 58, target: { kind: 'document' }, envelopeJson: '{}', maxIds: 256 })).toEqual({ ok: false, code: 'location' });
   });

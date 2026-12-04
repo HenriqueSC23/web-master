@@ -14,7 +14,7 @@ export const PILOT_POST_IDS: Readonly<Record<string, ReadonlySet<number>>> = Obj
 
 /**
  * Subconjunto em que a colagem do clipboard pode escrever nesta unidade: A9 e B59, registradas
- * pela coordenação para o módulo de clipboard. Demais páginas-piloto continuam aceitando só os
+ * pela coordenação para o módulo de clipboard, somente por 127.0.0.1. Demais páginas-piloto continuam aceitando só os
  * comandos anteriores; 5/25/32 seguem protegidas.
  */
 export const CLIPBOARD_POST_IDS: Readonly<Record<string, ReadonlySet<number>>> = Object.freeze({
@@ -25,7 +25,11 @@ export const CLIPBOARD_POST_IDS: Readonly<Record<string, ReadonlySet<number>>> =
 export function isClipboardPost(origin: string, postId: number): boolean {
   let port: string;
   try {
-    port = new URL(origin).port;
+    const url = new URL(origin);
+    // A URL REST instalada (home) usa 127.0.0.1; por localhost a `siteurl` nunca confere. Recusar cedo
+    // em vez de falhar adiante com erro que pareceria do Elementor.
+    if (url.hostname !== '127.0.0.1') return false;
+    port = url.port;
   } catch {
     return false;
   }

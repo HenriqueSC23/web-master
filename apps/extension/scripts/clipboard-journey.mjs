@@ -319,7 +319,7 @@ try {
   check(net.srcOriginRequests === 0, 'DESTINATION_REQUESTED_SOURCE_ORIGIN');
   const verify1 = await verifyPaste(DST.origin);
   report.data.verify1 = verify1;
-  check(/^Colagem conferida no modelo/.test(verify1), 'VERIFY1_FAILED');
+  check(/^Estrutura conferida/.test(verify1), 'VERIFY1_FAILED');
   check(digestOf(verify1) === srcDigest, 'VERIFY1_DIGEST_MISMATCH');
   const roots1 = await cdp.read(rootIds, s());
   check(roots1.length === dstInitial.length + 1 && roots1.slice(0, dstInitial.length).every((id, i) => id === dstInitial[i]), 'PASTE1_NOT_ONE_ROOT_AT_END');
@@ -340,7 +340,7 @@ try {
   await nativePasteFromOtherSite();
   const verify2 = await verifyPaste(DST.origin);
   report.data.verify2 = verify2;
-  check(/^Colagem conferida no modelo/.test(verify2) && digestOf(verify2) === srcDigest, 'VERIFY2_FAILED');
+  check(/^Estrutura conferida/.test(verify2) && digestOf(verify2) === srcDigest, 'VERIFY2_FAILED');
   const p2 = (await cdp.read(rootIds, s())).at(-1);
   const tree2 = await cdp.read(treeOf(p2), s());
   check(!ids(tree2).some(id => ids(tree1).includes(id)) && !styleKeys(tree2).some(k => styleKeys(tree1).includes(k)), 'PASTE2_COLLIDES_WITH_PASTE1');
@@ -377,7 +377,10 @@ try {
       styleIdsSameAsBeforeUndo: JSON.stringify(styleKeys(rA)) === JSON.stringify(styleKeys(tA)) && JSON.stringify(styleKeys(rB)) === JSON.stringify(styleKeys(tB)),
       redoneStyleIdsEqualBetweenPastes: JSON.stringify(styleKeys(rA)) === JSON.stringify(styleKeys(rB)),
       docStyleIdsUnique: new Set(docStyles).size === docStyles.length,
+      preexistingUnchanged: JSON.stringify(JSON.parse(await cdp.read(docJson, s())).slice(0, baseRoots)) === JSON.stringify(JSON.parse(baseJson)),
     };
+    // Independence of local styles after redo, measured on every style ID and class reference.
+    finding.stylesIndependentAfterRedo = finding.docStyleIdsUnique && !finding.redoneStyleIdsEqualBetweenPastes && finding.classesResolve && finding.preexistingUnchanged;
     check(finding.rootIdsRestored && finding.shapeRestored && finding.classesResolve, `${label}_REDO_STRUCTURE`);
     // Do not keep (or save) a redone state with colliding local style IDs: undo back to the base.
     await history(false, 2, n => baseRoots + 2 - n, `${label}_UNDO_AGAIN`);
@@ -385,7 +388,6 @@ try {
     return finding;
   };
   report.findings.redoExtensionCopy = await measureRedo(p1, p2, dstInitial.length, dstInitialTrees, 'EXT');
-  report.checks.undoRedoMeasuredAndCleaned = true;
 
   // ---- T03 again on the clean document: the two pastes that are kept and saved ---------------
   stage = 'T03-native-paste-3-4'; step(stage);
@@ -398,7 +400,7 @@ try {
     report.data[`paste${n}Network`] = { count: net.importFromJson, results: [...net.results] };
     const v = await verifyPaste(DST.origin);
     report.data[`verify${n}`] = v;
-    check(/^Colagem conferida no modelo/.test(v) && digestOf(v) === srcDigest && net.importFromJson === 1 && net.srcOriginRequests === 0, `VERIFY${n}_FAILED`);
+    check(/^Estrutura conferida/.test(v) && digestOf(v) === srcDigest && net.importFromJson === 1 && net.srcOriginRequests === 0, `VERIFY${n}_FAILED`);
     keep.push((await cdp.read(rootIds, s())).at(-1));
   }
   const [k1, k2] = keep;
@@ -442,7 +444,7 @@ try {
     await nativePasteFromOtherSite();
     const v = await verifyPaste(DST.origin);
     report.data[`controlVerify${n}`] = v;
-    ctrl.push({ verified: /^Colagem conferida no modelo/.test(v), digestMatchesExtensionCopy: digestOf(v) === srcDigest });
+    ctrl.push({ verified: /^Estrutura conferida/.test(v), digestMatchesExtensionCopy: digestOf(v) === srcDigest });
   }
   check(ctrl.every(c => c.verified), 'NATIVE_CONTROL_NOT_VERIFIED');
   const ctrlRoots = (await cdp.read(rootIds, s())).slice(-2);
@@ -450,6 +452,11 @@ try {
 
   // ---- assisted paste (alternative, NOT T03): our own copy again, panel field, Ctrl+V ----------
   stage = 'assisted-paste'; step(stage);
+  // Observation only: the destination origin has no native Elementor clipboard in localStorage
+  // (no native Copy ever happened in this profile on this origin). The assisted flow must not need it.
+  const nativeStorage = `(() => { const v=elementorCommon.storage.get('clipboard'); return !!(v && v.elements && v.elements.length); })()`;
+  report.data.dstNativeClipboardBeforeAssisted = await cdp.read(nativeStorage, s());
+  check(report.data.dstNativeClipboardBeforeAssisted === false, 'DST_NATIVE_CLIPBOARD_NOT_EMPTY');
   await use(srcTab);
   await openPanel(SRC.origin);
   await clickPanel('Copiar captura');
@@ -457,27 +464,63 @@ try {
   await use(dstTab);
   await openPanel(DST.origin);
   const pasteField = `${sroot}?.getElementById('wm-paste-input')`;
+  const hashBeforeField = await cdp.read(docHash, s());
   await revealInPanel(pasteField);
   await cdp.click(pasteField, s(), 'PASTE_FIELD');
   await keyCtrl('v', 'KeyV', 86, 'paste');
   const clipStatus = await waitStatus('wm-clipboard-status', 'ASSISTED_CLIPBOARD_STATUS', 5000);
   check(/^Conteúdo válido: 4 elementos/.test(clipStatus) && clipStatus.includes(`${SRC.origin} (outro site)`), 'ASSISTED_CLIPBOARD_NOT_ACCEPTED');
   check((await cdp.read(`${pasteField}.value`, s())) === '', 'PASTE_FIELD_KEPT_TEXT');
-  await clickPanel('Ler destino');
-  await waitStatus('wm-target-status', 'ASSISTED_TARGET');
-  const beforeAssisted = (await cdp.read(rootIds, s())).length;
-  net.importFromJson = 0; net.results = [];
-  await clickPanel('Colar no destino', 2); // double click: one operation
-  const assisted = await waitStatus('wm-paste-status', 'ASSISTED_PASTE_STATUS');
-  report.data.assisted = assisted;
   await pause(500);
-  report.data.assistedNetwork = { count: net.importFromJson, results: [...net.results] };
-  check(/^Colado e conferido no modelo/.test(assisted) && /Origem diferente/.test(assisted), 'ASSISTED_PASTE_FAILED');
-  await pause(500);
-  check((await cdp.read(rootIds, s())).length === beforeAssisted + 1, 'ASSISTED_DOUBLE_CLICK_NOT_SINGLE');
-  check(net.importFromJson === 1, 'ASSISTED_IMPORT_FROM_JSON_NOT_OBSERVED');
-  check(await cdp.read(`${btn('Colar no destino')}?.disabled===true`, s()), 'ASSISTED_REENABLED');
-  report.checks.assistedPasteSeparateFlow = true;
+  check((await cdp.read(docHash, s())) === hashBeforeField, 'CTRL_V_IN_FIELD_CHANGED_DOCUMENT');
+  /** One assisted paste of the text already accepted in the field; double click = one operation. */
+  const assistedPaste = async (label, expectTarget, clicks = 1) => {
+    await openPanel(DST.origin);
+    await clickPanel('Ler destino');
+    const target = await waitStatus('wm-target-status', `${label}_TARGET`);
+    check(expectTarget.test(target), `${label}_TARGET_UNEXPECTED`);
+    net.importFromJson = 0; net.results = [];
+    await clickPanel('Colar no destino', clicks);
+    const text = await waitStatus('wm-paste-status', `${label}_STATUS`);
+    await pause(500);
+    check(/^Colado e conferido no modelo/.test(text) && /A origem difere da URL REST/.test(text), `${label}_FAILED`);
+    check(net.importFromJson === 1, `${label}_IMPORT_FROM_JSON_COUNT_${net.importFromJson}`);
+    check(await cdp.read(`${btn('Colar no destino')}?.disabled===true`, s()), `${label}_REENABLED`);
+    return { text, network: { count: net.importFromJson, results: [...net.results] } };
+  };
+  const assistedBaseRoots = (await cdp.read(rootIds, s())).length;
+  const assistedBaseJson = await cdp.read(docJson, s());
+  const ap1 = await assistedPaste('ASSISTED1', /^Destino: fim do documento/, 2);
+  check((await cdp.read(rootIds, s())).length === assistedBaseRoots + 1, 'ASSISTED_DOUBLE_CLICK_NOT_SINGLE');
+  const ap2 = await assistedPaste('ASSISTED2', /^Destino: fim do documento/);
+  report.data.assisted = { first: ap1, second: ap2 };
+  const [a1, a2] = (await cdp.read(rootIds, s())).slice(-2);
+  const ta1 = await cdp.read(treeOf(a1), s());
+  const ta2 = await cdp.read(treeOf(a2), s());
+  check(!styleKeys(ta2).some(k => styleKeys(ta1).includes(k)) && !ids(ta2).some(id => ids(ta1).includes(id)), 'ASSISTED_PASTES_COLLIDE');
+  report.checks.assistedTwoPastesSameTextDistinct = true;
+
+  stage = 'T11-assisted-undo-redo'; step(stage);
+  report.findings.redoAssisted = await measureRedo(a1, a2, assistedBaseRoots, assistedBaseJson, 'ASSISTED');
+
+  stage = 'assisted-into-explicit-container'; step(stage);
+  // Clean document again (measureRedo undid both). Keep one document paste, then one inside it.
+  const ap3 = await assistedPaste('ASSISTED3', /^Destino: fim do documento/);
+  const a3 = (await cdp.read(rootIds, s())).at(-1);
+  const a3ChildrenBefore = (await cdp.read(treeOf(a3), s())).elements.map(e => e.id);
+  const rootsBeforeNested = await cdp.read(rootIds, s());
+  await selectViaNavigator(a3);
+  const ap4 = await assistedPaste('ASSISTED4', new RegExp(`contêiner e-flexbox ${a3}`));
+  report.data.assisted.third = ap3;
+  report.data.assisted.nested = ap4;
+  const a3After = await cdp.read(treeOf(a3), s());
+  const nestedNew = a3After.elements.slice(a3ChildrenBefore.length);
+  check(JSON.stringify(await cdp.read(rootIds, s())) === JSON.stringify(rootsBeforeNested), 'ASSISTED_NESTED_ESCAPED_TO_ROOT');
+  check(JSON.stringify(a3After.elements.slice(0, a3ChildrenBefore.length).map(e => e.id)) === JSON.stringify(a3ChildrenBefore), 'ASSISTED_NESTED_SIBLINGS');
+  check(nestedNew.length === 1 && nestedNew[0].elType === 'e-flexbox' && shape(nestedNew[0]) === shape(srcTree), 'ASSISTED_NESTED_WRAPPER_OR_SHAPE');
+  check(/posição 3/.test(ap4.text), 'ASSISTED_NESTED_INDEX');
+  report.checks.assistedExplicitContainerNoWrapper = true;
+  report.checks.assistedWithoutNativeLocalStorage = true;
 
   // ---- negatives through the real clipboard (assisted field) ------------------------------------
   stage = 'T15-clipboard-negatives'; step(stage);
@@ -526,6 +569,29 @@ try {
   check((await cdp.read(docHash, s())) === hashBeforeForged, 'FORGED_MESSAGE_MUTATED');
   report.checks.syntheticPasteAndForgedMessagesRefused = true;
 
+  // ---- Ctrl+V in the panel field with a selection and an OLD native clipboard in localStorage ----
+  stage = 'ctrl-v-field-with-native-storage'; step(stage);
+  // Prime the destination's native storage with a REAL native Copy (context menu), not by evaluate.
+  await revealNavigator(k2);
+  await rightClick(navItem(k2), 'DST_NAV_ITEM_FOR_COPY');
+  await cdp.until(`!!(${visibleMenuItem('Copy')})`, s(), 'DST_NATIVE_COPY_MENU_MISSING', 5000);
+  await cdp.click(visibleMenuItem('Copy'), s(), 'DST_NATIVE_COPY_BLOCKED');
+  await pause(300);
+  report.data.dstNativeClipboardPrimed = await cdp.read(nativeStorage, s());
+  check(report.data.dstNativeClipboardPrimed === true, 'DST_NATIVE_CLIPBOARD_NOT_PRIMED');
+  await selectViaNavigator(a3);
+  await openPanel(DST.origin);
+  check(await cdp.read(`elementor.selection.getElements().length===1`, s()), 'SELECTION_LOST');
+  const hashPrimed = await cdp.read(docHash, s());
+  await revealInPanel(pasteField);
+  await cdp.click(pasteField, s(), 'PASTE_FIELD_PRIMED');
+  await keyCtrl('v', 'KeyV', 86, 'paste');
+  report.data.primedFieldStatus = (await waitStatus('wm-clipboard-status', 'PRIMED_FIELD_STATUS', 5000)).slice(0, 60);
+  await pause(1000);
+  check((await cdp.read(docHash, s())) === hashPrimed, 'CTRL_V_FIELD_TRIGGERED_NATIVE_PASTE');
+  check(await cdp.read(`${btn('Colar no destino')}?.disabled===true`, s()), 'CTRL_V_FIELD_ENABLED_WRITE_WITHOUT_TARGET');
+  report.checks.ctrlVInFieldNoNativePasteWithPrimedStorage = true;
+
   // ---- save destination, reopen, frontend without extension -----------------------------------
   stage = 'save-reopen'; step(stage);
   await closePanel();
@@ -558,7 +624,7 @@ try {
   check(report.data.reopenSemanticEqual, 'REOPEN_SEMANTIC_DIFF');
   const finalRoots = await cdp.read(rootIds, s());
   report.data.addedRoots = finalRoots.slice(dstInitial.length);
-  check(report.data.addedRoots.length === 3 && report.data.addedRoots[0] === p1Final && report.data.addedRoots[1] === p2Final, 'REOPEN_ROOT_COUNT');
+  check(JSON.stringify(report.data.addedRoots) === JSON.stringify([p1Final, p2Final, a3]), 'REOPEN_ROOT_COUNT');
   report.checks.saveReopen = true;
 
   stage = 'T13-frontend-without-extension'; step(stage);
@@ -582,6 +648,14 @@ try {
   check(fe.h2 === 'WebMaster F01' && fe.edited === edited && fe.gap === '16px' && fe.padding === '24px' && fe.h2Size === '32px' && fe.anonymous && !fe.panel && !fe.htmlMentionsSource && fe.sourceRequests === 0, 'FRONTEND_NOT_INDEPENDENT');
   report.checks.frontendIndependent = true;
   report.passed = true;
+  // Journey completed = no assertion failed. Not every requirement is approved: redo is a finding.
+  report.verdict = {
+    transportT03NativeDialog: 'aprovado nesta jornada (cópia WebMaster + diálogo nativo + conferência estrutural + impressão igual)',
+    nativeDialogRedoTwoPastes: report.findings.redoExtensionCopy.stylesIndependentAfterRedo ? 'estilos independentes' : 'FALHOU: estilos locais colidem após undo×2/redo×2 (Elementor 4.4.2)',
+    nativeCopyControlRedo: report.findings.nativeCopyControl.redo.stylesIndependentAfterRedo ? 'estilos independentes' : 'FALHOU igual (controle com Copy nativo)',
+    assistedRedoTwoPastes: report.findings.redoAssisted.stylesIndependentAfterRedo ? 'estilos independentes' : 'FALHOU: estilos locais colidem',
+    t11: 'parcial',
+  };
   step('passed');
 } catch (error) {
   report.passed = false;

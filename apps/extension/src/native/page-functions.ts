@@ -410,14 +410,18 @@ export async function pasteEnvelopeInPage(input: PasteInput): Promise<PasteOutpu
     if (new TextEncoder().encode(estimated).byteLength * 2 > 80 * 1024) return { ok: false, code: 'target' };
 
     ran = true;
-    // Raiz do documento: mesmo ramo da área nativa "adicionar seção" (`rebuild: true`); sem ele a
-    // dependência nativa `is-paste-enabled` recusa (observado no 4.4.2). Contêiner: colagem direta.
+    // Sempre o ramo `rebuild: true` com `at` explícito (o do menu nativo do preview). Sem rebuild, a
+    // dependência nativa `is-paste-enabled` consulta o armazenamento local de cópias DESTE site,
+    // estado oculto alheio ao conteúdo colado. No rebuild, raiz e-flexbox/e-div-block vai direto para o
+    // destino no índice dado; raiz widget ganharia um wrapper, então só raízes contêiner passam.
+    const rootType = JSON.parse(input.envelopeJson)?.elements?.[0]?.elType;
+    if (rootType !== 'e-flexbox' && rootType !== 'e-div-block') return { ok: false, code: 'target' };
     const raw = $e.run('document/elements/paste', {
       container: target,
       storageType: 'rawdata',
       data: input.envelopeJson,
       at: index,
-      ...(input.target.kind === 'document' ? { rebuild: true } : {}),
+      rebuild: true,
       options: { edit: false },
     });
     const result = await Promise.resolve(raw);
@@ -465,6 +469,8 @@ export type SnapshotOutput =
       styles: string[];
       /** JSON do único elemento novo cujo pai é conhecido, quando houver exatamente um. */
       freshJson: string | null;
+      /** A única subárvore nova excede 64 KiB (código honesto em vez de "fora do subconjunto"). */
+      freshTooLarge: boolean;
     }
   | { ok: false; code: 'location' | 'capability' | 'document' | 'too-large' | 'exception' };
 
@@ -515,11 +521,15 @@ export function snapshotDocumentInPage(input: SnapshotInput): SnapshotOutput {
       for (let i = kids.length - 1; i >= 0; i--) stack.push([kids[i], id]);
     }
     let freshJson: string | null = null;
+    let freshTooLarge = false;
     if (fresh.length === 1) {
       freshJson = JSON.stringify(fresh[0].toJSON({ remove: ['defaultEditSettings', 'editSettings'] }));
-      if (new TextEncoder().encode(freshJson).byteLength > 64 * 1024) freshJson = null;
+      if (new TextEncoder().encode(freshJson).byteLength > 64 * 1024) {
+        freshJson = null;
+        freshTooLarge = true;
+      }
     }
-    const output = { ok: true as const, documentId: doc.id, nodes, styles, freshJson };
+    const output = { ok: true as const, documentId: doc.id, nodes, styles, freshJson, freshTooLarge };
     if (new TextEncoder().encode(JSON.stringify(output)).byteLength > 78 * 1024) return { ok: false, code: 'too-large' };
     return output;
   } catch {

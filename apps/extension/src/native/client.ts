@@ -34,7 +34,8 @@ export type ClientFailure =
   | 'clipboard-write'
   | 'clipboard-invalid'
   | 'no-paste'
-  | 'no-baseline';
+  | 'no-baseline'
+  | 'copy-unavailable';
 
 export type TargetView = { kind: 'document'; childCount: number } | { kind: 'container'; id: string; elType: string; childCount: number };
 
@@ -57,6 +58,8 @@ export interface CaptureValue {
   omitted: string[];
   /** Impressão do conteúdo normalizado; a conferência no destino mostra a mesma se o conteúdo bater. */
   digest: string;
+  /** Falso quando a URL REST da origem não confere (ex.: editor aberto por localhost). */
+  copyable: boolean;
 }
 export interface BaselineValue {
   elementCount: number;
@@ -115,7 +118,7 @@ export function createNativeClient(deps: NativeClientDeps) {
   const newId = deps.newId ?? randomRequestId;
   let inFlight = false;
   let prepared: Prepared | null = null;
-  let captured: { tree: unknown; siteurl: string; summary: CaptureValue; text: string | null } | null = null;
+  let captured: { tree: unknown; siteurl: string | null; summary: CaptureValue; text: string | null } | null = null;
   let baseline: Baseline | null = null;
   let pasted: { siteurl: string; tree: unknown; summary: ClipboardValue } | null = null;
   let copying = false;
@@ -142,7 +145,11 @@ export function createNativeClient(deps: NativeClientDeps) {
     return { ok: true, value: reply };
   }
 
-  async function guarded<T>(trusted: boolean, fn: () => Promise<ClientResult<T>>): Promise<ClientResult<T>> {
+  /**
+   * `readOnly`: inspeção, captura, linha de base e conferência não escrevem; suas falhas não criam incerteza de escrita
+   * (que continua bloqueando todas as operações se já existir).
+   */
+  async function guarded<T>(trusted: boolean, fn: () => Promise<ClientResult<T>>, readOnly = false): Promise<ClientResult<T>> {
     if (!trusted) return { ok: false, code: 'untrusted-gesture' };
     if (disposed) return { ok: false, code: 'unreachable' };
     if (uncertain) return { ok: false, code: 'uncertain' };
@@ -151,7 +158,7 @@ export function createNativeClient(deps: NativeClientDeps) {
     try {
       const result = await fn();
       // O cliente vive no documento: mantém o bloqueio mesmo se o ledger do worker for perdido.
-      if (!result.ok && ['timeout', 'injection', 'readback', 'navigated', 'uncertain', 'unreachable', 'invalid-reply', 'no-change'].includes(result.code)) uncertain = true;
+      if (!readOnly && !result.ok && ['timeout', 'injection', 'readback', 'navigated', 'uncertain', 'unreachable', 'invalid-reply', 'no-change'].includes(result.code)) uncertain = true;
       return result;
     } finally {
       inFlight = false;
@@ -164,6 +171,7 @@ export function createNativeClient(deps: NativeClientDeps) {
         prepared = null;
         const result = await call({ type: 'inspect' });
         if (!result.ok) return result;
+        if ((result.value as { type?: string }).type !== 'inspect') return { ok: false, code: 'invalid-reply' };
         const { target, selection } = result.value as InspectValue;
         prepared = {
           opId: newId(),
@@ -171,10 +179,12 @@ export function createNativeClient(deps: NativeClientDeps) {
           consumed: false,
         };
         return { ok: true, value: { target, selection } };
-      });
+      }, true);
     },
     insert(source: InsertSource, trusted: boolean): Promise<ClientResult<InsertValue>> {
       return guarded(trusted, async () => {
+        // Qualquer tentativa confiável de escrita do WebMaster invalida a conferência preparada.
+        baseline = null;
         const op = prepared;
         if (!op) return { ok: false, code: 'no-target' };
         if (op.consumed) return { ok: false, code: 'already-done' };
@@ -206,12 +216,13 @@ export function createNativeClient(deps: NativeClientDeps) {
         captured = null;
         const result = await call({ type: 'capture' });
         if (!result.ok) return result;
-        const { tree, siteurl, elementCount, types, omitted, digest } = result.value as CaptureValue & { tree: unknown; siteurl: string };
-        const summary = { elementCount, types, omitted, digest };
+        if ((result.value as { type?: string }).type !== 'capture') return { ok: false, code: 'invalid-reply' };
+        const { tree, siteurl, elementCount, types, omitted, digest } = result.value as CaptureValue & { tree: unknown; siteurl: string | null };
+        const summary = { elementCount, types, omitted, digest, copyable: siteurl !== null };
         // Texto da cópia montado AGORA, para que o clique de cópia só precise chamar writeText.
-        captured = { tree, siteurl, summary, text: buildClipboardText(siteurl, tree) };
+        captured = { tree, siteurl, summary, text: siteurl === null ? null : buildClipboardText(siteurl, tree) };
         return { ok: true, value: summary };
-      });
+      }, true);
     },
     /**
      * Copia a captura como envelope nativo. Nenhum await antes de `writeClipboard`: o texto é
@@ -234,6 +245,7 @@ export function createNativeClient(deps: NativeClientDeps) {
       if (disposed || !deps.writeClipboard) return Promise.resolve({ ok: false, code: 'unreachable' });
       if (copying) return Promise.resolve({ ok: false, code: 'in-flight' });
       if (!captured) return Promise.resolve({ ok: false, code: 'no-capture' });
+      if (captured.siteurl === null) return Promise.resolve({ ok: false, code: 'copy-unavailable' });
       if (text === null) return Promise.resolve({ ok: false, code: 'clipboard-invalid' });
       if (threw || writing === null) return Promise.resolve({ ok: false, code: 'clipboard-write' });
       const summary = captured.summary;
@@ -256,24 +268,31 @@ export function createNativeClient(deps: NativeClientDeps) {
         if (value.type !== 'baseline') return { ok: false, code: 'invalid-reply' };
         baseline = value.baseline;
         return { ok: true, value: { elementCount: value.elementCount } };
-      });
+      }, true);
     },
     /**
-     * Conferência só de leitura. Consome a linha de base quando encontra uma colagem (aprovada ou
-     * divergente): a próxima colagem exige preparar de novo. "Nada colado" mantém a base.
+     * Conferência só de leitura. Consome a linha de base somente com resultado conclusivo sobre uma
+     * subárvore nova (aprovada, divergente, fora do subconjunto ou grande demais). Nada colado e
+     * falhas transitórias (busy, timeout, worker indisponível, resposta inválida…) a mantêm, sem retry.
      */
     verifyPaste(trusted: boolean): Promise<ClientResult<VerifyValue>> {
       return guarded(trusted, async () => {
         const base = baseline;
         if (!base) return { ok: false, code: 'no-baseline' };
-        const result = await call({ type: 'verify', baseline: base });
-        if (!(!result.ok && result.code === 'not-pasted')) baseline = null;
+        let result = await call({ type: 'verify', baseline: base });
+        // Resposta de outro tipo não é conclusiva: falha fechada mantendo a preparação.
+        if (result.ok && (result.value as { type?: string }).type !== 'verify') result = { ok: false, code: 'invalid-reply' };
+        const conclusive = result.ok || ['diverged', 'unsupported', 'too-large'].includes(result.code);
+        if (!conclusive) {
+          if (!result.ok && result.code === 'not-pasted') return result;
+          return result.ok ? result : { ...result, detail: result.detail ? `${result.detail}; preparação mantida` : 'preparação mantida' };
+        }
+        if (baseline === base) baseline = null;
         if (!result.ok) return result;
-        const v = result.value as VerifyValue & { type: string };
-        if (v.type !== 'verify') return { ok: false, code: 'invalid-reply' };
+        const v = result.value as VerifyValue;
         const { rootId, parent, index, elementCount, types, styleCount, digest, omitted } = v;
         return { ok: true, value: { rootId, parent, index, elementCount, types, styleCount, digest, omitted } };
-      });
+      }, true);
     },
     /**
      * Recebe o texto de um evento `paste` CONFIÁVEL no campo do painel. Validação completa aqui
@@ -299,6 +318,7 @@ export function createNativeClient(deps: NativeClientDeps) {
     /** Cola o conteúdo aceito no destino lido; consome a operação como `insert`. */
     paste(trusted: boolean): Promise<ClientResult<PasteValue>> {
       return guarded(trusted, async () => {
+        baseline = null;
         const op = prepared;
         if (!op) return { ok: false, code: 'no-target' };
         if (op.consumed) return { ok: false, code: 'already-done' };

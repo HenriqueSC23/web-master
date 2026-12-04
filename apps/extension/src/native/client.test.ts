@@ -115,3 +115,76 @@ describe('conferência no cliente', () => {
     expect(send.mock.calls[2]![0].action).toEqual({ type: 'verify', baseline: baselineReply.baseline });
   });
 });
+
+describe('revisão QA: tipo de resposta, invalidação e preservação da base', () => {
+  const baselineReply = { ok: true, type: 'baseline', baseline: { nodes: [{ id: 'document', parent: '', children: [] }], styles: [] }, elementCount: 0 };
+  const verifyReply = { ok: true, type: 'verify', rootId: 'abc1234', parent: 'document', index: 0, elementCount: 4, types: ['e-flexbox'], styleCount: 4, digest: '0123456789abcdef', omitted: [] };
+  const insertReply = { ok: true, type: 'insert', rootId: 'abc1234', index: 0, elementIds: ['abc1234'], styleIds: [], replayed: false };
+  const capture = (siteurl: string | null) => ({ ok: true, type: 'capture', tree: f01, siteurl, digest: '0123456789abcdef', elementCount: 4, types: ['e-flexbox'], omitted: [] });
+
+  it('inspect/capture/baseline/verify com resposta de outro tipo falham fechadas sem estado pronto', async () => {
+    const send = vi.fn()
+      .mockResolvedValueOnce(capture('http://127.0.0.1:8086/index.php?rest_route=/')) // inspect recebe capture
+      .mockResolvedValueOnce(inspected) // capture recebe inspect
+      .mockResolvedValueOnce(verifyReply) // baseline recebe verify
+      .mockResolvedValueOnce(baselineReply) // baseline correta
+      .mockResolvedValueOnce(baselineReply); // verify recebe baseline
+    const client = createNativeClient({ postId: 59, send, writeClipboard: vi.fn() });
+    expect(await client.inspect(true)).toEqual({ ok: false, code: 'invalid-reply' });
+    expect(client.hasPrepared()).toBe(false);
+    expect(await client.capture(true)).toEqual({ ok: false, code: 'invalid-reply' });
+    expect(client.hasCapture()).toBe(false);
+    expect(client.canCopy()).toBe(false);
+    expect(await client.prepareVerify(true)).toEqual({ ok: false, code: 'invalid-reply' });
+    expect(client.hasBaseline()).toBe(false);
+    expect((await client.prepareVerify(true)).ok).toBe(true);
+    expect(await client.verifyPaste(true)).toMatchObject({ ok: false, code: 'invalid-reply', detail: 'preparação mantida' });
+    expect(client.hasBaseline()).toBe(true);
+  });
+
+  it('tentativa confiável de inserir/colar invalida a base; gesto sintético não', async () => {
+    const send = vi.fn().mockResolvedValueOnce(baselineReply).mockResolvedValueOnce(inspected).mockResolvedValueOnce(insertReply);
+    const client = createNativeClient({ postId: 59, send });
+    await client.prepareVerify(true);
+    expect(await client.insert({ kind: 'fixture', fixtureId: 'f01' }, false)).toEqual({ ok: false, code: 'untrusted-gesture' });
+    expect(await client.paste(false)).toEqual({ ok: false, code: 'untrusted-gesture' });
+    expect(client.hasBaseline()).toBe(true);
+    await client.inspect(true);
+    expect((await client.insert({ kind: 'fixture', fixtureId: 'f01' }, true)).ok).toBe(true);
+    expect(client.hasBaseline()).toBe(false);
+    expect(await client.verifyPaste(true)).toEqual({ ok: false, code: 'no-baseline' });
+  });
+
+  it('falhas transitórias mantêm a base e não criam incerteza; divergente consome', async () => {
+    const send = vi.fn().mockResolvedValueOnce(baselineReply).mockResolvedValueOnce(failure('busy')).mockResolvedValueOnce(failure('timeout'))
+      .mockRejectedValueOnce(new Error('worker')).mockResolvedValueOnce({ ok: false, type: 'failure', code: 'diverged', detail: 'roots 2' }).mockResolvedValue(inspected);
+    const client = createNativeClient({ postId: 59, send });
+    await client.prepareVerify(true);
+    expect(await client.verifyPaste(true)).toEqual({ ok: false, code: 'busy', detail: 'preparação mantida' });
+    expect(await client.verifyPaste(true)).toEqual({ ok: false, code: 'timeout', detail: 'preparação mantida' });
+    expect(await client.verifyPaste(true)).toEqual({ ok: false, code: 'unreachable', detail: 'preparação mantida' });
+    expect(client.hasBaseline()).toBe(true);
+    expect(await client.verifyPaste(true)).toEqual({ ok: false, code: 'diverged', detail: 'roots 2' });
+    expect(client.hasBaseline()).toBe(false);
+    expect((await client.inspect(true)).ok).toBe(true); // leitura falha não travou escritas
+  });
+
+  it('incerteza de escrita já existente continua bloqueando a conferência', async () => {
+    const send = vi.fn().mockResolvedValueOnce(baselineReply).mockResolvedValueOnce(inspected).mockResolvedValueOnce(failure('timeout'));
+    const client = createNativeClient({ postId: 59, send });
+    await client.prepareVerify(true);
+    await client.inspect(true);
+    expect(await client.insert({ kind: 'fixture', fixtureId: 'f01' }, true)).toEqual({ ok: false, code: 'timeout' });
+    expect(await client.verifyPaste(true)).toEqual({ ok: false, code: 'uncertain' });
+  });
+
+  it('captura sem siteurl serve para reinserir, mas a cópia entre sites é recusada sem escrever', async () => {
+    const writeClipboard = vi.fn().mockResolvedValue(undefined);
+    const client = createNativeClient({ postId: 9, send: vi.fn().mockResolvedValue(capture(null)), writeClipboard });
+    expect(await client.capture(true)).toMatchObject({ ok: true, value: { copyable: false } });
+    expect(client.hasCapture()).toBe(true);
+    expect(client.canCopy()).toBe(false);
+    expect(await client.copyCapture(true)).toEqual({ ok: false, code: 'copy-unavailable' });
+    expect(writeClipboard).not.toHaveBeenCalled();
+  });
+});

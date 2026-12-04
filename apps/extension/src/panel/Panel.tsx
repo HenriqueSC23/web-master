@@ -57,7 +57,8 @@ export const NATIVE_FAILURE_TEXT: Record<ClientFailure, string> = {
   'clipboard-write': 'Falhou: o navegador não permitiu escrever na área de transferência. Clique de novo em Copiar captura com a aba em foco.',
   'clipboard-invalid': 'Recusado: o conteúdo colado não é um elemento Elementor suportado nesta versão (uma raiz Atomic com título, parágrafo, botão e estilos locais; sem imagem, fonte, classe global, link ou CSS).',
   'no-paste': 'Cole primeiro um conteúdo válido no campo de colagem.',
-  'no-baseline': 'Use Preparar conferência antes de colar pelo Elementor.',
+  'no-baseline': 'Use Preparar conferência antes de colar pelo Elementor. Inserir ou colar pelo WebMaster descarta a preparação.',
+  'copy-unavailable': 'Cópia entre sites indisponível: a URL REST desta página não é a instalada no laboratório (abra o editor por http://127.0.0.1:porta). A captura continua disponível para reinserir.',
   'not-pasted': 'Nada colado desde a preparação. Cole pelo Elementor (Paste from other site) e confira de novo.',
   diverged: 'Divergente: o documento mudou de forma diferente de uma única colagem (outra alteração, colagem dupla ou estilos repetidos). Confira no Elementor; nada foi desfeito.',
 };
@@ -117,7 +118,8 @@ function insertText(value: InsertValue): string {
 
 function captureText(value: CaptureValue): string {
   const omitted = value.omitted.length ? ` Descartado do editor: ${value.omitted.join(', ')}.` : '';
-  return `Capturado: ${value.elementCount} elementos (${value.types.join(', ')}). Impressão do conteúdo: ${value.digest}. Fica só nesta aba, sem envio.${omitted}`;
+  const copy = value.copyable ? '' : ' Cópia entre sites indisponível neste endereço (use http://127.0.0.1:porta).';
+  return `Capturado: ${value.elementCount} elementos (${value.types.join(', ')}). Impressão do conteúdo: ${value.digest}. Fica só nesta aba, sem envio.${copy}${omitted}`;
 }
 
 function copyText(value: CopyValue): string {
@@ -125,13 +127,13 @@ function copyText(value: CopyValue): string {
 }
 
 function baselineText(value: BaselineValue): string {
-  return `Pronto para conferir (${value.elementCount} elementos no documento). Agora cole pelo Elementor: botão direito na área de adicionar seção, Paste from other site, Ctrl+V.`;
+  return `Pronto para conferir (${value.elementCount} elementos no documento). Agora cole pelo Elementor: botão direito na área de adicionar seção, Paste from other site, Ctrl+V. Inserir ou colar pelo WebMaster descarta esta preparação.`;
 }
 
 function verifyText(value: VerifyValue): string {
   const where = value.parent === 'document' ? 'no documento' : `no contêiner ${value.parent}`;
   const omitted = value.omitted.length ? ` Descartado do editor: ${value.omitted.join(', ')}.` : '';
-  return `Colagem conferida no modelo: uma raiz nova ${value.rootId} ${where}, posição ${value.index}; ${value.elementCount} elementos (${value.types.join(', ')}) e ${value.styleCount} estilos locais com IDs novos; irmãos preservados. Impressão do conteúdo: ${value.digest}; compare com a da cópia. Nada foi salvo.${omitted}`;
+  return `Estrutura conferida: uma raiz nova ${value.rootId} ${where}, posição ${value.index}; ${value.elementCount} elementos (${value.types.join(', ')}) e ${value.styleCount} estilos locais com IDs novos; irmãos preservados. O WebMaster não identifica qual ação criou essa raiz. Conteúdo: compare a impressão ${value.digest} com a mostrada na cópia. Nada foi salvo.${omitted}`;
 }
 
 function clipboardText(value: ClipboardValue): string {
@@ -141,7 +143,7 @@ function clipboardText(value: ClipboardValue): string {
 }
 
 function pasteText(value: PasteValue): string {
-  const via = value.crossSite ? ' Origem diferente: o Elementor processou o conteúdo pela importação nativa deste site.' : '';
+  const via = value.crossSite ? ' A origem difere da URL REST deste site; nesse caso o comando nativo usa a importação import_from_json (chamada não observada pelo WebMaster).' : '';
   return `Colado e conferido no modelo: raiz ${value.rootId}, posição ${value.index}, ${value.elementIds.length} elementos com IDs novos e ${value.styleIds.length} estilos locais remapeados.${via} Nada foi salvo; use Publicar/Atualizar do Elementor.`;
 }
 
@@ -214,6 +216,12 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isT
     setClipboardOp({ phase: 'done', result });
     setPasteOp({ phase: 'idle' });
     setVersion(v => v + 1);
+  };
+
+  // Escrita do WebMaster invalida a preparação no cliente; o status antigo não pode sugerir o contrário.
+  const clearVerify = () => {
+    setBaselineOp({ phase: 'idle' });
+    setVerifyOp({ phase: 'idle' });
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -290,7 +298,7 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isT
                 className="wm-button"
                 disabled={!canInsert}
                 aria-describedby="wm-insert-status"
-                onClick={runner(setInsertOp, t => native.insert({ kind: 'fixture', fixtureId: 'f01' }, t))}
+                onClick={runner(setInsertOp, t => native.insert({ kind: 'fixture', fixtureId: 'f01' }, t), clearVerify)}
               >
                 Inserir F01
               </button>
@@ -318,7 +326,7 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isT
                 className="wm-button"
                 disabled={!canReinsert}
                 aria-describedby="wm-insert-status"
-                onClick={runner(setInsertOp, t => native.insert({ kind: 'capture' }, t))}
+                onClick={runner(setInsertOp, t => native.insert({ kind: 'capture' }, t), clearVerify)}
               >
                 Reinserir captura
               </button>
@@ -388,7 +396,7 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isT
               className="wm-button"
               disabled={!canPaste}
               aria-describedby="wm-paste-status"
-              onClick={runner(setPasteOp, t => native.paste(t))}
+              onClick={runner(setPasteOp, t => native.paste(t), clearVerify)}
             >
               Colar no destino
             </button>

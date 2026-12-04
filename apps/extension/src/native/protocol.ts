@@ -121,8 +121,8 @@ export type CaptureReply = {
   ok: true;
   type: 'capture';
   tree: unknown;
-  /** URL REST da origem lida da página e conferida contra a origem do remetente. */
-  siteurl: string;
+  /** URL REST da origem lida da página e conferida contra a origem do remetente; null = cópia indisponível. */
+  siteurl: string | null;
   /** Impressão do conteúdo normalizado (sem IDs), para comparar com a conferência no destino. */
   digest: string;
   elementCount: number;
@@ -181,7 +181,7 @@ export const nativeReplySchema = z.discriminatedUnion('type', [
     ok: z.literal(true),
     type: z.literal('capture'),
     tree: z.unknown(),
-    siteurl: z.string().max(200),
+    siteurl: z.string().max(200).nullable(),
     digest: z.string().regex(/^[0-9a-f]{16}$/),
     elementCount: z.number().int().min(1).max(40),
     types: z.array(z.string().max(20)).max(40),

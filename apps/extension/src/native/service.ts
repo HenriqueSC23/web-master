@@ -171,13 +171,15 @@ export function createNativeService(deps: NativeServiceDeps) {
       return fail(['location', 'capability', 'document', 'selection', 'too-large', 'unsupported'].includes(out.code) ? out.code : 'exception');
     }
     if (out.documentId !== postId) return fail('document');
-    // URL REST relatada pela página: só aceita uma forma instalada exata com a MESMA origem do remetente.
-    if (labRestOrigin(out.rest) !== origin) return fail('capability', 'siteurl');
+    // URL REST relatada pela página: só vale como `siteurl` se for a forma instalada exata com a MESMA
+    // origem do remetente. Fora disso (ex.: editor aberto por localhost) a captura continua útil para
+    // reinserir, mas fica sem `siteurl` e a cópia entre sites é recusada.
+    const siteurl = labRestOrigin(out.rest) === origin ? (out.rest as string) : null;
     // A sanitização roda AQUI, fora do realm da página.
     const sanitized = sanitizeAtomicTree(parseBoundedJson(out.treeJson));
     if (!sanitized.ok) return fail('unsupported', `${sanitized.code} ${sanitized.path}`.slice(0, 200));
     const digest = await contentDigest(sanitized.tree);
-    return { ok: true, type: 'capture', tree: sanitized.tree, siteurl: out.rest as string, digest, elementCount: sanitized.elementCount, types: sanitized.types, omitted: sanitized.omitted };
+    return { ok: true, type: 'capture', tree: sanitized.tree, siteurl, digest, elementCount: sanitized.elementCount, types: sanitized.types, omitted: sanitized.omitted };
   }
 
   function verifyInsert(out: Extract<InsertOutput, { ok: true }>, tree: AtomicElement, sent: AtomicElement, postId: number): NativeReply {
@@ -210,9 +212,12 @@ export function createNativeService(deps: NativeServiceDeps) {
     if (!out || typeof out !== 'object') return fail('injection');
     if (!out.ok) return fail(['location', 'capability', 'document', 'too-large'].includes(out.code) ? out.code : 'exception');
     if (out.documentId !== postId) return fail('document');
+    if (!Array.isArray(out.nodes) || !Array.isArray(out.styles)) return fail('injection');
+    // Tamanho primeiro (código honesto), depois forma: IDs fora do formato aceito não são "grandes".
+    if (out.nodes.length > MAX_IDS + 1 || out.styles.length > MAX_IDS * 4) return fail('too-large', 'snapshot');
     const parsed = baselineSchema.safeParse({ nodes: out.nodes, styles: out.styles });
-    if (!parsed.success) return fail('too-large', 'snapshot');
-    if (out.freshJson !== null && typeof out.freshJson !== 'string') return fail('injection');
+    if (!parsed.success) return fail('unsupported', 'snapshot-ids');
+    if ((out.freshJson !== null && typeof out.freshJson !== 'string') || typeof out.freshTooLarge !== 'boolean') return fail('injection');
     return out;
   }
 
@@ -259,6 +264,7 @@ export function createNativeService(deps: NativeServiceDeps) {
       const now = after.get(id)!;
       if (now.parent !== node.parent || now.children.length !== node.children.length || !now.children.every((c, i) => node.children[i] === c)) return fail('diverged', 'other-changes');
     }
+    if (snap.freshTooLarge) return fail('too-large', 'fresh-subtree');
     const inserted = sanitizeAtomicTree(parseBoundedJson(snap.freshJson));
     if (!inserted.ok) return fail('unsupported', `${inserted.code} ${inserted.path}`.slice(0, 200));
     const treeIds = elementIds(inserted.tree);
@@ -267,7 +273,10 @@ export function createNativeService(deps: NativeServiceDeps) {
     const baseStyles = new Set(base.styles);
     const newStyles = styleIds(inserted.tree);
     if (newStyles.some(id => baseStyles.has(id))) return fail('diverged', 'style-id-reused');
-    if (new Set(snap.styles).size !== snap.styles.length) return fail('diverged', 'style-id-collision');
+    // Só os estilos NOVOS precisam ser únicos no documento; duplicatas preexistentes não são desta colagem.
+    const occurrences = new Map<string, number>();
+    for (const id of snap.styles) occurrences.set(id, (occurrences.get(id) ?? 0) + 1);
+    if (newStyles.some(id => occurrences.get(id) !== 1)) return fail('diverged', 'style-id-collision');
     return {
       ok: true,
       type: 'verify',
