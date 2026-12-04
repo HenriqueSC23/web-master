@@ -283,6 +283,7 @@ describe('colagem do clipboard (paste nativo)', () => {
     const run = fake.win.$e.calls[0];
     expect(run.command).toBe('document/elements/paste');
     expect(run.args.storageType).toBe('rawdata');
+    expect(run.args.rebuild).toBe(true);
     const env = JSON.parse(run.args.data);
     expect(Object.keys(env)).toEqual(['type', 'siteurl', 'elements']);
     expect(env).toMatchObject({ type: 'elementor', siteurl: A_REST });
@@ -398,7 +399,7 @@ describe('conferência só de leitura da colagem nativa', () => {
   };
   /** O que o diálogo "Paste from other site" faria: paste nativo rawdata, fora da extensão. */
   const nativePaste = (fake: ReturnType<typeof createFakeEditor>, container: any = fake.doc.container, tree: unknown = f01) =>
-    fake.win.$e.run('document/elements/paste', { container, storageType: 'rawdata', data: JSON.stringify({ type: 'elementor', siteurl: A_REST, elements: [tree] }), at: container.model.children.length });
+    fake.win.$e.run('document/elements/paste', { container, storageType: 'rawdata', data: JSON.stringify({ type: 'elementor', siteurl: A_REST, elements: [tree] }), at: container.model.children.length, rebuild: container === fake.doc.container });
   const base = async (svc: ReturnType<typeof service>) => {
     const reply = await svc.handle(msg({ type: 'baseline' }, at(1), 59), B59);
     if (!reply.ok || reply.type !== 'baseline') throw new Error('baseline');

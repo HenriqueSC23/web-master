@@ -154,6 +154,8 @@ export function createFakeEditor(options: FakeOptions = {}) {
       elements = JSON.parse(JSON.stringify(elements));
     }
     if (mode === 'noop') return [];
+    // Dependência nativa `is-paste-enabled`: documento só aceita colagem com rebuild.
+    if (args.container === docContainer && args.rebuild !== true) return false;
     const target = args.container;
     let at = args.at;
     const result: any[] = [];

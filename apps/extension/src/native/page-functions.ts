@@ -410,11 +410,14 @@ export async function pasteEnvelopeInPage(input: PasteInput): Promise<PasteOutpu
     if (new TextEncoder().encode(estimated).byteLength * 2 > 80 * 1024) return { ok: false, code: 'target' };
 
     ran = true;
+    // Raiz do documento: mesmo ramo da área nativa "adicionar seção" (`rebuild: true`); sem ele a
+    // dependência nativa `is-paste-enabled` recusa (observado no 4.4.2). Contêiner: colagem direta.
     const raw = $e.run('document/elements/paste', {
       container: target,
       storageType: 'rawdata',
       data: input.envelopeJson,
       at: index,
+      ...(input.target.kind === 'document' ? { rebuild: true } : {}),
       options: { edit: false },
     });
     const result = await Promise.resolve(raw);
