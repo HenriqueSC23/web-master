@@ -44,6 +44,18 @@
 .wm-button:hover:not(:disabled) { background: #ededeb; }
 .wm-button:disabled { color: #6b6b68; cursor: default; }
 .wm-button:focus-visible { outline: 2px solid #1c1c1b; outline-offset: 2px; }
+.wm-label { display: block; margin: 8px 0 4px; }
+.wm-input {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 4px 8px;
+  color: #1c1c1b;
+  background: #ffffff;
+  border: 1px solid #8f8f8b;
+  border-radius: 6px;
+}
+.wm-input:focus-visible { outline: 2px solid #1c1c1b; outline-offset: 2px; }
 .wm-status { min-height: 1.45em; margin: 8px 0; }
 .wm-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .wm-table { width: 100%; border-collapse: collapse; }
@@ -66,4 +78,6 @@
   .wm-button { background: #2a2a29; color: #ececea; border-color: #6b6b68; }
   .wm-button:hover:not(:disabled) { background: #343432; }
   .wm-button:disabled { color: #9a9a96; }
+  .wm-input { background: #2a2a29; color: #ececea; border-color: #6b6b68; }
+  .wm-input:focus-visible { outline-color: #ececea; }
 }

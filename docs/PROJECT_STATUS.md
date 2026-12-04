@@ -1,12 +1,12 @@
 # WebMaster — estado do projeto
 
-Atualizado em 2026-12-03, America/Sao_Paulo. Progresso observado; requisitos em [SPEC](../SPEC.md), decisões em [DECISIONS](DECISIONS.md) e sequência no [plano aprovado](DEVELOPMENT_PLAN.md).
+Atualizado em 2026-12-04, America/Sao_Paulo. Progresso observado; requisitos em [SPEC](../SPEC.md), decisões em [DECISIONS](DECISIONS.md) e sequência no [plano aprovado](DEVELOPMENT_PLAN.md).
 
 ## Estado atual
 
 **Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT com piloto Atomic local, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
 
-**F1 não está concluída.** A hero real extraída pelo Bridge já tem montagem Atomic assistida, mídia/fontes locais, adaptação responsiva, save/reabertura e edição de texto com undo/redo no laboratório B. Em 2026-12-03, inserção pelo botão e captura temporária de F01 passaram em Chrome/Edge × Free/PRO Elements. O piloto aceita apenas páginas próprias e um subconjunto sem mídia/fontes/globals; clipboard, biblioteca pessoal persistente, transporte entre sites e a matriz completa continuam pendentes. Nenhum caso T01–T19 foi integralmente aprovado em toda a matriz. O painel passou no recorte Chrome/Edge × Free/PRO Elements; a hero foi exercitada em Chrome/B. [Prova e limites](../apps/extension/ASSISTED_HERO.md).
+**F1 não está concluída.** A hero real extraída pelo Bridge já tem montagem Atomic assistida, mídia/fontes locais, adaptação responsiva, save/reabertura e edição de texto com undo/redo no laboratório B. Em 2026-12-03, inserção pelo botão e captura temporária de F01 passaram em Chrome/Edge × Free/PRO Elements. O piloto aceita apenas páginas próprias e um subconjunto sem mídia/fontes/globals; Clipboard real do navegador entre A9/B59 foi provado no módulo seguinte, sem mídia/fontes/globals. Biblioteca pessoal persistente, transporte completo entre sites e a matriz completa continuam pendentes. Nenhum caso T01–T19 foi integralmente aprovado em toda a matriz. O painel passou no recorte Chrome/Edge × Free/PRO Elements; a hero foi exercitada em Chrome/B. [Prova e limites](../apps/extension/ASSISTED_HERO.md).
 
 O briefing vigente é SaaS comercial + extensão principal + Atomic First. As recomendações antigas contraditórias foram superadas por decisões explícitas do responsável.
 
@@ -56,15 +56,15 @@ pnpm --filter @webmaster/extension build
 | Pacote/verificação | Resultado |
 | --- | --- |
 | Contratos | 123 testes aprovados |
-| Extensão | 285 testes aprovados; lógica, DOM simulado, helpers assistidos e invariantes nativos |
+| Extensão | 352 testes aprovados; parser/clipboard, estado, protocolos, UI e invariantes nativos |
 | Importador | 92 aprovados, 2 ignorados por privilégio Windows de symlink de arquivo; hard links e junções exercitados |
-| Total dos pacotes | **500 aprovados e 2 ignorados**; execução integrada de 2026-12-03 |
+| Total dos pacotes | **567 aprovados e 2 ignorados**; execução integrada de 2026-12-04 |
 | QA independente | 9 testes normais aprovados, 0 falhas esperadas, 3 arquivos; typecheck aprovado |
 | Recuperação/ownership do backup | 4 testes Python aprovados, sem Docker nesses testes unitários |
 | Typecheck dos três pacotes | Código zero |
 | Build WXT + gate de manifest | Código zero; somente `scripting` e quatro hosts locais exatos |
 
-Reexecutados em 2026-12-03: 500 testes de pacotes aprovados/2 ignorados, nove QA, typechecks e build/gate. Build integrada com SHA-256 agregado igual ao da matriz nativa final 4/4 (`450822f753eb57be087775987cd95b519372b2764e69743f70d2af8ea5c4e562`). Os quatro testes Python de backup pertencem ao lote anterior, com código inalterado; não foram repetidos nesta unidade.
+Reexecutados em 2026-12-04: 567 testes de pacotes aprovados/2 ignorados, nove QA, typechecks e build/gate. A build integrada do clipboard foi comparada à matriz final; hash na evidência do lote 9. O hash450822... pertence à matriz anterior de inserção. Os quatro testes Python de backup pertencem ao lote anterior, com código inalterado; não foram repetidos nesta unidade.
 
 A primeira tentativa de testes num checkout limpo falhou por ausência de `.wxt/tsconfig.json`; `prepare:wxt` gerou os tipos e a sequência completa acima passou. Essa preparação foi incluída nos comandos do README. Um teste ignorado não é aprovação. A instalação com `--frozen-lockfile --ignore-scripts` também passou após consolidar o lockfile. A checagem documental do lote anterior conferiu 20 Markdown e 99 links/âncoras locais, sem erros; diff/whitespace aprovado e as seis senhas geradas do laboratório não aparecem nos arquivos versionados.
 
@@ -170,3 +170,18 @@ Checagem final deste lote: 26 Markdown e 182 links/âncoras locais válidos; dif
 ## Teste manual informado pelo responsável — 2026-12-03
 
 Em 2026-12-03, após as orientações de recarregar a extensão/aba e testar a página B69, o responsável informou: “fiz o teste e funcionou”. Registro de teste manual relatado pelo usuário sobre a entrega `92defa8`/`0a0fcbf`; não é uma nova execução automatizada da coordenação. Não foram detalhadas as ações exercitadas, a versão do navegador ou todas as etapas de captura/undo/save; esses itens não são presumidos a partir da confirmação. A matriz técnica e seus limites continuam os do lote 8. F1 permanece aberta; próxima unidade proposta: clipboard entre sites de laboratório.
+
+
+## Clipboard entre laboratórios — 2026-12-03/04
+
+O responsável aprovou a próxima unidade e pediu Claude disponível. Implementação/revisões pela assinatura Pro; snapshots de QA somente leitura, fixos (15 arquivos, depois commit e12ac31). Fontes da frente: e12ac31, f446949, 4209b70; correções preservadas em dbcd90d. Claude atingiu100% da janela durante a validação, com reset informado às04h de2026-12-04; coordenação concluiu esta mesma unidade sob a exceção autorizada, sem API paga, overage, crédito extra ou reset. A última consulta Codex antes do fallback encontrou18% restante. Nenhum módulo novo foi iniciado.
+
+Resultado PARCIAL da F1: transporte F01 pelo clipboard nativo do browser headless em Chrome158.0.8127.89/Edge158.0.4370.45 × A9→B59/B59→A9. Quatro jornadas concluídas da mesma build. Copy do painel por gesto real, diálogo Paste from other site com Ctrl+V, import_from_json observado no destino, digest igual e IDs novos. A conferência da UI só verifica estrutura, sem atribuir qual ação criou a raiz; a comparação do conteúdo é manual pelo digest. Clipboard Windows ficou com contador inalterado, sem leitura do conteúdo; não é certificação de clipboard entre processos/janela humana.
+
+Limitação empírica: undo×2/redo×2 de duas colagens pelo diálogo nativo colide estilos locais. O controle Copy nativo reproduziu em4/4. T11 permanece parcial. Os estados colididos foram desfeitos antes do save. A colagem ASSISTIDA do WebMaster, separada do diálogo, comprovou duas cópias do mesmo texto com estilos/IDs independentes após undo/redo, fonte/preexistentes preservados, destino raiz/contêiner explícito sem wrapper extra, save/reabertura e frontend sem extensão. É o caminho recomendado para testar com histórico neste recorte.
+
+QA corrigida: dependência do localStorage nativo modelada; rebuild:true para ambas as formas de destino do subconjunto; Ctrl+V no campo com seleção e clipboard nativo antigo não escreveu; baseline invalidada em tentativas de escrita próprias; discriminantes de respostas; leituras com falha transitória não criam incerteza nova de escrita e preservam preparação; incerteza anterior nunca é liberada por leitura. IDs/tamanho/cópia indisponível recebem mensagens honestas. Sem permissões novas: scripting e quatro hosts exatos. Captura em localhost ainda permite reinserção; clipboard/conferência exigem127.0.0.1/A9/B59.
+
+Snapshot privado20261204T020638924104Z: quatro artefatos, serviços recuperados, restore não ensaiado. Comparação antes/depois de oito recursos iguais: A5, B5, B25, B32 e árvores A8/A10/B69/B70. Só A9/B59 receberam colagens sintéticas próprias. Perfis, modelos e tentativas falhas ignorados; assets/fontes pagos não foram usados. Google Fonts do tema observado, rede externa não bloqueada.
+
+567 testes de pacotes aprovados/2 skips Windows; nove QA normais, typechecks e build/gate aprovados na integração. Quatro Python de backup são históricos, não repetidos. Dependências/lockfile/contratos/infra inalterados. [Guia do módulo](../apps/extension/CLIPBOARD.md) e [evidência final sanitizada](../apps/extension/evidence/clipboard-2026-12-03.json). Próxima unidade proposta: mídia/fontes e globals em provas próprias, com revisão desta entrega antes de avançar. F1 aberta; sem F2, main ou deploy.

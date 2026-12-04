@@ -236,11 +236,23 @@ for (const [browser, exe] of browsers) for (const [site, port] of sites) {
     check(await cdp.read(`${focus}===${closeButton}`, sessionId), 'TAB_TO_CLOSE_FAILED');
     await cdp.key(sessionId, 'Tab', 'Tab', 9);
     check(await cdp.read(`${focus}===${observeButton}`, sessionId), 'TAB_TO_OBSERVE_FAILED');
-    await cdp.key(sessionId, 'Tab', 'Tab', 9);
+    // The panel grew (insertion, capture, clipboard): walk every enabled control in DOM order with
+    // real Tab presses until focus leaves the non-modal panel, then come back with Shift+Tab.
+    const enabled = `[...(${root}?.querySelectorAll('button:not([disabled]), input:not([disabled])')??[])]`;
+    const expected = await cdp.read(`${enabled}.map(e=>e.id || e.textContent)`, sessionId);
+    const visited = ['Fechar', 'Observar ambiente'];
+    for (let n = 0; n < expected.length + 2; n++) {
+      await cdp.key(sessionId, 'Tab', 'Tab', 9);
+      if (!(await cdp.read(`document.activeElement===${host}`, sessionId))) break;
+      visited.push(await cdp.read(`(() => { const e=${focus}; return e?.id || e?.textContent; })()`, sessionId));
+    }
+    item.data = { ...(item.data ?? {}), tabOrder: visited };
+    check(JSON.stringify(visited) === JSON.stringify(expected), 'TAB_ORDER_NOT_ALL_ENABLED_CONTROLS');
     check(await cdp.read(`document.activeElement!==${host}`, sessionId), 'NONMODAL_PANEL_TRAPPED_TAB');
+    const last = `${enabled}.at(-1)`;
     await cdp.key(sessionId, 'Tab', 'Tab', 9, 8);
-    check(await cdp.read(`${focus}===${observeButton}`, sessionId), 'SHIFT_TAB_BACK_TO_PANEL_FAILED');
-    await cdp.key(sessionId, 'Tab', 'Tab', 9, 8);
+    check(await cdp.read(`${focus}===${last}`, sessionId), 'SHIFT_TAB_BACK_TO_PANEL_FAILED');
+    for (let n = 0; n < expected.length - 1; n++) await cdp.key(sessionId, 'Tab', 'Tab', 9, 8);
     check(await cdp.read(`${focus}===${closeButton}`, sessionId), 'SHIFT_TAB_TO_CLOSE_FAILED');
     item.checks.tabAndShiftTab = true;
     item.checks.nonModalTabExit = true;

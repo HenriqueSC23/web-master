@@ -1,5 +1,16 @@
 # Checkpoint — frente Extensão e Elementor
 
+## Fechamento clipboard — 2026-12-04
+
+352 testes da extensão e matriz final4/4; [método/limites](CLIPBOARD.md). Redo nativo de duas colagens colide estilos, também no controle. Assistido preservou estilos após duas colagens/undo/redo. Claude atingiu o limite; coordenação concluiu sob exceção autorizada. F1 aberta.
+
+
+## Copiar/colar entre sites (T03) — 2026-12-03
+
+Claude Code (assinatura, sem API paga/overage) em `feat/poc-extension`, base `2888b43`. Preflight QA e `clipboard-lab-ready.json` lidos antes de qualquer mutação. Mecanismo: o painel copia a captura sanitizada como envelope nativo (`type:'elementor'`, `siteurl` REST real e exata da origem) por `writeText` no clique, sem permissão nova. O destino cola pelo diálogo nativo **Paste from other site**, com `import_from_json` nativo, e o painel confere em modo só leitura (linha de base no content script, impressão normalizada). A colagem assistida, com campo de `paste` confiável e `document/elements/paste`, ficou como alternativa separada e não aprova T03.
+
+341 testes, typecheck e build/gate aprovados. Matriz real 4/4, Chrome/Edge × A9→B59/B59→A9, build `44dadb732f5e2048810dcc0205095fe61cdb6625f59571ff5b7a85863545dee7`. Clipboard do navegador headless isolado; sequência do clipboard do Windows inalterada. Smoke de painel 4/4 após atualizar a travessia de Tab. Achado: o redo de duas colagens do mesmo clipboard colide IDs de estilo locais, reproduzido também com o Copy nativo do Elementor. Fica registrado como limite, sem correção. [Mecanismo, teste manual e limites](CLIPBOARD.md); [evidência](evidence/clipboard-2026-12-03.json). Páginas salvas: B59 (9 raízes) e A9 (6). Protegidas e outras páginas-piloto não foram escritas. F1 continua aberta.
+
 ## Inserção e captura nativa — 2026-12-03
 
 Claude retomou em `feat/poc-extension`, após merge da integração `d88b014`. Criou a fixture Atomic nativa sintética F01 e o canal ISOLADO → worker → MAIN empacotado para inserção e captura temporária. Ao atingir 100% da janela de cinco horas, deixou o checkpoint local `0378b83`; a coordenação concluiu as correções de QA/guardas sob a exceção autorizada, sem API paga/overage.
