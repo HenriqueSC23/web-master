@@ -1,24 +1,24 @@
 # Preflight QA — classes e variáveis globais (F02/F05, T06/T07/T11–T13/T15)
 
-Data: 2026-12-04. Frente: Claude QA, somente leitura de produto. Base `8eed015`, branch `codex/poc-global-tokens-qa`. Fonte: ZIP local pinado `elementor.4.4.2.zip` (SHA-256 `e767e637…c4a3ed5`), módulos `global-classes`, `variables` e `design-system-sync`, extraídos para um diretório temporário fora do repositório. Nenhum Docker, browser, WordPress ou API foi usado. **Nada aqui aprova produto**: são invariantes, ameaças e plano. Leitura de fonte não substitui a probe nativa.
+Data: 2026-12-04. Frente: Claude QA, somente leitura de produto. Base `8eed015`, branch `codex/poc-global-tokens-qa`. Fonte: ZIP pinado `elementor.4.4.2.zip` (SHA-256 `e767e637…c4a3ed5`), módulos `global-classes` e `variables`, extraídos fora do repositório. Sem Docker, browser, WordPress ou API. **Nada aqui aprova produto**; fonte não substitui a probe nativa.
 
 ## 1. Fatos verificados na fonte 4.4.2 (com limite)
 
 | # | Fato | Arquivo | Consequência para o QA |
 | --- | --- | --- | --- |
-| V1 | `PUT` de classes aceita `items`, `order` e `changes{added,deleted,modified,order}`; permissão `current_user_can(UPDATE_CLASS)`; `GET` exige só login; limite `MAX_ITEMS = 1000` | `global-classes-rest-api.php` L22, L150–230, L306–341 | Capability é custom, não `manage_options`; testar papel sem ela |
-| V2 | Um ID em `added` que **já existe** cai em `existing_post->update_data()` e `update_label()` | `global-classes-repository.php` ~L385–405 | "Criar" com ID colidente **sobrescreve** a classe primária. Bloqueador: ID próprio deve ser verificado como inexistente imediatamente antes da escrita |
-| V3 | Label duplicado não falha: o servidor renomeia e responde 200 com `DUPLICATED_LABEL` e `modifiedLabels` | REST L346–391 | Sucesso HTTP ≠ label pretendido. Ler `modifiedLabels` e o readback; nunca usar label como chave |
+| V1 | `PUT` de classes aceita `items`, `order` e `changes{added,deleted,modified,order}`; permissão `current_user_can(UPDATE_CLASS)`; `GET` exige só login; limite `MAX_ITEMS = 1000` | `global-classes-rest-api.php` L22, L150–230, L306–341 | Testar papel sem essa capability |
+| V2 | Um ID em `added` que **já existe** cai em `existing_post->update_data()` e `update_label()` | `global-classes-repository.php` ~L385–405 | "Criar" com ID colidente **sobrescreve** a classe primária; reler e exigir ID inexistente antes da escrita |
+| V3 | Label duplicado não falha: o servidor renomeia e responde 200 com `DUPLICATED_LABEL` e `modifiedLabels` | REST L346–391 | HTTP 200 ≠ label pretendido; ler `modifiedLabels`/readback |
 | V4 | Mutações persistem por lotes de posts e depois gravam ordem/labels; não há transação única visível | repository `apply_changes`, `PERSIST_BATCH_SIZE = 100` | Falha parcial é possível; não prometer rollback |
-| V5 | Contextos `frontend` e `preview` têm meta e labels separados; salvar frontend limpa preview dos IDs tocados | repository L18–22, L145–155 | Testar estado preview não salvo vs. publicado |
-| V6 | Variáveis: list exige `edit_posts`; create/update/delete/restore/batch exigem `manage_options` | `variables/classes/rest-api.php` L42–46 | Editor sem admin não pode criar variável; recusar com erro claro, não tentar contorno |
+| V5 | Contextos `frontend` e `preview` têm meta e labels separados; salvar frontend limpa preview dos IDs tocados | repository L18–22, L145–155 | Testar preview vs. publicado |
+| V6 | Variáveis: list exige `edit_posts`; create/update/delete/restore/batch exigem `manage_options` | `variables/classes/rest-api.php` L42–46 | Editor sem admin não cria variável; recusar com erro claro |
 | V7 | Limites: ID ≤ 64, label ≤ 50, valor ≤ 512, 1000 variáveis; ID gerado `e-gv-…`; label duplicado entre não deletados lança `DuplicatedLabel` | rest-api L31–33; `variables-collection.php` L114–150; `constants.php` | Colisão de label de variável falha (diferente de classes) |
-| V8 | Valor é só `sanitize_text_field` + não vazio + tamanho; não vi gramática de cor na camada REST | rest-api L184–262 | Validação de cor fechada é responsabilidade nossa; hipótese de não haver checagem mais profunda até probe |
-| V9 | **Nome CSS da variável deriva do label** quando não deletada: `--{label}`; o transformer de referência emite `var(--{label})`; deletada usa o ID | `css-renderer.php` L54–67; `global-variable-transformer.php` | Label **não** é cosmético. Renomear label muda o CSS; dois sites com o mesmo label e valores diferentes renderizam valores diferentes. Mapa deve guardar ID físico **e** label efetivo |
-| V10 | `watermark` em batch é validado como numérico, mas não encontrei comparação com o armazenado | rest-api L170–173, L475; `variables-service.php` | Hipótese: não há rejeição de contexto stale. Provar com duas abas |
-| V11 | Storage: classes em posts + metas do kit; variáveis em um JSON meta `_elementor_global_variables` do kit | repository L18–19; constants | Backup precisa capturar ambos; um save de variáveis reescreve a coleção inteira |
+| V8 | Valor é só `sanitize_text_field` + não vazio + tamanho; não vi gramática de cor na camada REST | rest-api L184–262 | Validação de cor fechada é nossa; checagem mais profunda é hipótese |
+| V9 | **Nome CSS da variável deriva do label** quando não deletada: `--{label}`; o transformer de referência emite `var(--{label})`; deletada usa o ID | `css-renderer.php` L54–67; `global-variable-transformer.php` | Label **não** é cosmético: renomear muda o CSS. Mapa guarda ID físico **e** label efetivo |
+| V10 | `watermark` em batch é validado como numérico, mas não encontrei comparação com o armazenado | rest-api L170–173, L475; `variables-service.php` | Hipótese: sem rejeição stale; provar com duas abas |
+| V11 | Storage: classes em posts + metas do kit; variáveis em um JSON meta `_elementor_global_variables` do kit | repository L18–19; constants | Backup cobre ambos; save reescreve a coleção inteira |
 
-Limites: não li `Global_Class_Post`, o parser de estilos Atomic, `process_global_styles`, o JS do editor nem o comportamento de undo. A documentação de [Atomic Styles](https://developers.elementor.com/docs/data-structure/atomic-styles) e o import de design system seguem como em [ELEMENTOR_INTEGRATION §5](../ELEMENTOR_INTEGRATION.md#5-classes-variáveis-e-design-systems): o import é do conjunto, sem merge seletivo garantido. Nada disso prova que `process_global_styles` ou paste resolvem globals.
+Limites: não li `Global_Class_Post`, parser Atomic, `process_global_styles`, JS do editor nem undo. Import de design system segue [ELEMENTOR_INTEGRATION §5](../ELEMENTOR_INTEGRATION.md#5-classes-variáveis-e-design-systems): conjunto, sem merge seletivo garantido; nada prova que `process_global_styles` ou paste resolvem globals.
 
 ## 2. Invariantes (devem valer em todos os cenários)
 
@@ -31,13 +31,13 @@ Limites: não li `Global_Class_Post`, o parser de estilos Atomic, `process_globa
 7. **Referências:** toda referência do subárvore aponta para ID existente no destino após o save; referência ausente ou ciclo (variável apontando para variável) → recusa antes de escrever.
 8. **Sem falso rollback:** em falha parcial, relatar recursos criados com IDs; nunca apagar preexistentes/reutilizados.
 9. **Independência:** frontend renderiza com extensão desativada e domínios WebMaster bloqueados; CSS gerado no site, sem URL externa/fonte paga.
-10. **Impacto site-wide:** mesmo testando em página própria, globals afetam o site; por isso o diff de baseline cobre o kit inteiro, não só a página.
+10. **Site-wide:** globals afetam o site mesmo em página própria; o diff cobre o kit inteiro.
 
 ## 3. Plano mínimo — quatro cenários concretos
 
-Matriz: laboratório A (Free) e B (Free + PRO Elements, não Pro oficial), Elementor 4.4.2, Chrome e Edge registrados separadamente. Pacote: 1 classe `wmqa-card` (fundo = variável de cor, padding desktop/tablet/mobile, `:hover` e `:focus` com cor distinta) + 1 variável cor `wmqa-accent` (`#1F6FEB`). Pré-requisito comum: backup/snapshot da coordenação, baseline exportado (invariante 1), página própria nova.
+Matriz: laboratório A (Free) e B (Free + PRO Elements, não Pro oficial), Elementor 4.4.2, Chrome e Edge registrados separadamente. Pacote: 1 classe `wmqa-card` (fundo = variável de cor, padding desktop/tablet/mobile, `:hover` e `:focus` com cor distinta) + 1 variável cor `wmqa-accent` (`#1F6FEB`). Pré-requisito: backup da coordenação, baseline (invariante 1), página própria nova.
 
-**C1 — Destino limpo (A e B).** Inserir pelo fluxo nativo escolhido. Esperado: 1 classe e 1 variável novas, IDs gerados pelo destino, mapa registrado, variantes intactas em 1440/768/390 + hover/focus pelo teclado. Salvar, fechar, reabrir, limpar cache CSS do Elementor (regenerar arquivos), abrir frontend sem extensão. Diff de baseline = vazio.
+**C1 — Destino limpo (A e B).** Inserir pelo fluxo nativo escolhido. Esperado: 1 classe e 1 variável novas, IDs gerados pelo destino, mapa registrado, variantes intactas em 1440/768/390 + hover/focus pelo teclado. Salvar, reabrir, regenerar cache CSS, frontend sem extensão. Diff de baseline vazio.
 
 **C2 — Colisão deliberada de label (A e B).** Antes, criar manualmente pela UI os recursos próprios `wmqa-card` (outro padding) e `wmqa-accent` (`#D73A49`), registrados no baseline. Inserir o pacote. Esperado, conforme política: reutilização só com equivalência explícita; caso contrário recurso novo com label próprio distinto, sem tocar os colidentes. Classes: verificar se o servidor renomeou (V3) e se o mapa leu `modifiedLabels`. Variáveis: `DuplicatedLabel` (V7) deve virar recusa/novo label explícito, não sucesso. Conferir no frontend que `--wmqa-accent` preexistente mantém `#D73A49` e que a página de controle que usa o recurso preexistente não mudou visualmente.
 
@@ -54,9 +54,9 @@ Matriz: laboratório A (Free) e B (Free + PRO Elements, não Pro oficial), Eleme
 
 **Critérios para recusar a extensão nesse recorte:** não existe caminho nativo que crie com ID do destino sem risco de sobrescrita; não é possível readback confiável de ID/label efetivo; a referência no documento não persiste após reopen/cache; ou exige permissão maior que a do usuário sem mensagem clara. Nesses casos: relatório e opções (import de design system guiado), sem escrita direta em meta/`_elementor_data`.
 
-## 5. Testes Vitest sugeridos (sem abstração universal)
+## 5. Vitest sugerido (sem abstração universal)
 
-Funções puras no adaptador existente: `assertColorLiteral` (allowlist/negativos de injection); `assertBounds` (contagens, comprimentos 50/64/512, variantes); `assertOwnedIds(mapa, payload)` (rejeita `modified/deleted` fora do mapa e `added` com ID presente no snapshot); `assertReferencesResolved` (ausente/ciclo); `diffBaseline` (igualdade de preexistentes). Integração real fica para C1–C4.
+Funções puras no adaptador existente: `assertColorLiteral` (allowlist e injection), `assertBounds`, `assertOwnedIds` (rejeita `modified/deleted` fora do mapa e `added` com ID já existente), `assertReferencesResolved` (ausente/ciclo), `diffBaseline`. Integração real fica para C1–C4.
 
 ## 6. Conclusões e próximo mínimo
 
