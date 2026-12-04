@@ -1,5 +1,10 @@
 # Checkpoint — frente Extensão e Elementor
 
+## Fechamento clipboard — 2026-12-04
+
+352 testes da extensão e matriz final4/4; [método/limites](CLIPBOARD.md). Redo nativo de duas colagens colide estilos, também no controle. Assistido preservou estilos após duas colagens/undo/redo. Claude atingiu o limite; coordenação concluiu sob exceção autorizada. F1 aberta.
+
+
 ## Copiar/colar entre sites (T03) — 2026-12-03
 
 Claude Code (assinatura, sem API paga/overage) em `feat/poc-extension`, base `2888b43`. Preflight QA e `clipboard-lab-ready.json` lidos antes de qualquer mutação. Mecanismo: o painel copia a captura sanitizada como envelope nativo (`type:'elementor'`, `siteurl` REST real e exata da origem) por `writeText` no clique, sem permissão nova. O destino cola pelo diálogo nativo **Paste from other site**, com `import_from_json` nativo, e o painel confere em modo só leitura (linha de base no content script, impressão normalizada). A colagem assistida, com campo de `paste` confiável e `document/elements/paste`, ficou como alternativa separada e não aprova T03.

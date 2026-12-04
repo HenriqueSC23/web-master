@@ -69,7 +69,7 @@ const ids = t => flat(t).map(e => e.id);
 const styleKeys = t => flat(t).flatMap(e => Object.keys(e.styles ?? {}));
 const shape = t => flat(t).map(e => e.widgetType ?? e.elType).join(',');
 const classesResolve = t => flat(t).every(e => (e.settings?.classes?.value ?? []).every(c => c in (e.styles ?? {})));
-const digestOf = text => (/Impressão do conteúdo: ([0-9a-f]{16})/.exec(text) ?? [])[1] ?? null;
+const digestOf = text => (/(?:Impressão do conteúdo:|compare a impressão)\s*([0-9a-f]{16})/i.exec(text) ?? [])[1] ?? null;
 
 const seqBefore = windowsClipboardSequence();
 const { cdp, close } = await launch(browser, path.join(evidence, 'profile'));
@@ -475,6 +475,16 @@ try {
   check((await cdp.read(docHash, s())) === hashBeforeField, 'CTRL_V_IN_FIELD_CHANGED_DOCUMENT');
   /** One assisted paste of the text already accepted in the field; double click = one operation. */
   const assistedPaste = async (label, expectTarget, clicks = 1) => {
+    if (expectTarget.source.includes('fim do documento')) {
+      const selected = await cdp.read(`elementor.selection.getElements().map(c=>c.id)`, s());
+      for (const id of selected) {
+        await revealNavigator(id);
+        const point = await cdp.point(navItem(id), s(), 'DESELECT_NAV_ITEM');
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1, modifiers: 2 }, s());
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1, modifiers: 2 }, s());
+      }
+      await cdp.until(`elementor.selection.getElements().length===0`, s(), 'DOCUMENT_NOT_DESELECTED', 3000);
+    }
     await openPanel(DST.origin);
     await clickPanel('Ler destino');
     const target = await waitStatus('wm-target-status', `${label}_TARGET`);
@@ -502,6 +512,7 @@ try {
 
   stage = 'T11-assisted-undo-redo'; step(stage);
   report.findings.redoAssisted = await measureRedo(a1, a2, assistedBaseRoots, assistedBaseJson, 'ASSISTED');
+  check(report.findings.redoAssisted.docStyleIdsUnique && report.findings.redoAssisted.classesResolve, 'ASSISTED_REDO_STYLES_INVALID');
 
   stage = 'assisted-into-explicit-container'; step(stage);
   // Clean document again (measureRedo undid both). Keep one document paste, then one inside it.

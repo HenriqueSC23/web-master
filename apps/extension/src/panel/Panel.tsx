@@ -340,6 +340,10 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isT
               direito na área de adicionar seção, Paste from other site, Ctrl+V) e use Conferir colagem. O
               WebMaster não lê a área de transferência nessa colagem.
             </p>
+            <p>
+              No Elementor 4.4.2, refazer duas colagens nativas pode compartilhar os estilos entre as cópias.
+              A conferência não impede essa alteração; revise o resultado antes de salvar.
+            </p>
             <button
               type="button"
               className="wm-button"

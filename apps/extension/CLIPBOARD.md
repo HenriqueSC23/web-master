@@ -7,7 +7,7 @@ Unidade local da F1 (T03). O painel copia uma seleção compatível como conteú
 1. Compile e recarregue a extensão (README) e as abas do editor. Nenhuma permissão nova é pedida.
 2. Na origem (A9 `http://127.0.0.1:8086/wp-admin/post.php?post=9&action=elementor` ou B59 em `:8087`), selecione pela estrutura nativa uma raiz Flexbox compatível, por exemplo uma F01 inserida pelo botão. Abra o painel, use **Capturar seleção** e depois **Copiar captura**. O status mostra a impressão do conteúdo.
 3. No destino (a outra página), abra o painel e use **Preparar conferência**. Clique com o botão direito na área nativa de adicionar seção, escolha **Paste from other site** e pressione Ctrl+V.
-4. Volte ao painel e use **Conferir colagem**. A impressão deve ser igual à da cópia. Para colar de novo, prepare de novo.
+4. Volte ao painel e use **Conferir colagem**. O resultado é estrutural e não identifica qual ação criou a raiz. Compare a impressão com a da cópia para conferir conteúdo. Para colar de novo, prepare de novo.
 5. Salvar continua sendo ação sua pelo Publicar/Atualizar do Elementor.
 
 A **colagem assistida** é uma alternativa separada, não aprovada como T03: cole com Ctrl+V no campo do painel, use **Ler destino** e **Colar no destino**. Ela recusa o conteúdo inválido antes de escrever. Colagem e conferência só funcionam em A9/B59; 5/25/32 continuam protegidas.
@@ -33,8 +33,8 @@ A arquitetura anterior continua igual: canal ISOLADO → worker → MAIN com `do
 
 ## Verificação executada
 
-- **Unidade e build:** 341 testes Vitest. Cobrem limites e parser antes do parse, envelope e `siteurl`, recusas do subconjunto, cópia síncrona no gesto, colagem sintética, ledger/replay/busy/incerteza da colagem assistida, conferência (nada colado, duas raízes, remoção, reordenação, estilos repetidos, fora do subconjunto, linha de base forjada) e o painel. Typecheck, build e gate do manifesto passaram. São mocks: não certificam o editor real.
-- **Laboratório real:** headless isolado, mesma build `44dadb732f5e2048810dcc0205095fe61cdb6625f59571ff5b7a85863545dee7`. Matriz 4/4: Chrome 158.0.8127.89 e Edge 158.0.4370.45 × A9→B59 e B59→A9. Execuções que passaram em cada combinação:
+- **Unidade e build:** 352 testes Vitest. Cobrem limites e parser antes do parse, envelope e `siteurl`, recusas do subconjunto, cópia síncrona no gesto, colagem sintética, ledger/replay/busy/incerteza da colagem assistida, conferência (nada colado, duas raízes, remoção, reordenação, estilos repetidos, fora do subconjunto, linha de base forjada) e o painel. Typecheck, build e gate do manifesto passaram. São mocks: não certificam o editor real.
+- **Laboratório real:** headless isolado, mesma build `a99f7b734c964de0f54d112b2a22fbb844c60365f1fd6c2d3be667efd1ead8ae`. Matriz 4/4: Chrome 158.0.8127.89 e Edge 158.0.4370.45 × A9→B59 e B59→A9. Execuções que passaram em cada combinação:
   - recusa em página protegida e clique forjado em Copiar;
   - cópia por clique real sem alterar a origem;
   - duas colagens nativas cross-site, cada uma com um `import_from_json` bem-sucedido e nenhuma requisição à origem;
@@ -67,3 +67,16 @@ node apps/extension/scripts/clipboard-journey.mjs --secrets-dir <pasta-local-dos
   - Execuções que falharam antes do save, durante a construção do harness, deixaram só alterações não salvas, inclusive a F01 de setup nas origens. Autosave de rascunho do Elementor não foi auditado.
   - A5/B5 foram abertos só para a recusa, com o hash do modelo inalterado na sessão.
   - A8/A10/B69/B70, 25 e 32 não foram abertos.
+
+
+## Fechamento — 2026-12-04
+
+Claude implementou/revisou. Ao atingir100% da janela de cinco horas (reset informado às04h), deixou as correções em checkpoint. A coordenação preservou `dbcd90d` e concluiu a validação sob a exceção autorizada, sem API paga/overage/reset/créditos extras. Snapshot prévio `20261204T020638924104Z`, oito recursos protegidos iguais no recorte comparado; restore não ensaiado.
+
+QA: dependência oculta do paste modelada nos testes; rebuild:true no subconjunto de raiz contêiner; baseline invalidada em escritas do WebMaster; discriminante por resposta; leitura com falha transitória mantém preparação sem criar incerteza nova de escrita, preservando incerteza anterior. IDs inválidos/tamanho recebem códigos distintos; colisões anteriores não são atribuídas à raiz nova. Clipboard/conferência apenas127.0.0.1/A9/B59; captura por localhost continua servindo para reinserir, sem exportação.
+
+A matriz FINAL4/4 comprovou duas colagens assistidas do MESMO texto com IDs/estilos distintos após undo×2/redo×2, preservando elementos anteriores. Documento funcionou com localStorage nativo vazio; contêiner explícito sem wrapper extra. Ctrl+V no campo, com seleção ativa e clipboard nativo antigo primado por Copy real no destino, não alterou a árvore. O diálogo nativo transferiu nas quatro jornadas, mas o redo continuou colidindo estilos, inclusive no controle: T11 parcial.
+
+Para usar histórico, prefira a alternativa assistida: **Capturar seleção → Copiar captura** na origem; no destino **Ctrl+V no campo → Ler destino → Colar no destino**. O painel informa o limite do redo nativo, descreve a conferência estrutural e pede comparação manual do digest.
+
+Contagens de raízes e a prova anterior de smoke são históricas; o JSON público registra a build final. Os testes repetiram A9/B59 e anexaram só raízes sintéticas próprias. Falhas do harness foram preservadas (regex do digest após mudar o texto e destino que ficou selecionado depois do paste). O harness desmarca pela estrutura nativa com Ctrl+clique antes de pedir fim do documento. Não foram consideradas aprovações antes da repetição.

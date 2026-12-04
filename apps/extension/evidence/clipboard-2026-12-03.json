@@ -1,7 +1,9 @@
 {
   "unit": "F1 — copiar/colar entre sites pelo clipboard (T03) no subconjunto Atomic F01",
-  "checkedAt": "2026-12-04T02:40:17.355Z",
-  "buildSha256": [
+  "status": "partial: clipboard transfer works; native dialog redo has style collisions",
+  "checkedAt": "2026-12-04T03:01:23.346Z",
+  "buildSha256": "a99f7b734c964de0f54d112b2a22fbb844c60365f1fd6c2d3be667efd1ead8ae",
+  "previousBuild": [
     "44dadb732f5e2048810dcc0205095fe61cdb6625f59571ff5b7a85863545dee7"
   ],
   "lab": {
@@ -32,177 +34,23 @@
   },
   "runs": [
     {
-      "dir": "clipboard-edge-ab-1796351826119",
-      "browser": "Edg/158.0.4370.45",
-      "headlessUserAgent": true,
-      "direction": "A9→B59",
-      "passed": true,
-      "checks": {
-        "protectedRefused": true,
-        "forgedCopyRefused": true,
-        "copyByRealClickNoNewPermission": true,
-        "nativePasteCrossSiteVerified": true,
-        "twoPastesDistinctIds": true,
-        "undoRedoMeasuredAndCleaned": true,
-        "nativeTitleEditIndependent": true,
-        "assistedPasteSeparateFlow": true,
-        "invalidClipboardRefused": true,
-        "syntheticPasteAndForgedMessagesRefused": true,
-        "saveReopen": true,
-        "frontendIndependent": true
-      },
-      "findings": {
-        "redoExtensionCopy": {
-          "rootIdsRestored": true,
-          "shapeRestored": true,
-          "classesResolve": true,
-          "styleIdsSameAsBeforeUndo": false,
-          "redoneStyleIdsEqualBetweenPastes": true,
-          "docStyleIdsUnique": false
-        },
-        "nativeCopyControl": {
-          "pastes": [
-            {
-              "verified": true,
-              "digestMatchesExtensionCopy": true
-            },
-            {
-              "verified": true,
-              "digestMatchesExtensionCopy": true
-            }
-          ],
-          "redo": {
-            "rootIdsRestored": true,
-            "shapeRestored": true,
-            "classesResolve": true,
-            "styleIdsSameAsBeforeUndo": false,
-            "redoneStyleIdsEqualBetweenPastes": true,
-            "docStyleIdsUnique": false
-          }
-        }
-      },
-      "restUrls": {
-        "src": "http://127.0.0.1:8086/index.php?rest_route=/",
-        "dst": "http://127.0.0.1:8087/index.php?rest_route=/"
-      },
-      "contentDigest": {
-        "copy": "ca1c6a17ec1a174a",
-        "verify1": "ca1c6a17ec1a174a",
-        "verify3": "ca1c6a17ec1a174a",
-        "verify4": "ca1c6a17ec1a174a"
-      },
-      "importFromJson": {
-        "paste1": {
-          "count": 1,
-          "srcOriginRequests": 0,
-          "results": [
-            {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
-            }
-          ]
-        },
-        "assisted": {
-          "count": 1,
-          "results": [
-            {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
-            }
-          ]
-        }
-      },
-      "negatives": {
-        "notJson": {
-          "refused": true,
-          "reason": "not-json"
-        },
-        "wrongType": {
-          "refused": true,
-          "reason": "envelope-type"
-        },
-        "tooLarge": {
-          "refused": true,
-          "reason": "too-large"
-        },
-        "tooDeep": {
-          "refused": true,
-          "reason": "too-deep"
-        },
-        "foreignSiteurl": {
-          "refused": true,
-          "reason": "siteurl"
-        },
-        "twoRoots": {
-          "refused": true,
-          "reason": "multiple"
-        },
-        "imageWidget": {
-          "refused": true,
-          "reason": "subset: widget-type $.elements[0]"
-        },
-        "globalClass": {
-          "refused": true,
-          "reason": "subset: class-reference $.settings.classes"
-        },
-        "scriptInTitle": {
-          "refused": true,
-          "reason": "subset: text-content $.elements[0].settings.title"
-        }
-      },
-      "editedTitle": "WebMaster F01 editado B",
-      "reopenSemanticEqual": true,
-      "destination": {
-        "initialRoots": 3,
-        "addedRootIds": [
-          "051cd69",
-          "2ef0390",
-          "3542c51"
-        ]
-      },
-      "frontend": {
-        "h2": "WebMaster F01",
-        "edited": "WebMaster F01 editado B",
-        "gap": "16px",
-        "padding": "24px",
-        "h2Size": "32px",
-        "anonymous": true,
-        "panel": false,
-        "htmlMentionsSource": false,
-        "sourceRequests": 0,
-        "externalHosts": [
-          "fonts.googleapis.com"
-        ]
-      },
-      "windowsClipboardSequenceUnchanged": true
-    },
-    {
-      "dir": "clipboard-chrome-ba-1796351892019",
+      "dir": "clipboard-chrome-ab-1796353004755",
       "browser": "Chrome/158.0.8127.89",
-      "headlessUserAgent": true,
-      "direction": "B59→A9",
-      "passed": true,
+      "direction": "ab",
+      "journeyCompleted": true,
       "checks": {
         "protectedRefused": true,
         "forgedCopyRefused": true,
         "copyByRealClickNoNewPermission": true,
         "nativePasteCrossSiteVerified": true,
         "twoPastesDistinctIds": true,
-        "undoRedoMeasuredAndCleaned": true,
         "nativeTitleEditIndependent": true,
-        "assistedPasteSeparateFlow": true,
+        "assistedTwoPastesSameTextDistinct": true,
+        "assistedExplicitContainerNoWrapper": true,
+        "assistedWithoutNativeLocalStorage": true,
         "invalidClipboardRefused": true,
         "syntheticPasteAndForgedMessagesRefused": true,
+        "ctrlVInFieldNoNativePasteWithPrimedStorage": true,
         "saveReopen": true,
         "frontendIndependent": true
       },
@@ -213,7 +61,9 @@
           "classesResolve": true,
           "styleIdsSameAsBeforeUndo": false,
           "redoneStyleIdsEqualBetweenPastes": true,
-          "docStyleIdsUnique": false
+          "docStyleIdsUnique": false,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": false
         },
         "nativeCopyControl": {
           "pastes": [
@@ -232,287 +82,50 @@
             "classesResolve": true,
             "styleIdsSameAsBeforeUndo": false,
             "redoneStyleIdsEqualBetweenPastes": true,
-            "docStyleIdsUnique": false
+            "docStyleIdsUnique": false,
+            "preexistingUnchanged": true,
+            "stylesIndependentAfterRedo": false
           }
-        }
-      },
-      "restUrls": {
-        "src": "http://127.0.0.1:8087/index.php?rest_route=/",
-        "dst": "http://127.0.0.1:8086/index.php?rest_route=/"
-      },
-      "contentDigest": {
-        "copy": "ca1c6a17ec1a174a",
-        "verify1": "ca1c6a17ec1a174a",
-        "verify3": "ca1c6a17ec1a174a",
-        "verify4": "ca1c6a17ec1a174a"
-      },
-      "importFromJson": {
-        "paste1": {
-          "count": 1,
-          "srcOriginRequests": 0,
-          "results": [
-            {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
-            }
-          ]
         },
-        "assisted": {
-          "count": 1,
-          "results": [
-            {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
-            }
-          ]
-        }
-      },
-      "negatives": {
-        "notJson": {
-          "refused": true,
-          "reason": "not-json"
-        },
-        "wrongType": {
-          "refused": true,
-          "reason": "envelope-type"
-        },
-        "tooLarge": {
-          "refused": true,
-          "reason": "too-large"
-        },
-        "tooDeep": {
-          "refused": true,
-          "reason": "too-deep"
-        },
-        "foreignSiteurl": {
-          "refused": true,
-          "reason": "siteurl"
-        },
-        "twoRoots": {
-          "refused": true,
-          "reason": "multiple"
-        },
-        "imageWidget": {
-          "refused": true,
-          "reason": "subset: widget-type $.elements[0]"
-        },
-        "globalClass": {
-          "refused": true,
-          "reason": "subset: class-reference $.settings.classes"
-        },
-        "scriptInTitle": {
-          "refused": true,
-          "reason": "subset: text-content $.elements[0].settings.title"
-        }
-      },
-      "editedTitle": "WebMaster F01 editado A",
-      "reopenSemanticEqual": true,
-      "destination": {
-        "initialRoots": 0,
-        "addedRootIds": [
-          "5c44848",
-          "d06d7f8",
-          "e70d602"
-        ]
-      },
-      "frontend": {
-        "h2": "WebMaster F01",
-        "edited": "WebMaster F01 editado A",
-        "gap": "16px",
-        "padding": "24px",
-        "h2Size": "32px",
-        "anonymous": true,
-        "panel": false,
-        "htmlMentionsSource": false,
-        "sourceRequests": 0,
-        "externalHosts": [
-          "fonts.googleapis.com"
-        ]
-      },
-      "windowsClipboardSequenceUnchanged": true
-    },
-    {
-      "dir": "clipboard-edge-ba-1796351957387",
-      "browser": "Edg/158.0.4370.45",
-      "headlessUserAgent": true,
-      "direction": "B59→A9",
-      "passed": true,
-      "checks": {
-        "protectedRefused": true,
-        "forgedCopyRefused": true,
-        "copyByRealClickNoNewPermission": true,
-        "nativePasteCrossSiteVerified": true,
-        "twoPastesDistinctIds": true,
-        "undoRedoMeasuredAndCleaned": true,
-        "nativeTitleEditIndependent": true,
-        "assistedPasteSeparateFlow": true,
-        "invalidClipboardRefused": true,
-        "syntheticPasteAndForgedMessagesRefused": true,
-        "saveReopen": true,
-        "frontendIndependent": true
-      },
-      "findings": {
-        "redoExtensionCopy": {
+        "redoAssisted": {
           "rootIdsRestored": true,
           "shapeRestored": true,
           "classesResolve": true,
           "styleIdsSameAsBeforeUndo": false,
-          "redoneStyleIdsEqualBetweenPastes": true,
-          "docStyleIdsUnique": false
-        },
-        "nativeCopyControl": {
-          "pastes": [
-            {
-              "verified": true,
-              "digestMatchesExtensionCopy": true
-            },
-            {
-              "verified": true,
-              "digestMatchesExtensionCopy": true
-            }
-          ],
-          "redo": {
-            "rootIdsRestored": true,
-            "shapeRestored": true,
-            "classesResolve": true,
-            "styleIdsSameAsBeforeUndo": false,
-            "redoneStyleIdsEqualBetweenPastes": true,
-            "docStyleIdsUnique": false
-          }
+          "redoneStyleIdsEqualBetweenPastes": false,
+          "docStyleIdsUnique": true,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": true
         }
       },
-      "restUrls": {
-        "src": "http://127.0.0.1:8087/index.php?rest_route=/",
-        "dst": "http://127.0.0.1:8086/index.php?rest_route=/"
+      "verdict": {
+        "transportT03NativeDialog": "aprovado nesta jornada (cópia WebMaster + diálogo nativo + conferência estrutural + impressão igual)",
+        "nativeDialogRedoTwoPastes": "FALHOU: estilos locais colidem após undo×2/redo×2 (Elementor 4.4.2)",
+        "nativeCopyControlRedo": "FALHOU igual (controle com Copy nativo)",
+        "assistedRedoTwoPastes": "estilos independentes",
+        "t11": "parcial"
       },
-      "contentDigest": {
-        "copy": "ca1c6a17ec1a174a",
-        "verify1": "ca1c6a17ec1a174a",
-        "verify3": "ca1c6a17ec1a174a",
-        "verify4": "ca1c6a17ec1a174a"
-      },
-      "importFromJson": {
-        "paste1": {
-          "count": 1,
-          "srcOriginRequests": 0,
-          "results": [
-            {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
-            }
-          ]
-        },
-        "assisted": {
-          "count": 1,
-          "results": [
-            {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
-            }
-          ]
-        }
-      },
-      "negatives": {
-        "notJson": {
-          "refused": true,
-          "reason": "not-json"
-        },
-        "wrongType": {
-          "refused": true,
-          "reason": "envelope-type"
-        },
-        "tooLarge": {
-          "refused": true,
-          "reason": "too-large"
-        },
-        "tooDeep": {
-          "refused": true,
-          "reason": "too-deep"
-        },
-        "foreignSiteurl": {
-          "refused": true,
-          "reason": "siteurl"
-        },
-        "twoRoots": {
-          "refused": true,
-          "reason": "multiple"
-        },
-        "imageWidget": {
-          "refused": true,
-          "reason": "subset: widget-type $.elements[0]"
-        },
-        "globalClass": {
-          "refused": true,
-          "reason": "subset: class-reference $.settings.classes"
-        },
-        "scriptInTitle": {
-          "refused": true,
-          "reason": "subset: text-content $.elements[0].settings.title"
-        }
-      },
-      "editedTitle": "WebMaster F01 editado A",
-      "reopenSemanticEqual": true,
-      "destination": {
-        "initialRoots": 3,
-        "addedRootIds": [
-          "7e02e0b",
-          "5e5c7a6",
-          "68bdb72"
-        ]
-      },
-      "frontend": {
-        "h2": "WebMaster F01",
-        "edited": "WebMaster F01 editado A",
-        "gap": "16px",
-        "padding": "24px",
-        "h2Size": "32px",
-        "anonymous": true,
-        "panel": false,
-        "htmlMentionsSource": false,
-        "sourceRequests": 0,
-        "externalHosts": [
-          "fonts.googleapis.com"
-        ]
-      },
-      "windowsClipboardSequenceUnchanged": true
+      "windowsClipboardSequenceUnchanged": true,
+      "reopenSemanticEqual": true
     },
     {
-      "dir": "clipboard-chrome-ab-1796352017351",
+      "dir": "clipboard-chrome-ba-1796353197783",
       "browser": "Chrome/158.0.8127.89",
-      "headlessUserAgent": true,
-      "direction": "A9→B59",
-      "passed": true,
+      "direction": "ba",
+      "journeyCompleted": true,
       "checks": {
         "protectedRefused": true,
         "forgedCopyRefused": true,
         "copyByRealClickNoNewPermission": true,
         "nativePasteCrossSiteVerified": true,
         "twoPastesDistinctIds": true,
-        "undoRedoMeasuredAndCleaned": true,
         "nativeTitleEditIndependent": true,
-        "assistedPasteSeparateFlow": true,
+        "assistedTwoPastesSameTextDistinct": true,
+        "assistedExplicitContainerNoWrapper": true,
+        "assistedWithoutNativeLocalStorage": true,
         "invalidClipboardRefused": true,
         "syntheticPasteAndForgedMessagesRefused": true,
+        "ctrlVInFieldNoNativePasteWithPrimedStorage": true,
         "saveReopen": true,
         "frontendIndependent": true
       },
@@ -523,7 +136,9 @@
           "classesResolve": true,
           "styleIdsSameAsBeforeUndo": false,
           "redoneStyleIdsEqualBetweenPastes": true,
-          "docStyleIdsUnique": false
+          "docStyleIdsUnique": false,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": false
         },
         "nativeCopyControl": {
           "pastes": [
@@ -542,250 +157,311 @@
             "classesResolve": true,
             "styleIdsSameAsBeforeUndo": false,
             "redoneStyleIdsEqualBetweenPastes": true,
-            "docStyleIdsUnique": false
+            "docStyleIdsUnique": false,
+            "preexistingUnchanged": true,
+            "stylesIndependentAfterRedo": false
           }
+        },
+        "redoAssisted": {
+          "rootIdsRestored": true,
+          "shapeRestored": true,
+          "classesResolve": true,
+          "styleIdsSameAsBeforeUndo": false,
+          "redoneStyleIdsEqualBetweenPastes": false,
+          "docStyleIdsUnique": true,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": true
         }
       },
-      "restUrls": {
-        "src": "http://127.0.0.1:8086/index.php?rest_route=/",
-        "dst": "http://127.0.0.1:8087/index.php?rest_route=/"
+      "verdict": {
+        "transportT03NativeDialog": "aprovado nesta jornada (cópia WebMaster + diálogo nativo + conferência estrutural + impressão igual)",
+        "nativeDialogRedoTwoPastes": "FALHOU: estilos locais colidem após undo×2/redo×2 (Elementor 4.4.2)",
+        "nativeCopyControlRedo": "FALHOU igual (controle com Copy nativo)",
+        "assistedRedoTwoPastes": "estilos independentes",
+        "t11": "parcial"
       },
-      "contentDigest": {
-        "copy": "ca1c6a17ec1a174a",
-        "verify1": "ca1c6a17ec1a174a",
-        "verify3": "ca1c6a17ec1a174a",
-        "verify4": "ca1c6a17ec1a174a"
+      "windowsClipboardSequenceUnchanged": true,
+      "reopenSemanticEqual": true
+    },
+    {
+      "dir": "clipboard-edge-ab-1796353117447",
+      "browser": "Edg/158.0.4370.45",
+      "direction": "ab",
+      "journeyCompleted": true,
+      "checks": {
+        "protectedRefused": true,
+        "forgedCopyRefused": true,
+        "copyByRealClickNoNewPermission": true,
+        "nativePasteCrossSiteVerified": true,
+        "twoPastesDistinctIds": true,
+        "nativeTitleEditIndependent": true,
+        "assistedTwoPastesSameTextDistinct": true,
+        "assistedExplicitContainerNoWrapper": true,
+        "assistedWithoutNativeLocalStorage": true,
+        "invalidClipboardRefused": true,
+        "syntheticPasteAndForgedMessagesRefused": true,
+        "ctrlVInFieldNoNativePasteWithPrimedStorage": true,
+        "saveReopen": true,
+        "frontendIndependent": true
       },
-      "importFromJson": {
-        "paste1": {
-          "count": 1,
-          "srcOriginRequests": 0,
-          "results": [
+      "findings": {
+        "redoExtensionCopy": {
+          "rootIdsRestored": true,
+          "shapeRestored": true,
+          "classesResolve": true,
+          "styleIdsSameAsBeforeUndo": false,
+          "redoneStyleIdsEqualBetweenPastes": true,
+          "docStyleIdsUnique": false,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": false
+        },
+        "nativeCopyControl": {
+          "pastes": [
             {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
-            }
-          ]
-        },
-        "assisted": {
-          "count": 1,
-          "results": [
+              "verified": true,
+              "digestMatchesExtensionCopy": true
+            },
             {
-              "success": true,
-              "actions": [
-                {
-                  "success": true,
-                  "code": 200
-                }
-              ]
+              "verified": true,
+              "digestMatchesExtensionCopy": true
             }
-          ]
+          ],
+          "redo": {
+            "rootIdsRestored": true,
+            "shapeRestored": true,
+            "classesResolve": true,
+            "styleIdsSameAsBeforeUndo": false,
+            "redoneStyleIdsEqualBetweenPastes": true,
+            "docStyleIdsUnique": false,
+            "preexistingUnchanged": true,
+            "stylesIndependentAfterRedo": false
+          }
+        },
+        "redoAssisted": {
+          "rootIdsRestored": true,
+          "shapeRestored": true,
+          "classesResolve": true,
+          "styleIdsSameAsBeforeUndo": false,
+          "redoneStyleIdsEqualBetweenPastes": false,
+          "docStyleIdsUnique": true,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": true
         }
       },
-      "negatives": {
-        "notJson": {
-          "refused": true,
-          "reason": "not-json"
+      "verdict": {
+        "transportT03NativeDialog": "aprovado nesta jornada (cópia WebMaster + diálogo nativo + conferência estrutural + impressão igual)",
+        "nativeDialogRedoTwoPastes": "FALHOU: estilos locais colidem após undo×2/redo×2 (Elementor 4.4.2)",
+        "nativeCopyControlRedo": "FALHOU igual (controle com Copy nativo)",
+        "assistedRedoTwoPastes": "estilos independentes",
+        "t11": "parcial"
+      },
+      "windowsClipboardSequenceUnchanged": true,
+      "reopenSemanticEqual": true
+    },
+    {
+      "dir": "clipboard-edge-ba-1796353283342",
+      "browser": "Edg/158.0.4370.45",
+      "direction": "ba",
+      "journeyCompleted": true,
+      "checks": {
+        "protectedRefused": true,
+        "forgedCopyRefused": true,
+        "copyByRealClickNoNewPermission": true,
+        "nativePasteCrossSiteVerified": true,
+        "twoPastesDistinctIds": true,
+        "nativeTitleEditIndependent": true,
+        "assistedTwoPastesSameTextDistinct": true,
+        "assistedExplicitContainerNoWrapper": true,
+        "assistedWithoutNativeLocalStorage": true,
+        "invalidClipboardRefused": true,
+        "syntheticPasteAndForgedMessagesRefused": true,
+        "ctrlVInFieldNoNativePasteWithPrimedStorage": true,
+        "saveReopen": true,
+        "frontendIndependent": true
+      },
+      "findings": {
+        "redoExtensionCopy": {
+          "rootIdsRestored": true,
+          "shapeRestored": true,
+          "classesResolve": true,
+          "styleIdsSameAsBeforeUndo": false,
+          "redoneStyleIdsEqualBetweenPastes": true,
+          "docStyleIdsUnique": false,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": false
         },
-        "wrongType": {
-          "refused": true,
-          "reason": "envelope-type"
+        "nativeCopyControl": {
+          "pastes": [
+            {
+              "verified": true,
+              "digestMatchesExtensionCopy": true
+            },
+            {
+              "verified": true,
+              "digestMatchesExtensionCopy": true
+            }
+          ],
+          "redo": {
+            "rootIdsRestored": true,
+            "shapeRestored": true,
+            "classesResolve": true,
+            "styleIdsSameAsBeforeUndo": false,
+            "redoneStyleIdsEqualBetweenPastes": true,
+            "docStyleIdsUnique": false,
+            "preexistingUnchanged": true,
+            "stylesIndependentAfterRedo": false
+          }
         },
-        "tooLarge": {
-          "refused": true,
-          "reason": "too-large"
-        },
-        "tooDeep": {
-          "refused": true,
-          "reason": "too-deep"
-        },
-        "foreignSiteurl": {
-          "refused": true,
-          "reason": "siteurl"
-        },
-        "twoRoots": {
-          "refused": true,
-          "reason": "multiple"
-        },
-        "imageWidget": {
-          "refused": true,
-          "reason": "subset: widget-type $.elements[0]"
-        },
-        "globalClass": {
-          "refused": true,
-          "reason": "subset: class-reference $.settings.classes"
-        },
-        "scriptInTitle": {
-          "refused": true,
-          "reason": "subset: text-content $.elements[0].settings.title"
+        "redoAssisted": {
+          "rootIdsRestored": true,
+          "shapeRestored": true,
+          "classesResolve": true,
+          "styleIdsSameAsBeforeUndo": false,
+          "redoneStyleIdsEqualBetweenPastes": false,
+          "docStyleIdsUnique": true,
+          "preexistingUnchanged": true,
+          "stylesIndependentAfterRedo": true
         }
       },
-      "editedTitle": "WebMaster F01 editado B",
-      "reopenSemanticEqual": true,
-      "destination": {
-        "initialRoots": 6,
-        "addedRootIds": [
-          "09525a6",
-          "6378c40",
-          "a13ee62"
-        ]
+      "verdict": {
+        "transportT03NativeDialog": "aprovado nesta jornada (cópia WebMaster + diálogo nativo + conferência estrutural + impressão igual)",
+        "nativeDialogRedoTwoPastes": "FALHOU: estilos locais colidem após undo×2/redo×2 (Elementor 4.4.2)",
+        "nativeCopyControlRedo": "FALHOU igual (controle com Copy nativo)",
+        "assistedRedoTwoPastes": "estilos independentes",
+        "t11": "parcial"
       },
-      "frontend": {
-        "h2": "WebMaster F01",
-        "edited": "WebMaster F01 editado B",
-        "gap": "16px",
-        "padding": "24px",
-        "h2Size": "32px",
-        "anonymous": true,
-        "panel": false,
-        "htmlMentionsSource": false,
-        "sourceRequests": 0,
-        "externalHosts": [
-          "fonts.googleapis.com"
-        ]
-      },
-      "windowsClipboardSequenceUnchanged": true
+      "windowsClipboardSequenceUnchanged": true,
+      "reopenSemanticEqual": true
     }
   ],
+  "verification": {
+    "extensionTestsPassed": 352,
+    "integratedPackageTestsExpected": 567,
+    "packageSkips": 2,
+    "qaTestsExpected": 9,
+    "manifestPermissions": [
+      "scripting"
+    ],
+    "newClipboardPermissions": false,
+    "protectedResourcesEqual": 8,
+    "restoreTested": false
+  },
+  "limits": [
+    "Synthetic F01 only: no media/fonts/globals/links/HTML/custom CSS; official Pro untested.",
+    "Real clipboard of isolated headless browser, not Windows clipboard. Windows sequence unchanged, no content read.",
+    "Native redo of two pastes collides style IDs; native Copy control reproduces it. Corrupted probes undone, not saved. T11 partial.",
+    "Assisted paste is separate from native dialog T03. Two assisted pastes, undo/redo, IDs/styles and previous elements verified.",
+    "UI verification is structural; compare digest manually. UI cannot attribute the new root to a particular action.",
+    "External Google Fonts requests observed, not blocked. No WebMaster runtime dependency observed.",
+    "Claude QA reviewed immutable intermediate snapshots; coordinator finished corrections/verification after Claude quota rejection."
+  ],
   "panelSmoke": {
-    "dir": "native-panel-1796352166845",
+    "dir": "native-panel-1796353359574",
+    "buildSha256": "a99f7b734c964de0f54d112b2a22fbb844c60365f1fd6c2d3be667efd1ead8ae",
     "runs": [
       {
         "browser": "chrome",
         "site": "a",
         "passed": true,
-        "tabOrder": [
-          "Fechar",
-          "Observar ambiente",
-          "Ler destino",
-          "Capturar seleção",
-          "Preparar conferência",
-          "wm-paste-input"
-        ],
-        "checks": [
-          "extensionLoaded",
-          "login",
-          "outsideEditorNoPanel",
-          "noPanelInPreviewFrame",
-          "onePanel",
-          "initialFocus",
-          "tabAndShiftTab",
-          "nonModalTabExit",
-          "escapeAndRestore",
-          "reopen",
-          "diagnosticTerminal",
-          "semanticsContrastReducedMotion",
-          "viewportBounds",
-          "closeAndRestore",
-          "actionToggle",
-          "modelUnchanged",
-          "navigationCleanup",
-          "extensionRemovalCleanup"
-        ]
+        "checks": {
+          "extensionLoaded": true,
+          "login": true,
+          "outsideEditorNoPanel": true,
+          "noPanelInPreviewFrame": true,
+          "onePanel": true,
+          "initialFocus": true,
+          "tabAndShiftTab": true,
+          "nonModalTabExit": true,
+          "escapeAndRestore": true,
+          "reopen": true,
+          "diagnosticTerminal": true,
+          "semanticsContrastReducedMotion": true,
+          "viewportBounds": true,
+          "closeAndRestore": true,
+          "actionToggle": true,
+          "modelUnchanged": true,
+          "navigationCleanup": true,
+          "extensionRemovalCleanup": true
+        },
+        "tabOrder": null
       },
       {
         "browser": "chrome",
         "site": "b",
         "passed": true,
-        "tabOrder": [
-          "Fechar",
-          "Observar ambiente",
-          "Ler destino",
-          "Capturar seleção",
-          "Preparar conferência",
-          "wm-paste-input"
-        ],
-        "checks": [
-          "extensionLoaded",
-          "login",
-          "outsideEditorNoPanel",
-          "noPanelInPreviewFrame",
-          "onePanel",
-          "initialFocus",
-          "tabAndShiftTab",
-          "nonModalTabExit",
-          "escapeAndRestore",
-          "reopen",
-          "diagnosticTerminal",
-          "semanticsContrastReducedMotion",
-          "viewportBounds",
-          "closeAndRestore",
-          "actionToggle",
-          "modelUnchanged",
-          "navigationCleanup",
-          "extensionRemovalCleanup"
-        ]
+        "checks": {
+          "extensionLoaded": true,
+          "login": true,
+          "outsideEditorNoPanel": true,
+          "noPanelInPreviewFrame": true,
+          "onePanel": true,
+          "initialFocus": true,
+          "tabAndShiftTab": true,
+          "nonModalTabExit": true,
+          "escapeAndRestore": true,
+          "reopen": true,
+          "diagnosticTerminal": true,
+          "semanticsContrastReducedMotion": true,
+          "viewportBounds": true,
+          "closeAndRestore": true,
+          "actionToggle": true,
+          "modelUnchanged": true,
+          "navigationCleanup": true,
+          "extensionRemovalCleanup": true
+        },
+        "tabOrder": null
       },
       {
         "browser": "edge",
         "site": "a",
         "passed": true,
-        "tabOrder": [
-          "Fechar",
-          "Observar ambiente",
-          "Ler destino",
-          "Capturar seleção",
-          "Preparar conferência",
-          "wm-paste-input"
-        ],
-        "checks": [
-          "extensionLoaded",
-          "login",
-          "outsideEditorNoPanel",
-          "noPanelInPreviewFrame",
-          "onePanel",
-          "initialFocus",
-          "tabAndShiftTab",
-          "nonModalTabExit",
-          "escapeAndRestore",
-          "reopen",
-          "diagnosticTerminal",
-          "semanticsContrastReducedMotion",
-          "viewportBounds",
-          "closeAndRestore",
-          "actionToggle",
-          "modelUnchanged",
-          "navigationCleanup",
-          "extensionRemovalCleanup"
-        ]
+        "checks": {
+          "extensionLoaded": true,
+          "login": true,
+          "outsideEditorNoPanel": true,
+          "noPanelInPreviewFrame": true,
+          "onePanel": true,
+          "initialFocus": true,
+          "tabAndShiftTab": true,
+          "nonModalTabExit": true,
+          "escapeAndRestore": true,
+          "reopen": true,
+          "diagnosticTerminal": true,
+          "semanticsContrastReducedMotion": true,
+          "viewportBounds": true,
+          "closeAndRestore": true,
+          "actionToggle": true,
+          "modelUnchanged": true,
+          "navigationCleanup": true,
+          "extensionRemovalCleanup": true
+        },
+        "tabOrder": null
       },
       {
         "browser": "edge",
         "site": "b",
         "passed": true,
-        "tabOrder": [
-          "Fechar",
-          "Observar ambiente",
-          "Ler destino",
-          "Capturar seleção",
-          "Preparar conferência",
-          "wm-paste-input"
-        ],
-        "checks": [
-          "extensionLoaded",
-          "login",
-          "outsideEditorNoPanel",
-          "noPanelInPreviewFrame",
-          "onePanel",
-          "initialFocus",
-          "tabAndShiftTab",
-          "nonModalTabExit",
-          "escapeAndRestore",
-          "reopen",
-          "diagnosticTerminal",
-          "semanticsContrastReducedMotion",
-          "viewportBounds",
-          "closeAndRestore",
-          "actionToggle",
-          "modelUnchanged",
-          "navigationCleanup",
-          "extensionRemovalCleanup"
-        ]
+        "checks": {
+          "extensionLoaded": true,
+          "login": true,
+          "outsideEditorNoPanel": true,
+          "noPanelInPreviewFrame": true,
+          "onePanel": true,
+          "initialFocus": true,
+          "tabAndShiftTab": true,
+          "nonModalTabExit": true,
+          "escapeAndRestore": true,
+          "reopen": true,
+          "diagnosticTerminal": true,
+          "semanticsContrastReducedMotion": true,
+          "viewportBounds": true,
+          "closeAndRestore": true,
+          "actionToggle": true,
+          "modelUnchanged": true,
+          "navigationCleanup": true,
+          "extensionRemovalCleanup": true
+        },
+        "tabOrder": null
       }
     ]
   }
