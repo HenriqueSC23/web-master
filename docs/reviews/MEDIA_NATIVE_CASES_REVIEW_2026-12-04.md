@@ -147,7 +147,7 @@ Intermediário. H01–H05 estão resolvidos no código fixo; H06/H07 têm declar
 
 ## Revisão final — commit fixo `eb48278`
 
-Lido por `git show` de `eb48278` (sobre `49e9466`/`2b68e9a`/`971ffc9`, base `904aa3e`). Delta `2b68e9a..eb48278`: harness (+11/−? linhas), `MEDIA_NATIVE_CASES.md` e evidência. Sem diff em `apps/extension/src`, `packages`, `package.json`, `pnpm-lock.yaml` nem `wxt.config.ts` desde `904aa3e`. Esta QA **não executou** WordPress, Docker, browser nem suítes; as execuções são do implementador sob a coordenação. Verificação própria: leitura do delta e auditoria offline da evidência JSON (contagens, tipos, SHA do blob do harness por commit, igualdade das reconciliações antes/depois).
+Lido por `git show` de `eb48278` (sobre `49e9466`/`2b68e9a`/`971ffc9`, base `904aa3e`). Delta `2b68e9a..eb48278`: harness (+7/−4 linhas), `MEDIA_NATIVE_CASES.md` e evidência. Sem diff em `apps/extension/src`, `packages`, `package.json`, `pnpm-lock.yaml` nem `wxt.config.ts` desde `904aa3e`. Esta QA **não executou** WordPress, Docker, browser nem suítes; as execuções são do implementador sob a coordenação. Verificação própria: leitura do delta e auditoria offline da evidência JSON (contagens, tipos, SHA do blob do harness por commit, igualdade das reconciliações antes/depois).
 
 ### Delta do harness
 
