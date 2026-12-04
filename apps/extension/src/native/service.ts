@@ -236,7 +236,7 @@ export function createNativeService(deps: NativeServiceDeps) {
         maxIds: MAX_IDS,
       });
       if (run.status === 'timeout') {
-        // Resultado desconhecido: nunca reenviar sozinho; exigir nova leitura do destino.
+        // Resultado desconhecido: não reenviar; conferir o editor e recarregar o documento.
         state.uncertain = true;
         reply = fail('timeout');
       } else if (run.status === 'injection') {

@@ -210,7 +210,14 @@
   },
   "verification": {
     "extensionTestsPassed": 285,
-    "fullIntegratedVerification": "See docs/POC_TEST_REPORT.md, lote 8; not inferred from worker tests"
+    "integratedPackageTestsPassed": 500,
+    "integratedPackageTestsSkipped": 2,
+    "qaRegressionTestsPassed": 9,
+    "packageTypechecksPassed": true,
+    "qaTypecheckPassed": true,
+    "buildManifestGatePassed": true,
+    "integratedBuildMatchesMatrix": true,
+    "backupUnitTests": "4 passed in prior lot; not rerun, unchanged code"
   },
   "limits": [
     "Internal Elementor 4.4.2 APIs; only own explicitly allowlisted pilot pages. Hero25 remains protected.",
@@ -222,5 +229,6 @@
     "This journey does not certify responsive layouts, full accessibility, native gap/type editing, cross-site media transport or all T01-T19 cases.",
     "Claude independent QA reviewed a fixed six-file snapshot before completion; coordinator resolved findings and ran final tests. No claim of final independent QA of the entire module.",
     "Earlier failed attempts and raw models/profiles remain private under test-results; no client assets, source models, cookies, credentials or paid fonts in this evidence."
-  ]
+  ],
+  "sourceReviewed": "eec89b7 (extension worktree; squash into integration/fase-1)"
 }

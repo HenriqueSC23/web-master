@@ -125,3 +125,14 @@ Captura real `20261201T225052740415Z`: código zero, quatro artefatos (SQL e tar
 Antes de retomar a hero pelo Claude, os quatro contêineres existentes do projeto `webmaster-poc` foram iniciados; não houve novo bootstrap nem novos segredos. A coordenação executou `python infra/poc/snapshot.py capture --lab-dir <checkout operacional>/infra/poc` pela integração.
 
 Snapshot privado `20261202T204237873985Z`: quatro artefatos SQL/arquivos, captura completa e quatro serviços saudáveis após a primeira tentativa de recuperação. Preserva a página25 da hero e biblioteca de fontes32 anteriores à adaptação. Backup e manifesto continuam em `infra/poc/.local/snapshots/` do checkout operacional, ignorados; não publicar esses dados. Restore ainda não ensaiado. A nova captura não implica repetição dos testes unitários Python do lote anterior.
+
+
+## Piloto de inserção e captura — 2026-12-03
+
+Snapshot renovado antes das novas escritas: `20261203T211714777954Z`, quatro artefatos completos (SQL/arquivos A/B) no checkout operacional; quatro serviços saudáveis após recuperação. Restore ainda não ensaiado. Segredos, snapshot e manifestos operacionais continuam privados/ignorados; não houve novo bootstrap, rede pública ou VPS.
+
+Páginas próprias registradas para o piloto: A8/A9/A10 e B57/B58/B59/B69/B70. B57 originou a fixture sintética F01 por comandos nativos, Publish real e reabertura/readback. B58 pertence a tentativas anteriores ao fix do redo/IDs; não é o caso final de aprovação. B59 e A9 reservadas para investigações locais de clipboard; T03 continua pendente. Matriz final usa A8 (Chrome), A10 (Edge), B69 (Chrome), B70 (Edge). Somente esses IDs explícitos são aceitos pelo consumidor; 5/25/32 protegidos.
+
+[Guia do piloto](../apps/extension/NATIVE_INSERTION.md) e [evidência](../apps/extension/evidence/native-insertion-2026-12-03.json). Página manual recomendada: http://127.0.0.1:8087/wp-admin/post.php?post=69&action=elementor . Recarregar extensão e aba antes do teste; somente `scripting` e hosts locais no manifesto. O botão insere/captura sem autosave; o harness salva páginas próprias por Publish nativo. A/B usam perfis temporários separados. Provider B é PRO Elements, não Pro oficial.
+
+Comparação privada antes/depois: quatro recursos protegidos permaneceram iguais — A5 post JSON, B5/B25 `_elementor_data` somente lido, B32 meta de fonte excluindo locks. Isso não é comparação completa de todos os bytes dos volumes. Hero25 e fontes32 não foram alterados; assets/clientes não foram usados na fixture. Relatos brutos estão ignorados nos worktrees da frente e coordenação. As limitações gerais descritas nos lotes anteriores são históricas; novos recortes de navegador estão registrados por data.
