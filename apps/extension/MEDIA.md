@@ -26,9 +26,10 @@ A URL precisa ser PNG público em uploads do próprio laboratório 127.0.0.1:808
 | Edge 158.0.4370.45, A52 Free → B111 PRO Elements | Mesmas verificações passaram; raiz anterior preservada |
 | Coordenação, Chrome sem login/extensão, somente origem B permitida | PNG validada com SHA original em 390/768/1440 px, sem rolagem horizontal |
 | Chrome B111 PRO Elements → A52 Free | Upload, bytes/ID locais, undo/redo, salvar/reabrir e frontend independente passaram |
-| Edge B→A / contêiner explícito / falha HTTP induzida | Pendentes; não inferir cobertura |
+| Edge B111 PRO Elements → A52 Free | Upload, bytes/ID locais, undo/redo, salvar/reabrir e frontend independente passaram |
+| Contêiner explícito / falha HTTP induzida | Pendentes; não inferir cobertura |
 
-As três jornadas usaram a mesma build habilitada, comparada arquivo por arquivo com o checkout integrado. Origem A53: PNG própria 32×32/1791 bytes, SHA-256 `d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32`. Destinos B114/B118 e A58; nenhuma pré-carga de mídia no destino por CLI. Perfis isolados, cliques reais no painel, sessão WordPress local pelo formulário; frontend em BrowserContext novo, sem login, com extensão removida e origem A bloqueada. A coordenação repetiu o frontend em processo limpo, bloqueando também origens externas; uma requisição do tema a Google Fonts foi bloqueada. Isso não prova a matriz completa de acessibilidade nem Pro oficial.
+As quatro jornadas usaram a mesma build habilitada, comparada arquivo por arquivo com o checkout integrado. Origem A53: PNG própria 32×32/1791 bytes, SHA-256 `d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32`. Destinos B114/B118 e A58/A62; nenhuma pré-carga de mídia no destino por CLI. Perfis isolados, cliques reais no painel, sessão WordPress local pelo formulário; frontend em BrowserContext novo, sem login, com extensão removida e origem A bloqueada. A coordenação repetiu o frontend em processo limpo, bloqueando também origens externas; uma requisição do tema a Google Fonts foi bloqueada. Isso não prova a matriz completa de acessibilidade nem Pro oficial.
 
 [Resultados sanitizados e hashes](evidence/media-transport-2026-12-04.json). Não há assets/fontes pagos, credenciais, modelos brutos ou perfis no repositório.
 
@@ -50,8 +51,10 @@ Snapshot anterior `20261204T041213797252Z`: quatro artefatos completos, serviço
 
 As tentativas falhas foram reconciliadas sem exclusão automática: B112 foi recomprimida e recusada antes da inserção; B113 recebeu bytes originais, mas uma medição visual transitória interrompeu o harness antes do save. São attachments próprios órfãos conhecidos, preservados. O harness passou a aguardar os estilos estabilizarem. A simples ausência de raiz salva não é promessa de rollback do upload.
 
-Pro oficial, Edge no sentido inverso, contêiner/histórico completo, teclado/foco/contraste/reduced-motion completos e formatos adicionais continuam pendentes. Não há avanço para fontes/globals, F2, main ou deploy nesta unidade. [Estado do projeto](../../docs/PROJECT_STATUS.md).
+Pro oficial, contêiner/histórico completo, teclado/foco/contraste/reduced-motion completos e formatos adicionais continuam pendentes. Não há avanço para fontes/globals, F2, main ou deploy nesta unidade. [Estado do projeto](../../docs/PROJECT_STATUS.md).
 
-No Chrome B→A, desfazer restaurou exatamente a árvore preexistente e manteve a mídia na biblioteca. Refazer preservou conteúdo/propriedades e unicidade de IDs/estilos, mas o Elementor regenerou nomes internos dos estilos. A comparação normaliza somente IDs locais e mantém a referência de attachment. Uma tentativa anterior parou antes do save durante o diagnóstico do harness e deixou A57 como órfã própria conhecida, preservada. Esta prova não conclui T11 em toda a matriz.
+No Chrome e Edge B→A, desfazer restaurou exatamente a árvore preexistente e manteve a mídia na biblioteca. Refazer preservou conteúdo/propriedades e unicidade de IDs/estilos, mas o Elementor regenerou nomes internos dos estilos. A comparação normaliza somente IDs locais e mantém a referência de attachment. Uma tentativa anterior parou antes do save durante o diagnóstico do harness e deixou A57 como órfã própria conhecida, preservada. Esta prova não conclui T11 em toda a matriz.
 
-Snapshot final privado `20261204T043558526979Z` completo, quatro artefatos, serviços recuperados; restore não ensaiado. Doze recursos protegidos novamente iguais após a última jornada. Todos os perfis temporários foram encerrados.
+Snapshot final privado `20261204T044008160392Z` completo, quatro artefatos, serviços recuperados; restore não ensaiado. Doze recursos protegidos novamente iguais após a última jornada. Todos os perfis temporários foram encerrados.
+
+A coordenação executou também Edge B111→A52 com o mesmo harness/build e baseline de duas raízes em cada site. Novo attachment A62 local, bytes/alt/dimensões iguais, terceira raiz independente no destino; undo/redo, preexistentes preservados, salvar/reabrir e frontend anônimo sem extensão/origem B passaram. Quatro jornadas no total; isso não conclui todos os casos T01–T19.

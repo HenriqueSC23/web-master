@@ -131,6 +131,45 @@
         "anonymousFrontendWithoutExtensionSourceBlocked": true,
         "frontendNoLoggedInClass": true
       }
+    },
+    {
+      "checkedAt": "2026-12-04T04:38:59.505Z",
+      "browser": "edge",
+      "browserVersion": "Edg/158.0.4370.45",
+      "source": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 114
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 62,
+        "url": "http://127.0.0.1:8086/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-b1b9c564.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "checks": {
+        "preexistingDestinationUnchanged": true,
+        "oneRootAfterDoubleClick": true,
+        "elementIdsIndependent": true,
+        "styleIdsIndependent": true,
+        "sourceUnchanged": true,
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "attachmentDistinct": true,
+        "localStylesRendered": true,
+        "undoRestoresDestination": true,
+        "undoKeepsAttachment": true,
+        "redoRestoresContentAndStyles": true,
+        "redoStyleIdsUnique": true,
+        "redoElementIdsUnique": true,
+        "redoPreexistingUnchanged": true,
+        "reopened": true,
+        "reopenedAttachment": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true
+      }
     }
   ],
   "coordinatorFrontend": {
@@ -229,7 +268,6 @@
     }
   ],
   "remaining": [
-    "Edge B to A",
     "explicit container destination",
     "induced HTTP upload failure integration",
     "full media UI accessibility/theme matrix",
@@ -238,7 +276,7 @@
   ],
   "notProven": "full F1 matrix, commercial platform or MVP complete",
   "history": {
-    "direction": "Chrome B111 to A52",
+    "direction": "Chrome and Edge B111 to A52",
     "undoRestoresPreexistingTreeExactly": true,
     "attachmentPersistsAfterUndo": true,
     "redoContentAndStylesEqual": true,
@@ -247,7 +285,7 @@
     "scope": "one insertion and one undo/redo; full F1 T11 remains partial"
   },
   "snapshotAfter": {
-    "id": "20261204T043558526979Z",
+    "id": "20261204T044008160392Z",
     "artifacts": 4,
     "complete": true,
     "servicesHealthy": true,
