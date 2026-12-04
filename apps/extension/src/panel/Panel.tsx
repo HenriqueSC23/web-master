@@ -1,3 +1,5 @@
+import { MediaPanel } from '../media/MediaPanel';
+import type { MediaClient } from '../media/client';
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import type { BridgeResult } from '../bridge-client';
 import type { BaselineValue, CaptureValue, ClientFailure, ClientResult, ClipboardValue, CopyValue, InspectValue, InsertValue, NativeClient, PasteValue, VerifyValue } from '../native/client';
@@ -10,6 +12,7 @@ export interface PanelProps {
   diagnose: () => Promise<BridgeResult>;
   /** Canal privilegiado (content script → worker). Ausente: operações indisponíveis. */
   native?: NativeClient;
+  media?: MediaClient;
   /** Somente testes. Produção usa `event.nativeEvent.isTrusted`, que a página não forja. */
   isTrustedGesture?: (event: MouseEvent<HTMLButtonElement>) => boolean;
   /** Somente testes. Produção usa `event.nativeEvent.isTrusted` do evento `paste`. */
@@ -156,7 +159,7 @@ function Status<T>({ id, op, ok }: { id: string; op: Op<T>; ok: (v: T) => string
   );
 }
 
-export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isTrustedPaste }: PanelProps) {
+export function Panel({ postId, onClose, diagnose, native, media, isTrustedGesture, isTrustedPaste }: PanelProps) {
   const rootRef = useRef<HTMLElement>(null);
   const [state, setState] = useState<DiagnosisState>({ phase: 'idle' });
   const [inspectOp, setInspectOp] = useState<Op<InspectValue>>({ phase: 'idle' });
@@ -409,6 +412,7 @@ export function Panel({ postId, onClose, diagnose, native, isTrustedGesture, isT
         ) : (
           <p>As operações de componentes não estão disponíveis nesta página.</p>
         )}
+        {media ? <MediaPanel client={media} /> : null}
       </div>
     </section>
   );

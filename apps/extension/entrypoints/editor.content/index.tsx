@@ -1,3 +1,5 @@
+import { MEDIA_TRANSPORT_ENABLED } from '../../src/media/feature';
+import { createMediaClient } from '../../src/media/client';
 import { createRoot, type Root } from 'react-dom/client';
 import { createBridgeClient } from '../../src/bridge-client';
 import { EDITOR_MATCHES, checkEditorPage } from '../../src/editor-page';
@@ -27,6 +29,7 @@ export default defineContentScript({
       writeClipboard: text => navigator.clipboard.writeText(text),
       pageOrigin: window.location.origin,
     });
+    const media = createMediaClient({postId:page.postId,send:message=>browser.runtime.sendMessage(message)});
     const ui = await createShadowRootUi<Root>(ctx, {
       name: 'webmaster-panel',
       position: 'inline',
@@ -42,6 +45,7 @@ export default defineContentScript({
             onClose={() => controller.close()}
             diagnose={() => bridge.request('diagnose-environment')}
             native={native}
+            media={MEDIA_TRANSPORT_ENABLED ? media : undefined}
           />,
         );
         return root;
@@ -68,6 +72,7 @@ export default defineContentScript({
       controller.dispose();
       bridge.dispose();
       native.dispose();
+      media.dispose();
       browser.runtime.onMessage.removeListener(listener);
     });
 
