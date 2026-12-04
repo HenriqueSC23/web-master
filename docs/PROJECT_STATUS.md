@@ -4,7 +4,7 @@ Atualizado em 2026-12-04, America/Sao_Paulo. Progresso observado; requisitos em 
 
 ## Estado atual
 
-**Globals — retomada em 2026-12-04:** criação e transporte nativo A66→B135 passaram no recorte Chrome, incluindo conflito com B134, undo/redo, save/reopen, frontend em três larguras e independência após alterar/restaurar a variável de origem. O import inicial deixou CSS do kit obsoleto; finalização nativa explícita foi necessária e registrada. Guards de snapshot/bundle e captura foram integrados, mas globals ainda não estão habilitados na extensão. Claude retomou pela assinatura Pro com nova janela; frentes isoladas de captura real, adaptador e QA em execução. [Provas e limites](../apps/extension/GLOBAL_TOKENS.md). Unidade F1 ainda aberta.
+**Globals — retomada em 2026-12-04:** transporte nativo A66→B135 passou no recorte Chrome, com conflito, undo/redo, save/reopen, frontend e independência após restaurar a origem. O import inicial exigiu finalização explícita de CSS. A nova captura MAIN passou realmente em A66/B135 e seus bundles foram aceitos; contrato alinhado e comparador fail-closed integrados. Na integração: 218 testes focados de globals e 32 testes Node de cache/comparador aprovados. O adaptador privilegiado segue desligado e sob revisão, incluindo proteção de repetição/incerteza; a habilitação da importação não foi aprovada por testes reais. [Captura e limites](../apps/extension/GLOBAL_CAPTURE.md), [provas nativas](../apps/extension/GLOBAL_TOKENS.md), [revisão do adaptador](reviews/GLOBAL_IMPORT_ADAPTER_REVIEW_2026-12-04.md). F1 continua aberta.
 
 **Preparação e F1 — PoC local autorizadas e em andamento.** F0 documental concluída. `integration/fase-1` reúne contratos limitados, extensão WXT com piloto Atomic local, CLI assistida Figma e infraestrutura local de laboratório. A plataforma comercial, auth/banco SaaS e deploy continuam fora desta fase.
 
@@ -250,3 +250,9 @@ F1 continua aberta. Os novos casos foram A→B; contêiner no Free/B→A, falhas
 ## Classes e variáveis globais — unidade aprovada
 
 O responsável aprovou explicitamente a próxima unidade em 2026-12-04 e pediu continuar pelo Claude. Novas branches codex/poc-global-tokens e codex/poc-global-tokens-qa, base 8eed015, com duas frentes somente leitura do produto nesta primeira rodada. A implementação pesquisa as APIs nativas instaladas 4.4.2; a revisão define invariantes e colisões próprias para F02/F05. Nenhuma classe/variável global, kit ou página foi modificada. A execução mutante depende primeiro de plano nativo concreto, baseline de todos os recursos globais preexistentes, snapshot e marcador da coordenação. Não há nova confirmação pendente do usuário para essa unidade autorizada. F1 aberta, sem avanço comercial.
+
+## Executor — checkpoint da janela das 18h de 2026-12-04
+
+Claude Code Pro retomou pela assinatura existente com janela renovada, produziu a prova real de captura, o alinhamento de contrato, o comparador corrigido e o adaptador experimental. Atingiu 100% da janela de cinco horas durante as últimas guardas do adaptador; nenhuma API paga, reset ou overage foi ativado. Codex retomou o fechamento seguro pela exceção já autorizada. A importação permanece bloqueada no produto até revisão da versão final, proteção adequada contra repetição após hibernação e prova nativa do adaptador empacotado.
+
+Snapshot privado `20261204T211851613684Z`: quatro artefatos completos, serviços recuperados; restore ainda não ensaiado. Os perfis de navegador permanecem privados/ignorados: a revisão automática bloqueou sua remoção, sem tentativa por outra rota.

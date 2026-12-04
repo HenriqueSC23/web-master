@@ -63,5 +63,5 @@ Comandos, identidades e relatórios privados constam na evidência JSON. `global
 
 - Captura real pelo novo módulo e integração do adaptador privilegiado, com revisão e provas próprias.
 - Hover/focus, papéis e matriz completa Chrome/Edge × providers continuam em aberto.
-- O comparador JS da jornada é diagnóstico: exit0 não certifica preservação de posts novos/options desconhecidas. Usar manifesto por ID, chaves explícitas e readback; limites registrados na revisão independente.
+- O comparador JS foi corrigido: novo post, remoção ou chave desconhecida reprovam; store global e housekeeping exigem revisão explícita (exit3), caches reconhecidos/equivalência passam (exit0). Manifesto por ID e readback continuam obrigatórios para aceitar recursos novos. Oito regressões Node passaram, além das 24 guardas do helper de cache.
 - Perfis temporários seguem privados e ignorados; a revisão automática bloqueou sua exclusão. Não foi tentada outra rota de remoção.

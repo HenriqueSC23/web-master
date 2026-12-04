@@ -213,5 +213,16 @@
     "Privileged import adapter and runtime integration",
     "Hover/focus and full breakpoint/provider/browser matrix",
     "Restricted user permissions and failure reconciliation"
-  ]
+  ],
+  "captureFollowup": {
+    "result": "passed on A66 and B135, one class and one variable each; bundle parser accepted both real artifacts",
+    "evidence": "global-tokens-capture-2026-12-04.json",
+    "contract": "aligned by 7b441a7; 218 focused globals tests passed on integration with optional real files enabled",
+    "extensionImport": "disabled pending final guard review and real packaged-adapter proof"
+  },
+  "preservationComparator": {
+    "fixedBy": "0112ecc",
+    "tests": "8 Node regressions passed; malformed/new/removed/unknown fail, global store/housekeeping require explicit review",
+    "combinedCacheAndComparatorTests": 32
+  }
 }
