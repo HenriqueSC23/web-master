@@ -92,6 +92,45 @@
         "anonymousFrontendWithoutExtensionSourceBlocked": true,
         "frontendNoLoggedInClass": true
       }
+    },
+    {
+      "checkedAt": "2026-12-04T04:34:25.258Z",
+      "browser": "chrome",
+      "browserVersion": "Chrome/158.0.8127.108",
+      "source": {
+        "origin": "http://127.0.0.1:8087",
+        "post": 111,
+        "attachment": 114
+      },
+      "destination": {
+        "origin": "http://127.0.0.1:8086",
+        "post": 52,
+        "attachment": 58,
+        "url": "http://127.0.0.1:8086/wp-content/uploads/2026/12/webmaster-media-d08ea158f14c4741-b9678538.png",
+        "sha256": "d08ea158f14c474163c1128590963fc26c29626b88bf773aee8a17dcbe884b32"
+      },
+      "checks": {
+        "preexistingDestinationUnchanged": true,
+        "oneRootAfterDoubleClick": true,
+        "elementIdsIndependent": true,
+        "styleIdsIndependent": true,
+        "sourceUnchanged": true,
+        "bytesEqual": true,
+        "alt": true,
+        "dimensions": true,
+        "attachmentDistinct": true,
+        "localStylesRendered": true,
+        "undoRestoresDestination": true,
+        "undoKeepsAttachment": true,
+        "redoRestoresContentAndStyles": true,
+        "redoStyleIdsUnique": true,
+        "redoElementIdsUnique": true,
+        "redoPreexistingUnchanged": true,
+        "reopened": true,
+        "reopenedAttachment": true,
+        "anonymousFrontendWithoutExtensionSourceBlocked": true,
+        "frontendNoLoggedInClass": true
+      }
     }
   ],
   "coordinatorFrontend": {
@@ -182,15 +221,36 @@
       "site": "B",
       "id": 113,
       "reason": "editor transient appearance interrupted harness before save"
+    },
+    {
+      "site": "A",
+      "id": 57,
+      "reason": "history harness diagnostic interrupted before save; retained and reconciled"
     }
   ],
   "remaining": [
-    "B to A until next recorded proof",
     "Edge B to A",
     "explicit container destination",
-    "full media UI accessibility matrix",
+    "induced HTTP upload failure integration",
+    "full media UI accessibility/theme matrix",
     "Pro official",
     "JPEG/WebP/SVG/background/fonts/globals"
   ],
-  "notProven": "full F1 matrix, commercial platform or MVP complete"
+  "notProven": "full F1 matrix, commercial platform or MVP complete",
+  "history": {
+    "direction": "Chrome B111 to A52",
+    "undoRestoresPreexistingTreeExactly": true,
+    "attachmentPersistsAfterUndo": true,
+    "redoContentAndStylesEqual": true,
+    "redoRegeneratesStyleIds": true,
+    "redoUniqueIdsStylesAndPreexistingPreserved": true,
+    "scope": "one insertion and one undo/redo; full F1 T11 remains partial"
+  },
+  "snapshotAfter": {
+    "id": "20261204T043558526979Z",
+    "artifacts": 4,
+    "complete": true,
+    "servicesHealthy": true,
+    "restoreTested": false
+  }
 }

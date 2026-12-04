@@ -1,6 +1,6 @@
 # Transporte de PNG — checkpoint experimental, 2026-12-04
 
-Estado deste worktree especializado: gate desativado em `src/media/feature.ts`; a coordenação decide a ativação na integração. O transporte PNG passou duas jornadas completas A→B em Chrome e Edge nesta retomada. A Fase1 e a matriz completa de mídia permanecem abertas. Não houve push nem merge por esta frente.
+Relatório histórico da frente especializada; estado atual do checkout integrado em [MEDIA.md](MEDIA.md). O piloto foi ativado na integração após revisão e provas completas. Estado do worktree especializado no checkpoint: gate desativado em `src/media/feature.ts`; a coordenação decide a ativação na integração. O transporte PNG passou duas jornadas completas A→B em Chrome e Edge nesta retomada. A Fase1 e a matriz completa de mídia permanecem abertas. Não houve push nem merge por esta frente.
 
 ## Código preparado
 
