@@ -23,14 +23,14 @@ import { parseGlobalsSnapshot, type GlobalsSnapshot } from './snapshot';
 /**
  * Serviço privilegiado de import de globals (F1), DESLIGADO do background/painel nesta unidade.
  *
- * Fluxo de `import` (um documento, uma operação por vez, sem retry nem limpeza automática):
+ * Fluxo de `import` (um alvo origem+post, uma operação por vez, sem retry nem limpeza automática):
  * 1. remetente exato (extensão, aba, frame 0, documentId, origem/URL de B135) e protocolo fechado;
  * 2. `parseGlobalBundle` estrito e prova de origem: o digest precisa estar no ledger de capturas
  *    feitas por ESTE serviço em A66/B134/B135 (memória; hibernação apaga, e o import é recusado);
  * 3. `read`: estado anterior de classes (preview/frontend) e variáveis; limites, quota e labels esperados;
  * 4. `process`: AJAX nativo `process_global_styles` em `keep_create`; readback exige IDs novos,
  *    labels efetivos previstos, refs remapeadas e cada recurso preexistente intacto;
- * 5. `finalize` (opcional, gate explícito): PUT same-value só nas variáveis novas confirmadas;
+ * 5. `finalize` (obrigatório com variáveis, gate explícito): PUT same-value só nas variáveis novas confirmadas;
  * 6. `import`: `document/elements/import` na raiz de B135, com readback da árvore inserida.
  * Qualquer falha depois do passo 4 começar deixa o documento `uncertain` e devolve o manifesto
  * dos recursos novos conhecidos. Nada é apagado, repetido ou "corrigido".
@@ -61,11 +61,12 @@ const NEW_VARIABLE_ID = /^e-gv-[0-9a-f]{1,12}$/;
 const DOCUMENT_ID = /^[A-Za-z0-9]{8,128}$/;
 
 type Failure = Extract<GlobalsReply, { ok: false }>;
-const fail = (code: GlobalsFailure, detail?: string, manifest?: GlobalsManifest): Failure => ({
+const fail = (code: GlobalsFailure, detail?: string, manifest?: GlobalsManifest, finalizedVariableIds?: string[]): Failure => ({
   ok: false,
   code,
   ...(detail ? { detail } : {}),
   ...(manifest ? { manifest } : {}),
+  ...(finalizedVariableIds ? { finalizedVariableIds } : {}),
 });
 
 // ---------- Remetente ----------
@@ -483,7 +484,7 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
   /** Executa os passos; devolve a resposta e se o documento ficou incerto. */
   async function runImport(tabId: number, documentId: string, postId: number, action: ImportAction, bundle: GlobalsBundle): Promise<{ reply: GlobalsReply; uncertain: boolean }> {
     const settled = (reply: GlobalsReply) => ({ reply, uncertain: false });
-    const uncertain = (code: GlobalsFailure, detail?: string, manifest?: GlobalsManifest) => ({ reply: fail(code, detail, manifest), uncertain: true });
+    const uncertain = (code: GlobalsFailure, detail?: string, manifest?: GlobalsManifest, finalizedVariableIds?: string[]) => ({ reply: fail(code, detail, manifest, finalizedVariableIds), uncertain: true });
     const preRun = (out: Extract<PageOutput, { ok: false }>) => settled(fail(PRE_RUN_PAGE_CODES[out.code] ?? 'exception', `page ${out.code}`.slice(0, 80)));
 
     // ---- read ----
@@ -586,20 +587,22 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
     const notes = new Set<GlobalsNote>();
     if (after.variables.watermark !== before.variables.watermark) notes.add('variables-watermark-changed');
 
-    // ---- finalize (opcional): PUT same-value só nas variáveis novas confirmadas ----
-    let cache: 'finalized' | 'not-requested' | 'no-variables' = 'no-variables';
+    // ---- finalize (obrigatório com variáveis): PUT same-value só nas variáveis novas confirmadas ----
+    // O gate `finalizeCache:false` com variáveis já foi recusado antes de qualquer escrita.
+    let cache: 'finalized' | 'no-variables' = 'no-variables';
     let state = after;
-    if (plan.variables.length > 0 && !action.finalizeCache) {
-      cache = 'not-requested';
-      notes.add('frontend-css-may-be-stale');
-    } else if (plan.variables.length > 0) {
+    if (plan.variables.length > 0) {
       const targets = plan.variables.map(item => ({ id: mapped.variableMap.get(item.sourceId)!, label: item.expectedLabel, value: item.value }));
       const finalized = await step(tabId, documentId, writeInput('finalize', JSON.stringify(targets)));
       if (finalized.run !== 'ok') return uncertain(finalized.run, 'finalize-result-unknown', manifest);
       const fout = finalized.out;
       if (!fout.ok) {
         const code: GlobalsFailure = fout.code === 'permission' ? 'permission' : fout.ran ? 'cache-finalize' : PRE_RUN_PAGE_CODES[fout.code] ?? 'exception';
-        return uncertain(code, `page ${fout.code}`.slice(0, 80), manifest);
+        // Só ecoar o prefixo de IDs novos confirmados; MAIN não pode atribuir um preexistente ou
+        // um ID arbitrário à finalização. A lista não inclui PUTs cujo resultado é desconhecido.
+        const confirmed = fout.finalized ?? [];
+        if (!confirmed.every((id, index) => id === targets[index]?.id)) return uncertain('cache-finalize', 'finalized-set', manifest);
+        return uncertain(code, `page ${fout.code}`.slice(0, 80), manifest, confirmed);
       }
       if (fout.step !== 'finalize' || canonical(fout.finalized) !== canonical(targets.map(t => t.id))) return uncertain('cache-finalize', 'finalized-set', manifest);
       state = fout.state as CheckedState;
@@ -650,6 +653,9 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
     const oldStyles = new Set([...iout.stylesBefore, ...oldIds.styles, ...sentIds.styles]);
     if (newIds.styles.some(id => oldStyles.has(id))) return uncertain('readback', 'style-id-not-remapped', manifest);
 
+    // A extensão não salva nem publica: a árvore fica só no editor (documento sujo) até o save
+    // explícito do usuário. O autosave nativo do Elementor é independente deste código.
+    notes.add('document-unsaved');
     return settled({
       ok: true,
       type: 'import',
@@ -666,6 +672,11 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
     });
   }
 
+  /**
+   * Trava, ledger de requestId e `uncertain` são por ALVO (origem+postId), compartilhados por todas as
+   * abas/recargas do mesmo B135 enquanto ESTE worker vive. Hibernação/reinício perde tudo: não há
+   * persistência; wiring fica bloqueado até existir guarda durável.
+   */
   async function importBundle(tabId: number, documentId: string, postId: number, request: GlobalsRequest, state: DocState): Promise<GlobalsReply> {
     const action = request.action as ImportAction;
     const remembered = state.done.get(request.requestId);
@@ -677,6 +688,10 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
     // Reivindicação SÍNCRONA (antes de qualquer await): um duplo clique concorrente recebe `busy`.
     if (state.pending !== null) return fail('busy');
     if (state.uncertain) return fail('uncertain');
+    // Gate fechado: com variáveis, sem invalidação o frontend falhou na prova nativa. Recusar antes
+    // de qualquer escrita (e sem consumir a captura).
+    const gate = parseGlobalBundle(action.bundle);
+    if (gate.ok && gate.counts.variables > 0 && !action.finalizeCache) return fail('cache-gate', 'finalize-required');
     state.pending = request.requestId;
     let fingerprint: string;
     let reply: GlobalsReply;
@@ -686,9 +701,13 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
       const parsed = parseGlobalBundle(action.bundle);
       if (!parsed.ok) return fail('unsupported', `bundle ${parsed.code}`);
       if (parsed.counts.globalClasses < 1) return fail('unsupported', 'no-global-classes');
-      const source = captures.get(await sha(canonical(parsed.bundle)));
+      const digest = await sha(canonical(parsed.bundle));
+      // Conferir e CONSUMIR sem await entre leitura e remoção, antes de chamar qualquer passo MAIN.
+      // Um novo import (outro requestId) exige nova captura; replay do mesmo requestId usa o ledger.
+      const source = captures.get(digest);
       // Só bundles capturados por este serviço, na origem declarada. Hibernação apaga o ledger.
       if (!source || source.origin !== action.source.origin || source.postId !== action.source.postId) return fail('source');
+      captures.delete(digest);
       try {
         const outcome = await runImport(tabId, documentId, postId, action, parsed.bundle);
         reply = outcome.reply;
@@ -715,7 +734,10 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
       if (!parsed.success) return fail('rejected');
       const request = parsed.data;
       if (request.postId !== who.postId) return fail('rejected');
-      const state = stateFor(`${who.tabId}:${who.documentId}`);
+      // Origem+postId, não aba/documento. Os aliases locais da allowlist representam o mesmo site.
+      const targetOrigin = new URL(who.origin);
+      targetOrigin.hostname = '127.0.0.1';
+      const state = stateFor(`${targetOrigin.origin}:${who.postId}`);
       if (!state) return fail('busy');
       if (request.action.type === 'capture') {
         if (!who.canCapture) return fail('protected-post');
