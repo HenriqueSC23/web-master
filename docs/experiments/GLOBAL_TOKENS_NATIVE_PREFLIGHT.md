@@ -109,3 +109,39 @@ Testes: nenhum teste automatizado foi executado ou necessário (mudança só doc
 
 1. **Prova GUI F02/F05** acima em A/B, após backup do root, com evidências de readback/save/reopen/frontend.
 2. **Leitura de inventário** só leitura (baseline do passo 0) por script diagnóstico local, sem credenciais em arquivo, para servir de oráculo antes/depois.
+
+## 8. Adendo — probe nativa de leitura (2026-12-04, `report-2026-12-04T115409879Z`)
+
+Executada **uma** probe somente leitura em A52/B111 depois do backup SQL `20261204T113348047927Z` feito pelo root. Nada foi criado, salvo ou importado: nenhuma GUI de criação, nenhum template, nenhum `process_global_styles`, nenhum modo de import e nenhuma chamada PUT/POST/DELETE.
+
+**Ambiente real**: Windows 11 10.0.26300, Node v24.11.1, Chrome/158.0.8127.108 headless com perfil temporário isolado (sem extensão, perfil pessoal ou clipboard), CDP só em loopback; WordPress 7.1.5, PHP 8.3.37. A: Elementor 4.4.2 (Free). B: Elementor 4.4.2 + PRO Elements 4.4.2 (**não** é o Pro oficial). `elementor.config.version` = `4.4.2` nos dois editores.
+
+**Método**:
+1. Antes e depois: `docker exec -i <wp> php -- <post>` com script `SHORTINIT` (sem plugins carregados) e somente `SELECT` via `$wpdb`. Lidos: `elementor_active_kit`, metas do kit que casam com `%global_class%`/`%global_variable%`, CPT `e_global_class` (ID/status/hash do título/metas `_elementor_global_class_id|data|data_preview`) e a página própria (`_elementor_data`, demais metas exceto `_edit_lock`/`_edit_last`, `post_modified_gmt`, filhos). A saída tem só hashes e contagens.
+2. Login pelo formulário nativo (`cdp-lab.mjs`; senha lida da pasta de segredos e digitada, nunca registrada) → `openEditor` só de A52 e B111.
+3. No MAIN do editor: `typeof wp.apiFetch === 'function'` e depois **3 GETs** por site via `wp.apiFetch` nativo (sem ler `wpApiSettings`/`ElementorConfig` e sem montar nonce ou cabeçalho), com `AbortController` de 10 s. A página devolveu só SHA-256, tamanho, contagens e as chaves de primeiro nível. Erro seria código fechado/status (não ocorreu).
+4. Saída sem salvar (`about:blank`); `isChanged` foi `false` antes e depois. No `finally`, o Chrome foi fechado e o perfil removido (`profileRemoved: true`). Nenhum `chrome.exe` com esse perfil ficou vivo (verificado por `Win32_Process`).
+
+**Resultados (A e B idênticos nas globals)**:
+
+| Leitura | A (Free) | B (PRO Elements) |
+| --- | --- | --- |
+| `wp.apiFetch` | função presente | função presente |
+| `GET global-classes?context=frontend` | 200, `{data:[], meta:[]}`, 0 itens, sha `863dc8f414b0a038` | idem |
+| `GET global-classes?context=preview` | idem (0 itens) | idem |
+| `GET variables/list` | 200, `{success, data:{variables:[], total, watermark}}`, 0 variáveis, sha `5e53828ac66c18d1` | idem |
+| Kit ativo | ID 4 | ID 4 |
+| Metas do kit | `_elementor_global_classes_labels`, `_labels_preview`, `_order`, `_order_preview`, `_sync_to_v3`: todas vazias (hash de array vazio). **Nenhuma** meta `_elementor_global_variables` | idem |
+| CPT `e_global_class` | 0 posts | 0 posts |
+| Globals antes == depois | **sim** | **sim** |
+| Página própria antes == depois | A52: `_elementor_data` `1ca29c75f648…`, 36 metas, modificado 04:39:50 GMT — igual | B111: `c33f52839ea8…`, 45 metas, 11:07:13 GMT — igual |
+
+Conclusões:
+- **[V]** Existe leitura nativa autenticada pela sessão do editor via `wp.apiFetch` para as três rotas, no Free e no PRO Elements.
+- **[V]** A abertura do editor e os GETs não criaram meta nem post de globals (sem lazy-init observado nessas leituras).
+- **[V]** Baseline dos dois sites: zero classes e zero variáveis, então qualquer global futuro é artefato da prova. A meta de variáveis do kit só deve aparecer na primeira criação **[I]**.
+- `variables/list` devolve `variables` como array vazio (não objeto) quando não há variáveis; o adaptador deve aceitar os dois formatos.
+
+Fora do escopo desta probe (não provado): criação, import, `keep_create`/`match_site`, colisão, render/CSS no frontend, undo, permissões de usuário não-admin e Pro oficial.
+
+Artefatos privados (ignorados, fora do Git): `infra/poc/.local/f1-globals-probe/probe.mjs` (sha256 `b6a05b9f43598e2d…`), `read-globals.php` (`e9b2cb25076cfc67…`) e `report-2026-12-04T115409879Z.json` (só hashes e contagens). Comando: `node probe.mjs --secrets-dir <c03b>/infra/poc/.local/secrets` (exit 0). Testes automatizados: não aplicáveis; mudança no Git só documental.
