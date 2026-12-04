@@ -290,5 +290,41 @@
     "complete": true,
     "servicesHealthy": true,
     "restoreTested": false
+  },
+  "basicPanelKeyboard": {
+    "checks": [
+      {
+        "theme": "light",
+        "width": 390,
+        "reducedMotion": true,
+        "geometry": {
+          "left": 54,
+          "right": 374,
+          "scrollWidth": 318,
+          "width": 318,
+          "busy": "false",
+          "live": "polite"
+        },
+        "tabReachesCapture": true,
+        "escapeCloses": true
+      },
+      {
+        "theme": "dark",
+        "width": 390,
+        "reducedMotion": true,
+        "geometry": {
+          "left": 54,
+          "right": 374,
+          "scrollWidth": 318,
+          "width": 318,
+          "busy": "false",
+          "live": "polite"
+        },
+        "tabReachesCapture": true,
+        "escapeCloses": true
+      }
+    ],
+    "ok": true,
+    "scope": "isolated Chrome, own A52, 390px, light/dark and reduced motion; Tab to capture and Escape close, no write clicks"
   }
 }

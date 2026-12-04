@@ -222,3 +222,5 @@ Snapshot final privado `20261204T043558526979Z`: quatro artefatos completos, qua
 
 
 Última combinação concluída pela coordenação: Edge 158.0.4370.45 B111→A52, criando A62 com SHA original, duplo clique único, undo/redo com conteúdo/estilos e preexistentes preservados, save/reabertura e frontend anônimo sem extensão/origem B. Quatro jornadas da mesma build habilitada: Chrome/Edge × A→B/B→A. A52 passou a três raízes próprias; B111 continua com duas. Snapshot final substituído por 20261204T044008160392Z, completo/quatro artefatos/serviços recuperados; restore não ensaiado. Doze recursos protegidos novamente iguais. Próximas verificações dentro da unidade de mídia: destino contêiner, falha HTTP induzida e teclado/temas. F1 aberta; nenhum módulo seguinte foi iniciado.
+
+Painel real repetido pela coordenação em 390 px, claro/escuro e reduced motion: Tab até Capturar com imagem, Escape fecha e geometria/status básicos corretos. Teste somente leitura, perfis encerrados; auditoria completa continua pendente. Repositório e frentes publicados nas respectivas branches, sem merge main. Checkpoint pronto para retomar destino contêiner/falha HTTP nesta mesma F1.

@@ -58,3 +58,5 @@ No Chrome e Edge B→A, desfazer restaurou exatamente a árvore preexistente e m
 Snapshot final privado `20261204T044008160392Z` completo, quatro artefatos, serviços recuperados; restore não ensaiado. Doze recursos protegidos novamente iguais após a última jornada. Todos os perfis temporários foram encerrados.
 
 A coordenação executou também Edge B111→A52 com o mesmo harness/build e baseline de duas raízes em cada site. Novo attachment A62 local, bytes/alt/dimensões iguais, terceira raiz independente no destino; undo/redo, preexistentes preservados, salvar/reabrir e frontend anônimo sem extensão/origem B passaram. Quatro jornadas no total; isso não conclui todos os casos T01–T19.
+
+Verificação adicional da coordenação: painel real em 390 px, claro/escuro e reduced motion, com limites horizontais corretos; Tab alcançou Capturar com imagem, Escape fechou o painel e aria-busy/status foram conferidos. Nenhuma ação de captura/upload foi disparada nesse teste. É cobertura básica de teclado/semântica, não auditoria completa de contraste/assistência.
