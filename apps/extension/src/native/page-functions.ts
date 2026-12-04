@@ -232,7 +232,7 @@ export interface CaptureInput {
 }
 
 export type CaptureOutput =
-  | { ok: true; documentId: number; sourceId: string; treeJson: string }
+  | { ok: true; documentId: number; sourceId: string; treeJson: string; rest: string | null }
   | { ok: false; code: 'location' | 'capability' | 'document' | 'selection' | 'too-large' | 'unsupported' | 'exception' };
 
 export function captureSelectionInPage(input: CaptureInput): CaptureOutput {
@@ -292,7 +292,233 @@ export function captureSelectionInPage(input: CaptureInput): CaptureOutput {
     const text = JSON.stringify(tree);
     if (typeof text !== 'string' || text.length > input.maxBytes || new TextEncoder().encode(text).byteLength > input.maxBytes) return { ok: false, code: 'too-large' };
     if (w.location.href !== url.href || el.documents.getCurrent() !== doc) return { ok: false, code: 'document' };
-    return { ok: true, documentId: doc.id, sourceId: c.id, treeJson: text };
+    // URL REST que o próprio `document/elements/copy` usaria como `siteurl`; o worker confere a origem.
+    const restRaw = w.elementorCommon?.config?.urls?.rest;
+    const rest = typeof restRaw === 'string' && restRaw.length <= 200 ? restRaw : null;
+    return { ok: true, documentId: doc.id, sourceId: c.id, treeJson: text, rest };
+  } catch {
+    return { ok: false, code: 'exception' };
+  }
+}
+
+export interface PasteInput {
+  postId: number;
+  target: PageTarget;
+  /** Envelope nativo `{type:'elementor', siteurl, elements:[árvore]}` montado pelo worker. */
+  envelopeJson: string;
+  maxIds: number;
+}
+
+export type PasteOutput =
+  | (Extract<InsertOutput, { ok: true }> & { pageRest: string })
+  | {
+      ok: false;
+      code: 'location' | 'capability' | 'style-hook' | 'document' | 'target' | 'navigated' | 'no-change' | 'refused' | 'exception-before-run' | 'exception-after-run';
+    };
+
+/**
+ * Colagem pelo comando nativo de dados `document/elements/paste` com `storageType: 'rawdata'`,
+ * o mesmo usado pelo diálogo nativo "Paste from other site" (via `document/ui/paste`). Com
+ * `siteurl` diferente da URL REST desta página, o Elementor chama a ação AJAX nativa
+ * `import_from_json` com a sessão já existente na página; esta função não toca nonce/cookie.
+ * Destino e índice explícitos; o hook Atomic after-paste remapeia estilos locais.
+ */
+export async function pasteEnvelopeInPage(input: PasteInput): Promise<PasteOutput> {
+  let ran = false;
+  try {
+    const w = window as unknown as Record<string, any>;
+    const href = w.location.href;
+    const url = new URL(href);
+    if (!['http://127.0.0.1:8086', 'http://127.0.0.1:8087', 'http://localhost:8086', 'http://localhost:8087'].includes(url.origin) ||
+        url.pathname !== '/wp-admin/post.php' || url.hash || [...url.searchParams.keys()].some(k => k !== 'post' && k !== 'action') ||
+        url.searchParams.getAll('post').length !== 1 || url.searchParams.getAll('action').length !== 1 ||
+        url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
+      return { ok: false, code: 'location' };
+    }
+    const el = w.elementor;
+    const $e = w.$e;
+    const pageRest = w.elementorCommon?.config?.urls?.rest;
+    if (!el || typeof el.documents?.getCurrent !== 'function' || typeof el.getContainer !== 'function' ||
+        !$e || typeof $e.run !== 'function' || typeof pageRest !== 'string' || pageRest.length > 200) {
+      return { ok: false, code: 'capability' };
+    }
+    const afterHooks = $e.hooks?.data?.callbacks?.after?.['document/elements/paste'];
+    const entries: any[] = [];
+    if (afterHooks && typeof afterHooks === 'object') {
+      for (const group of Object.values(afterHooks)) if (Array.isArray(group)) entries.push(...group);
+    }
+    const hookActive = entries.some(h => {
+      try {
+        if (h?.id !== 'regenerate-local-style-ids--document/elements/paste') return false;
+        return typeof h.isActive === 'function' ? h.isActive() === true : h.isActive !== false;
+      } catch {
+        return false;
+      }
+    });
+    if (!hookActive) return { ok: false, code: 'style-hook' };
+
+    const doc = el.documents.getCurrent();
+    if (!doc || doc.id !== input.postId || !doc.container) return { ok: false, code: 'document' };
+    const belongs = (c: any): boolean => {
+      let cur = c;
+      for (let i = 0; i < 64 && cur; i++) {
+        if (cur === doc.container) return true;
+        cur = cur.parent;
+      }
+      return false;
+    };
+    const resolve = (): any => {
+      if (input.target.kind === 'document') return doc.container;
+      const c = el.getContainer(input.target.id);
+      const elType = c?.model?.get?.('elType');
+      if (!c || !belongs(c) || (elType !== 'e-flexbox' && elType !== 'e-div-block')) return null;
+      return c;
+    };
+    const childIds = (c: any): string[] | null => {
+      const models = c?.model?.get?.('elements')?.models;
+      return Array.isArray(models) && models.length <= input.maxIds ? models.map((m: any) => String(m.get('id'))) : null;
+    };
+    const stylesBefore: string[] = [];
+    const allIds = (): string[] | null => {
+      const out: string[] = [];
+      const stack = [...(doc.container.model.get('elements')?.models ?? [])];
+      while (stack.length) {
+        const m = stack.pop();
+        const id = String(m.get('id'));
+        if (id.length > 64) return null;
+        out.push(id);
+        if (out.length > input.maxIds) return null;
+        const styles = m.get('styles') ?? {};
+        for (const key in styles) {
+          if (!Object.hasOwn(styles, key)) continue;
+          if (key.length > 64 || stylesBefore.length >= input.maxIds * 4) return null;
+          stylesBefore.push(key);
+        }
+        stack.push(...(m.get('elements')?.models ?? []));
+      }
+      return out;
+    };
+
+    const target = resolve();
+    if (!target) return { ok: false, code: 'target' };
+    const before = childIds(target);
+    const idsBefore = allIds();
+    if (!before || !idsBefore) return { ok: false, code: 'target' };
+    const index = before.length;
+    if (new TextEncoder().encode(input.envelopeJson).byteLength > 64 * 1024 + 1024) return { ok: false, code: 'target' };
+    const estimated = JSON.stringify({ before, after: [...before, 'f'.repeat(16)], idsBefore, stylesBefore, returned: ['f'.repeat(16)], insertedJson: input.envelopeJson, pageRest });
+    if (new TextEncoder().encode(estimated).byteLength * 2 > 80 * 1024) return { ok: false, code: 'target' };
+
+    ran = true;
+    const raw = $e.run('document/elements/paste', {
+      container: target,
+      storageType: 'rawdata',
+      data: input.envelopeJson,
+      at: index,
+      options: { edit: false },
+    });
+    const result = await Promise.resolve(raw);
+
+    if (w.location.href !== href || el.documents.getCurrent() !== doc || doc.id !== input.postId) return { ok: false, code: 'navigated' };
+    const again = resolve();
+    if (again !== target) return { ok: false, code: 'navigated' };
+    const after = childIds(target);
+    if (!after) return { ok: false, code: 'exception-after-run' };
+    const unchanged = after.length === before.length && before.every((id, i) => after[i] === id);
+    // `false`: recusa do próprio comando (envelope, AJAX import_from_json). Não liberar incerteza aqui.
+    if (result === false && unchanged) return { ok: false, code: 'refused' };
+    if (unchanged) return { ok: false, code: 'no-change' };
+    const flatResult = (value: any, depth: number): any[] => (Array.isArray(value) && depth < 3 ? value.flatMap(v => flatResult(v, depth + 1)) : [value]);
+    const returned = flatResult(result, 0)
+      .map((c: any) => (c && typeof c.id === 'string' ? c.id : null))
+      .filter((id: string | null): id is string => id !== null)
+      .slice(0, 10);
+    const newId = after[index];
+    const insertedModel = newId ? el.getContainer(newId)?.model?.toJSON?.({ remove: ['defaultEditSettings', 'editSettings'] }) : undefined;
+    const insertedJson = insertedModel === undefined ? null : JSON.stringify(insertedModel);
+    if (insertedJson !== null && new TextEncoder().encode(insertedJson).byteLength > 64 * 1024) return { ok: false, code: 'exception-after-run' };
+    const output = { ok: true as const, documentId: doc.id, index, before, after, idsBefore, stylesBefore, returned, insertedJson, pageRest };
+    if (new TextEncoder().encode(JSON.stringify(output)).byteLength > 80 * 1024) return { ok: false, code: 'exception-after-run' };
+    return output;
+  } catch {
+    return { ok: false, code: ran ? 'exception-after-run' : 'exception-before-run' };
+  }
+}
+
+export interface SnapshotInput {
+  postId: number;
+  maxIds: number;
+  /** IDs da linha de base (conferência). Ausente: só a estrutura atual. */
+  knownIds?: string[];
+}
+
+export type SnapshotNode = { id: string; parent: string; children: string[] };
+
+export type SnapshotOutput =
+  | {
+      ok: true;
+      documentId: number;
+      nodes: SnapshotNode[];
+      styles: string[];
+      /** JSON do único elemento novo cujo pai é conhecido, quando houver exatamente um. */
+      freshJson: string | null;
+    }
+  | { ok: false; code: 'location' | 'capability' | 'document' | 'too-large' | 'exception' };
+
+/**
+ * SOMENTE LEITURA: estrutura pai → filhos de todo o documento e IDs de estilos locais. Não chama
+ * `$e.run`, não seleciona, não altera histórico. Usada antes e depois da colagem nativa feita pelo
+ * próprio usuário no diálogo do Elementor; o worker refaz toda a comparação.
+ */
+export function snapshotDocumentInPage(input: SnapshotInput): SnapshotOutput {
+  try {
+    const w = window as unknown as Record<string, any>;
+    const url = new URL(w.location.href);
+    if (!['http://127.0.0.1:8086', 'http://127.0.0.1:8087', 'http://localhost:8086', 'http://localhost:8087'].includes(url.origin) ||
+        url.pathname !== '/wp-admin/post.php' || url.hash || [...url.searchParams.keys()].some(k => k !== 'post' && k !== 'action') ||
+        url.searchParams.getAll('post').length !== 1 || url.searchParams.getAll('action').length !== 1 ||
+        url.searchParams.get('post') !== String(input.postId) || url.searchParams.get('action') !== 'elementor') {
+      return { ok: false, code: 'location' };
+    }
+    const el = w.elementor;
+    if (!el || typeof el.documents?.getCurrent !== 'function' || typeof el.getContainer !== 'function') return { ok: false, code: 'capability' };
+    const doc = el.documents.getCurrent();
+    if (!doc || doc.id !== input.postId || !doc.container) return { ok: false, code: 'document' };
+    const nodes: SnapshotNode[] = [];
+    const styles: string[] = [];
+    const known = new Set(input.knownIds ?? []);
+    const fresh: any[] = [];
+    let count = 0;
+    const stack: Array<[any, string]> = [[doc.container.model, '']];
+    while (stack.length) {
+      const [m, parent] = stack.pop()!;
+      const id = parent === '' ? 'document' : String(m.get('id'));
+      if (id.length > 64) return { ok: false, code: 'too-large' };
+      const kids = m.get('elements')?.models ?? [];
+      if (!Array.isArray(kids)) return { ok: false, code: 'exception' };
+      count += kids.length;
+      if (count > input.maxIds) return { ok: false, code: 'too-large' };
+      const children = kids.map((k: any) => String(k.get('id')));
+      nodes.push({ id, parent, children });
+      if (parent !== '') {
+        const s = m.get('styles') ?? {};
+        for (const key in s) {
+          if (!Object.hasOwn(s, key)) continue;
+          if (key.length > 64 || styles.length >= input.maxIds * 4) return { ok: false, code: 'too-large' };
+          styles.push(key);
+        }
+        if (input.knownIds && !known.has(id) && (parent === 'document' || known.has(parent))) fresh.push(m);
+      }
+      for (let i = kids.length - 1; i >= 0; i--) stack.push([kids[i], id]);
+    }
+    let freshJson: string | null = null;
+    if (fresh.length === 1) {
+      freshJson = JSON.stringify(fresh[0].toJSON({ remove: ['defaultEditSettings', 'editSettings'] }));
+      if (new TextEncoder().encode(freshJson).byteLength > 64 * 1024) freshJson = null;
+    }
+    const output = { ok: true as const, documentId: doc.id, nodes, styles, freshJson };
+    if (new TextEncoder().encode(JSON.stringify(output)).byteLength > 78 * 1024) return { ok: false, code: 'too-large' };
+    return output;
   } catch {
     return { ok: false, code: 'exception' };
   }

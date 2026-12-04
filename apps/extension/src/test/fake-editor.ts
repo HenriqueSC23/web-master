@@ -33,6 +33,12 @@ export interface FakeOptions {
   hook?: boolean;
   /** Ajusta o comportamento do import para cenários de falha. */
   importMode?: 'normal' | 'noop' | 'throw' | 'keep-style-ids' | 'navigate' | 'two-roots';
+  /** Comportamento de `document/elements/paste`; `ajax-fail` simula recusa do import_from_json. */
+  pasteMode?: 'normal' | 'ajax-fail' | 'throw' | 'keep-style-ids' | 'navigate' | 'noop';
+  /** Hook after-paste ausente. */
+  pasteHook?: boolean;
+  /** URL REST relatada pela página (`elementorCommon.config.urls.rest`); null = ausente. */
+  rest?: string | null;
   href?: string;
 }
 
@@ -82,8 +88,12 @@ export function createFakeEditor(options: FakeOptions = {}) {
     elements: (data.elements ?? []).map(cloneTree),
   });
 
+  const href = options.href ?? `http://127.0.0.1:8087/wp-admin/post.php?post=${postId}&action=elementor`;
+  const rest = options.rest === undefined ? `${new URL(href).origin}/index.php?rest_route=/` : options.rest;
+  const ajaxCalls: Json[] = [];
   const win: any = {
-    location: { href: options.href ?? `http://127.0.0.1:8087/wp-admin/post.php?post=${postId}&action=elementor` },
+    location: { href },
+    elementorCommon: rest === null ? undefined : { config: { urls: { rest } } },
     Backbone: { Model: class { constructor(public attrs: Json) {} } },
     elementor: {
       documents: { getCurrent: () => current },
@@ -96,6 +106,7 @@ export function createFakeEditor(options: FakeOptions = {}) {
           callbacks: {
             after: {
               'document/elements/import': options.hook === false ? { all: [] } : { all: [{ id: 'regenerate-local-style-ids--document/elements/import', isActive: true }] },
+              'document/elements/paste': options.pasteHook === false ? { all: [] } : { all: [{ id: 'regenerate-local-style-ids--document/elements/paste', isActive: true }] },
             },
           },
         },
@@ -103,6 +114,7 @@ export function createFakeEditor(options: FakeOptions = {}) {
       calls: [] as Json[],
       run(command: string, args: Json) {
         this.calls.push({ command, args });
+        if (command === 'document/elements/paste') return paste(args);
         if (command !== 'document/elements/import') throw new Error('unexpected command');
         const mode = options.importMode ?? 'normal';
         if (mode === 'throw') throw new Error('boom');
@@ -124,9 +136,41 @@ export function createFakeEditor(options: FakeOptions = {}) {
     },
   };
 
+  /** Forma de `paste.js` 4.4.2: rawdata → envelope; siteurl diferente → AJAX; create clone em `at`. */
+  async function paste(args: Json): Promise<any> {
+    const mode = options.pasteMode ?? 'normal';
+    if (mode === 'throw') throw new Error('boom');
+    let data: Json;
+    try {
+      data = JSON.parse(args.data) || {};
+    } catch {
+      data = {};
+    }
+    if (!data?.elements?.length || data.type !== 'elementor') return false;
+    let elements = data.elements;
+    if (data.siteurl !== rest) {
+      ajaxCalls.push({ action: 'import_from_json', count: elements.length });
+      if (mode === 'ajax-fail') return false;
+      elements = JSON.parse(JSON.stringify(elements));
+    }
+    if (mode === 'noop') return [];
+    const target = args.container;
+    let at = args.at;
+    const result: any[] = [];
+    for (const element of elements) {
+      const model = new FakeModel(cloneTree(element));
+      if (mode !== 'keep-style-ids') regenerate(model);
+      target.model.children.splice(at++, 0, model);
+      result.push([containerFor(model, target)]);
+    }
+    if (mode === 'navigate') current = { id: postId + 1, container: { id: 'document', model: new FakeModel({ id: 'document', elements: [] }) } };
+    return result.length === 1 ? result[0] : result;
+  }
+
   return {
     win,
     doc,
+    ajaxCalls,
     select(id: string | null) {
       selection.length = 0;
       if (id) selection.push(id === 'document' ? docContainer : containers.get(id));

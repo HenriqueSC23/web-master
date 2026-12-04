@@ -10,23 +10,30 @@ import {
   withFreshLocalStyleIds,
   type AtomicElement,
 } from './atomic-subset';
+import { contentDigest, labRestOrigin } from './clipboard';
 import {
   captureSelectionInPage,
   insertTreeInPage,
   inspectTargetInPage,
+  pasteEnvelopeInPage,
+  snapshotDocumentInPage,
   type CaptureOutput,
+  type SnapshotOutput,
   type InsertOutput,
   type InspectOutput,
+  type PasteOutput,
 } from './page-functions';
 import {
+  baselineSchema,
   isWithinNativeLimits,
   nativeRequestSchema,
   type FixtureId,
   type NativeFailure,
   type NativeReply,
   type NativeRequest,
+  type Baseline,
 } from './protocol';
-import { checkNativeSender, type NativeSender } from './sender';
+import { checkNativeSender, isClipboardPost, type NativeSender } from './sender';
 
 export interface InjectionResultLike {
   frameId?: number;
@@ -150,7 +157,7 @@ export function createNativeService(deps: NativeServiceDeps) {
     return { ok: true, type: 'inspect', target, selection };
   }
 
-  async function capture(tabId: number, documentId: string, postId: number): Promise<NativeReply> {
+  async function capture(tabId: number, documentId: string, postId: number, origin: string): Promise<NativeReply> {
     const run = await runInMain<CaptureOutput>(tabId, documentId, captureSelectionInPage, {
       postId,
       maxElements: MAX_ELEMENTS,
@@ -164,10 +171,13 @@ export function createNativeService(deps: NativeServiceDeps) {
       return fail(['location', 'capability', 'document', 'selection', 'too-large', 'unsupported'].includes(out.code) ? out.code : 'exception');
     }
     if (out.documentId !== postId) return fail('document');
+    // URL REST relatada pela página: só aceita uma forma instalada exata com a MESMA origem do remetente.
+    if (labRestOrigin(out.rest) !== origin) return fail('capability', 'siteurl');
     // A sanitização roda AQUI, fora do realm da página.
     const sanitized = sanitizeAtomicTree(parseBoundedJson(out.treeJson));
     if (!sanitized.ok) return fail('unsupported', `${sanitized.code} ${sanitized.path}`.slice(0, 200));
-    return { ok: true, type: 'capture', tree: sanitized.tree, elementCount: sanitized.elementCount, types: sanitized.types, omitted: sanitized.omitted };
+    const digest = await contentDigest(sanitized.tree);
+    return { ok: true, type: 'capture', tree: sanitized.tree, siteurl: out.rest as string, digest, elementCount: sanitized.elementCount, types: sanitized.types, omitted: sanitized.omitted };
   }
 
   function verifyInsert(out: Extract<InsertOutput, { ok: true }>, tree: AtomicElement, sent: AtomicElement, postId: number): NativeReply {
@@ -196,31 +206,116 @@ export function createNativeService(deps: NativeServiceDeps) {
     return { ok: true, type: 'insert', rootId, index, elementIds: newIds, styleIds: newStyles, replayed: false };
   }
 
-  async function insert(
-    tabId: number,
-    documentId: string,
-    postId: number,
-    request: NativeRequest & { action: { type: 'insert' } },
-    state: DocState,
-  ): Promise<NativeReply> {
+  function snapshotShape(out: SnapshotOutput | undefined, postId: number): (SnapshotOutput & { ok: true }) | NativeReply {
+    if (!out || typeof out !== 'object') return fail('injection');
+    if (!out.ok) return fail(['location', 'capability', 'document', 'too-large'].includes(out.code) ? out.code : 'exception');
+    if (out.documentId !== postId) return fail('document');
+    const parsed = baselineSchema.safeParse({ nodes: out.nodes, styles: out.styles });
+    if (!parsed.success) return fail('too-large', 'snapshot');
+    if (out.freshJson !== null && typeof out.freshJson !== 'string') return fail('injection');
+    return out;
+  }
+
+  /** Linha de base só de leitura, devolvida ao content script (que a guarda; o worker pode hibernar). */
+  async function baseline(tabId: number, documentId: string, postId: number): Promise<NativeReply> {
+    const run = await runInMain<SnapshotOutput>(tabId, documentId, snapshotDocumentInPage, { postId, maxIds: MAX_IDS });
+    if (run.status !== 'ok') return fail(run.status === 'timeout' ? 'timeout' : 'injection');
+    const out = snapshotShape(run.value, postId);
+    if ('ok' in out && out.ok === false) return out;
+    const snap = out as SnapshotOutput & { ok: true };
+    const ids = snap.nodes.filter(n => n.id !== 'document').length;
+    return { ok: true, type: 'baseline', baseline: { nodes: snap.nodes, styles: snap.styles }, elementCount: ids };
+  }
+
+  /**
+   * Conferência só de leitura da colagem feita no diálogo nativo. Exige: nada removido; exatamente
+   * uma raiz nova, sob um pai que já existia, inserida sem reordenar irmãos; nenhuma outra lista de
+   * filhos alterada; subárvore dentro do subconjunto com os mesmos IDs novos; estilos novos e
+   * únicos no documento. Conteúdo: impressão normalizada, comparada pelo usuário com a da cópia.
+   */
+  async function verify(tabId: number, documentId: string, postId: number, base: Baseline): Promise<NativeReply> {
+    const before = new Map(base.nodes.map(n => [n.id, n] as const));
+    if (before.size !== base.nodes.length || !before.has('document')) return fail('rejected');
+    const run = await runInMain<SnapshotOutput>(tabId, documentId, snapshotDocumentInPage, { postId, maxIds: MAX_IDS, knownIds: [...before.keys()] });
+    if (run.status !== 'ok') return fail(run.status === 'timeout' ? 'timeout' : 'injection');
+    const out = snapshotShape(run.value, postId);
+    if ('ok' in out && out.ok === false) return out;
+    const snap = out as SnapshotOutput & { ok: true };
+    const after = new Map(snap.nodes.map(n => [n.id, n] as const));
+    if (after.size !== snap.nodes.length) return fail('diverged', 'duplicate-element-id');
+    for (const id of before.keys()) if (!after.has(id)) return fail('diverged', 'removed');
+    const fresh = snap.nodes.filter(n => !before.has(n.id));
+    if (fresh.length === 0) return fail('not-pasted');
+    const roots = fresh.filter(n => before.has(n.parent));
+    if (roots.length !== 1) return fail('diverged', `roots ${roots.length}`);
+    const root = roots[0]!;
+    const parentBefore = before.get(root.parent)!.children;
+    const parentAfter = after.get(root.parent)!.children;
+    const index = parentAfter.indexOf(root.id);
+    const withoutRoot = parentAfter.filter(id => id !== root.id);
+    if (withoutRoot.length !== parentBefore.length || !withoutRoot.every((id, i) => parentBefore[i] === id)) return fail('diverged', 'siblings');
+    for (const [id, node] of before) {
+      if (id === root.parent) continue;
+      const now = after.get(id)!;
+      if (now.parent !== node.parent || now.children.length !== node.children.length || !now.children.every((c, i) => node.children[i] === c)) return fail('diverged', 'other-changes');
+    }
+    const inserted = sanitizeAtomicTree(parseBoundedJson(snap.freshJson));
+    if (!inserted.ok) return fail('unsupported', `${inserted.code} ${inserted.path}`.slice(0, 200));
+    const treeIds = elementIds(inserted.tree);
+    const freshIds = new Set(fresh.map(n => n.id));
+    if (inserted.tree.id !== root.id || treeIds.length !== freshIds.size || !treeIds.every(id => freshIds.has(id))) return fail('diverged', 'tree-ids');
+    const baseStyles = new Set(base.styles);
+    const newStyles = styleIds(inserted.tree);
+    if (newStyles.some(id => baseStyles.has(id))) return fail('diverged', 'style-id-reused');
+    if (new Set(snap.styles).size !== snap.styles.length) return fail('diverged', 'style-id-collision');
+    return {
+      ok: true,
+      type: 'verify',
+      rootId: root.id,
+      parent: root.parent,
+      index,
+      elementCount: inserted.elementCount,
+      types: inserted.types,
+      styleCount: newStyles.length,
+      digest: await contentDigest(inserted.tree),
+      omitted: inserted.omitted,
+    };
+  }
+
+  type WriteRequest = NativeRequest & { action: { type: 'insert' } | { type: 'paste' } };
+
+  /**
+   * Escrita única por operação (`insert` por import ou `paste` nativo). Mesmo ledger, pendência e
+   * incerteza: repetição devolve o resultado lembrado; pendente recusa; incerto bloqueia o documento.
+   */
+  async function write(tabId: number, documentId: string, postId: number, origin: string, request: WriteRequest, state: DocState): Promise<NativeReply> {
     const fingerprint = JSON.stringify({ postId, action: request.action });
     const remembered = state.done.get(request.requestId);
     if (remembered) {
       if (remembered.fingerprint !== fingerprint) return fail('rejected');
       const previous = remembered.reply;
-      return previous.ok && previous.type === 'insert' ? { ...previous, replayed: true } : previous;
+      return previous.ok && (previous.type === 'insert' || previous.type === 'paste') ? { ...previous, replayed: true } : previous;
     }
     if (state.pending !== null) return fail('busy');
     if (state.uncertain) return fail('uncertain');
 
     let tree: AtomicElement;
-    const source = request.action.source;
-    if (source.kind === 'fixture') {
-      const fixture = fixtures.get(source.fixtureId);
+    let siteurl: string | null = null;
+    const action = request.action;
+    if (action.type === 'paste') {
+      // A colagem só escreve nas páginas do módulo de clipboard; a `siteurl` é de uma lista fechada.
+      if (!isClipboardPost(origin, postId)) return fail('protected-post');
+      if (labRestOrigin(action.envelope.siteurl) === null) return fail('unsupported', 'siteurl');
+      siteurl = action.envelope.siteurl;
+      const sanitized = sanitizeAtomicTree(action.envelope.tree);
+      if (!sanitized.ok) return fail('unsupported', `${sanitized.code} ${sanitized.path}`.slice(0, 200));
+      tree = sanitized.tree;
+    } else if (action.source.kind === 'fixture') {
+      const fixture = fixtures.get(action.source.fixtureId);
       if (!fixture) return fail('unsupported', 'fixture');
       tree = fixture;
     } else {
-      const sanitized = sanitizeAtomicTree(source.tree);
+      const sanitized = sanitizeAtomicTree(action.source.tree);
       if (!sanitized.ok) return fail('unsupported', `${sanitized.code} ${sanitized.path}`.slice(0, 200));
       tree = sanitized.tree;
     }
@@ -229,12 +324,14 @@ export function createNativeService(deps: NativeServiceDeps) {
     state.pending = request.requestId;
     let reply: NativeReply;
     try {
-      const run = await runInMain<InsertOutput>(tabId, documentId, insertTreeInPage, {
-        postId,
-        target: request.action.target,
-        treeJson: JSON.stringify(sent),
-        maxIds: MAX_IDS,
-      });
+      const run = siteurl === null
+        ? await runInMain<InsertOutput>(tabId, documentId, insertTreeInPage, { postId, target: action.target, treeJson: JSON.stringify(sent), maxIds: MAX_IDS })
+        : await runInMain<PasteOutput>(tabId, documentId, pasteEnvelopeInPage, {
+          postId,
+          target: action.target,
+          envelopeJson: JSON.stringify({ type: 'elementor', siteurl, elements: [sent] }),
+          maxIds: MAX_IDS,
+        });
       if (run.status === 'timeout') {
         // Resultado desconhecido: não reenviar; conferir o editor e recarregar o documento.
         state.uncertain = true;
@@ -243,17 +340,30 @@ export function createNativeService(deps: NativeServiceDeps) {
         state.uncertain = true;
         reply = fail('injection');
       } else {
-        const out = run.value;
+        const out = run.value as InsertOutput | PasteOutput;
         if (!out || typeof out !== 'object') {
           state.uncertain = true;
           reply = fail('injection');
         } else if (!out.ok) {
-          const afterRun = out.code === 'navigated' || out.code === 'exception-after-run' || out.code === 'no-change';
+          // `refused` (o comando nativo devolveu false sem mudança visível) também fica incerto:
+          // a observação vem da página e não libera o documento.
+          const afterRun = ['navigated', 'exception-after-run', 'no-change', 'refused'].includes(out.code);
           if (afterRun) state.uncertain = true;
           const known: NativeFailure[] = ['location', 'capability', 'style-hook', 'document', 'target', 'navigated', 'no-change'];
-          reply = fail(known.includes(out.code as NativeFailure) ? (out.code as NativeFailure) : afterRun ? 'uncertain' : 'exception');
+          const code = out.code === 'refused' ? 'no-change' : out.code;
+          reply = fail(known.includes(code as NativeFailure) ? (code as NativeFailure) : afterRun ? 'uncertain' : 'exception', out.code === 'refused' ? 'paste-refused' : undefined);
         } else {
-          reply = verifyInsert(out, tree, sent, postId);
+          const verified = verifyInsert(out, tree, sent, postId);
+          if (!verified.ok || siteurl === null) reply = verified;
+          else {
+            const pageRest = (out as Extract<PasteOutput, { ok: true }>).pageRest;
+            // A URL REST do destino precisa ser do mesmo laboratório do remetente.
+            if (labRestOrigin(pageRest) !== origin) reply = fail('readback', 'page-rest');
+            else {
+              const { type: _type, ...rest } = verified as Extract<NativeReply, { type: 'insert' }>;
+              reply = { ...rest, type: 'paste', crossSite: siteurl !== pageRest };
+            }
+          }
           // Algo mudou no documento, mas não o esperado: não declarar sucesso nem tentar de novo.
           if (!reply.ok) state.uncertain = true;
         }
@@ -277,15 +387,24 @@ export function createNativeService(deps: NativeServiceDeps) {
       if (request.postId !== who.postId) return fail('rejected');
       const state = stateFor(`${who.tabId}:${who.documentId}`);
       if (!state) return fail('busy');
-      if (request.action.type !== 'insert' && state.pending !== null) return fail('busy');
-      if (request.action.type !== 'insert' && state.uncertain) return fail('uncertain');
+      const writes = request.action.type === 'insert' || request.action.type === 'paste';
+      if (!writes && state.pending !== null) return fail('busy');
+      if (!writes && state.uncertain) return fail('uncertain');
       switch (request.action.type) {
         case 'inspect':
           return inspect(who.tabId, who.documentId, who.postId, state);
         case 'capture':
-          return capture(who.tabId, who.documentId, who.postId);
+          return capture(who.tabId, who.documentId, who.postId, who.origin);
+        case 'baseline':
+        case 'verify':
+          // Conferência da colagem nativa só nas páginas do módulo de clipboard (A9/B59).
+          if (!isClipboardPost(who.origin, who.postId)) return fail('protected-post');
+          return request.action.type === 'baseline'
+            ? baseline(who.tabId, who.documentId, who.postId)
+            : verify(who.tabId, who.documentId, who.postId, request.action.baseline);
         case 'insert':
-          return insert(who.tabId, who.documentId, who.postId, request as NativeRequest & { action: { type: 'insert' } }, state);
+        case 'paste':
+          return write(who.tabId, who.documentId, who.postId, who.origin, request as WriteRequest, state);
       }
     },
     /** Somente testes/diagnóstico interno. */

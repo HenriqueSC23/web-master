@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { asSerialized, createFakeEditor } from '../test/fake-editor';
 import f01 from './fixtures/f01.json';
-import { captureSelectionInPage, insertTreeInPage, inspectTargetInPage } from './page-functions';
+import { captureSelectionInPage, insertTreeInPage, inspectTargetInPage, pasteEnvelopeInPage } from './page-functions';
 
 // Funções MAIN executadas a partir do texto serializado (como `executeScript({func})`), contra um
 // editor falso. Prova autocontenção e falha fechada; não prova o Elementor real.
@@ -22,6 +22,7 @@ describe('autocontenção', () => {
     ['inspect', inspectTargetInPage],
     ['insert', insertTreeInPage],
     ['capture', captureSelectionInPage],
+    ['paste', pasteEnvelopeInPage],
   ])('%s não referencia identificadores do módulo nem executa texto', (_name, fn) => {
     const text = fn.toString();
     expect(() => asSerialized(fn)).not.toThrow();
@@ -34,6 +35,20 @@ describe('autocontenção', () => {
     const text = insertTreeInPage.toString();
     expect(text.match(/\$e\.run\(/g)).toHaveLength(1);
     expect(text).toMatch(/\$e\.run\(\s*["']document\/elements\/import["']/);
+    const pasteText = pasteEnvelopeInPage.toString();
+    expect(pasteText.match(/\$e\.run\(/g)).toHaveLength(1);
+    expect(pasteText).toMatch(/\$e\.run\(\s*["']document\/elements\/paste["']/);
+    // Não lê nem escreve clipboard, nonce, cookie ou ajax por conta própria.
+    for (const forbidden of ['clipboard', 'nonce', 'cookie', 'ajax', 'execCommand', 'localStorage']) expect(pasteText).not.toContain(forbidden);
+  });
+
+  it('paste serializado: envelope recusado pelo comando sem mudança vira refused; destino ausente não executa', async () => {
+    const paste = asSerialized(pasteEnvelopeInPage);
+    const fake = createFakeEditor({ postId: 59, href: 'http://127.0.0.1:8087/wp-admin/post.php?post=59&action=elementor' });
+    install(fake);
+    expect(await paste({ postId: 59, target: { kind: 'document' }, envelopeJson: '{"type":"page"}', maxIds: 256 })).toEqual({ ok: false, code: 'refused' });
+    expect(await paste({ postId: 59, target: { kind: 'container', id: 'nope' }, envelopeJson: '{}', maxIds: 256 })).toEqual({ ok: false, code: 'target' });
+    expect(await paste({ postId: 58, target: { kind: 'document' }, envelopeJson: '{}', maxIds: 256 })).toEqual({ ok: false, code: 'location' });
   });
 });
 
