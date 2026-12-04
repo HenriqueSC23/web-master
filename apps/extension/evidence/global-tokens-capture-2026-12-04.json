@@ -1,0 +1,267 @@
+{
+  "unit": "F1 globals — read-only real capture via captureGlobalSelectionInPage",
+  "date": "2026-12-04",
+  "base": "1cd8474",
+  "harness": "apps/extension/scripts/global-tokens-capture.mjs",
+  "function": "apps/extension/src/globals/capture-page.ts",
+  "functionSourceSha256": "4c2189698884550d83e6b9e951a3dd8abee6548d83e705696e7c3435312025e9",
+  "serialization": "Node 24.11.1 type-stripped Function.prototype.toString, evaluated standalone in the top frame (no module closures); not the WXT/esbuild bundle",
+  "browser": "Chrome/158.0.8127.108 headless, isolated temporary profile, loopback CDP, no extension, no personal profile/clipboard",
+  "selection": "real mouse click on the root item of the native Elementor Navigator (Structure)",
+  "writes": "none by the harness: no save/publish/import/cache clear/REST write; only the two fixed GETs inside the function",
+  "sites": {
+    "A66": {
+      "post": 66,
+      "selectedRoot": "779ee20",
+      "documentId": 66,
+      "sourceId": "779ee20",
+      "stateBefore": {
+        "doc": 66,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "779ee20"
+        ]
+      },
+      "stateAfter": {
+        "doc": 66,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "779ee20"
+        ]
+      },
+      "sourceWatermark": 3,
+      "checks": {
+        "ok": true,
+        "documentId": true,
+        "sourceId": true,
+        "watermarkInteger": true,
+        "topKeys": true,
+        "treeRoot": true,
+        "fourElements": true,
+        "singleClassClosure": true,
+        "classReferencedByTree": true,
+        "singleVariableClosure": true,
+        "classRefsVariable": true,
+        "variableValue": true,
+        "envelope": true,
+        "noSessionMaterial": true,
+        "afterClean": true
+      },
+      "summary": {
+        "elements": 4,
+        "elementIds": [
+          "779ee20",
+          "0263ce5",
+          "81f65ec",
+          "5058043"
+        ],
+        "classRefs": [
+          "g-7882e1d"
+        ],
+        "variableRefs": [
+          "e-gv-7c25e70"
+        ],
+        "classLabel": "wmf1-g0412-card",
+        "variable": {
+          "label": "wmf1-g0412-color",
+          "value": "#1F6F5C"
+        },
+        "bundleBytes": 3303,
+        "bundleSha256": "37f3232128fb30c43ed4b4c3dd2161d4b23866a7f37a4b985c476f1afe62776a"
+      }
+    },
+    "B135": {
+      "post": 135,
+      "selectedRoot": "60632476",
+      "documentId": 135,
+      "sourceId": "60632476",
+      "stateBefore": {
+        "doc": 135,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "60632476"
+        ]
+      },
+      "stateAfter": {
+        "doc": 135,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "60632476"
+        ]
+      },
+      "sourceWatermark": 10,
+      "checks": {
+        "ok": true,
+        "documentId": true,
+        "sourceId": true,
+        "watermarkInteger": true,
+        "topKeys": true,
+        "treeRoot": true,
+        "fourElements": true,
+        "singleClassClosure": true,
+        "classReferencedByTree": true,
+        "singleVariableClosure": true,
+        "classRefsVariable": true,
+        "variableValue": true,
+        "envelope": true,
+        "noSessionMaterial": true,
+        "afterClean": true
+      },
+      "summary": {
+        "elements": 4,
+        "elementIds": [
+          "60632476",
+          "462dd376",
+          "615b3c35",
+          "203524a2"
+        ],
+        "classRefs": [
+          "g-62dbf9b"
+        ],
+        "variableRefs": [
+          "e-gv-409c867"
+        ],
+        "classLabel": "DUP_wmf1-g0412-card7",
+        "variable": {
+          "label": "DUP_wmf1-g0412-color7",
+          "value": "#1F6F5C"
+        },
+        "bundleBytes": 3341,
+        "bundleSha256": "7b7b8a2f90ee49983e30198117880fb72a7ea44563e82b246e9ddba56e9438c6"
+      }
+    }
+  },
+  "parseGlobalBundle": {
+    "run": "vitest optional test in src/globals/capture-page.test.ts with WM_GLOBAL_CAPTURE_FILES (private artifacts, not committed)",
+    "A66": {
+      "ok": true,
+      "counts": {
+        "elements": 4,
+        "globalClasses": 1,
+        "variables": 1,
+        "globalClassReferences": 1,
+        "variableReferences": 1
+      },
+      "normalized": {
+        "tree": [
+          {
+            "code": "empty-background-unset",
+            "element": 0,
+            "style": 0,
+            "variant": 0
+          }
+        ],
+        "snapshot": []
+      },
+      "omitted": [],
+      "unreportedDefaultCanonicalization": 20,
+      "globalsIdentical": true
+    },
+    "B135": {
+      "ok": true,
+      "counts": {
+        "elements": 4,
+        "globalClasses": 1,
+        "variables": 1,
+        "globalClassReferences": 1,
+        "variableReferences": 1
+      },
+      "normalized": {
+        "tree": [],
+        "snapshot": []
+      },
+      "omitted": [],
+      "unreportedDefaultCanonicalization": 16,
+      "globalsIdentical": true
+    },
+    "canonicalizationNote": "unchanged sanitizer drops default-only isInner:false/isLocked:false/interactions:[]/editor_settings:[] and adds custom_css:null to variants lacking it; non-default values are refused. Not listed in omitted/normalized; reported for coordination, bundle.ts not changed."
+  },
+  "keyedSnapshots": {
+    "script": "integration .local/claude-globals/keyed-snapshot.py (read-only SQL hashes incl. postmeta/options)",
+    "attempt1": {
+      "before": "capture-before-1796418475803",
+      "after": "capture-after-1796418475803",
+      "outcome": "harness failed at preview-click selection (ROOT_NOT_SELECTED) before calling the function",
+      "changes": [
+        {
+          "site": "a",
+          "option": "_elementor_free_to_pro_upsell"
+        },
+        {
+          "site": "a",
+          "option": "_elementor_v4_promotions"
+        },
+        {
+          "site": "a",
+          "option": "elementor_atomic_cache_validity__global"
+        },
+        {
+          "site": "a",
+          "option": "elementor_atomic_cache_validity__local"
+        },
+        {
+          "site": "a",
+          "option": "elementor_conversion_banner_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_pointer_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_pro_setup_panel_promotion_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_side_menu_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_sticky_panel_promotion_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_theme_builder_promotion_assets_data"
+        }
+      ]
+    },
+    "passingRun": {
+      "before": "capture-before-1796418536515",
+      "after": "capture-after-1796418536515",
+      "changes": [
+        {
+          "site": "b",
+          "option": "_elementor_free_to_pro_upsell"
+        },
+        {
+          "site": "b",
+          "option": "_elementor_v4_promotions"
+        },
+        {
+          "site": "b",
+          "option": "elementor_atomic_cache_validity__global"
+        },
+        {
+          "site": "b",
+          "option": "elementor_atomic_cache_validity__local"
+        },
+        {
+          "site": "b",
+          "option": "elementor_pro_setup_panel_promotion_assets_data"
+        },
+        {
+          "site": "b",
+          "option": "_elementor_assets_data"
+        }
+      ]
+    },
+    "postMetaChanges": 0,
+    "interpretation": "only Elementor own options refreshed on editor load (promotion/assets data, atomic_cache_validity); no post, postmeta, kit or global class/variable post changed"
+  },
+  "privateArtifacts": "apps/extension/test-results/globals/capture-1796418536515/{A66,B135}.private.json + results.json (ignored)",
+  "passed": true
+}

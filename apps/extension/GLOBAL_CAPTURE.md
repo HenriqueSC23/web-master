@@ -29,3 +29,22 @@ Uma página pode forjar objetos globais, métodos e respostas. A presença de ca
 ## Verificação desta unidade
 
 `src/globals/capture-page.test.ts` executa a função serializada, sem acesso a closures do módulo, usando um editor falso. Cobre limites, isolamento, filtragem, ordem, referências ausentes, contexto alterado, timeout e GETs permitidos. A coordenação deve executar a prova real nas páginas próprias antes de qualquer conexão ao fluxo da extensão.
+
+## Prova real somente leitura — 2026-12-04
+
+Harness: `scripts/global-tokens-capture.mjs` (base `1cd8474`). Chrome 158 headless isolado por `cdp-lab.mjs`, perfil temporário, CDP em loopback, sem extensão, perfil pessoal ou clipboard. Login nativo com os secrets locais; nenhuma senha, cookie, nonce, `ElementorConfig` ou `wpApiSettings` é lido ou registrado. A função é serializada pelo `toString` do Node 24 (tipos removidos) e avaliada isolada no frame top, sem closures do módulo — equivalente à forma de `executeScript`, mas não é o artefato do build WXT/esbuild.
+
+Por site: abrir a página própria, confirmar `editor.isChanged` booleano `false`, selecionar o root por clique real no Navigator (Structure) nativo, chamar a função e reconferir estado limpo e seleção única. Não houve salvar, publicar, importar, limpar cache nem chamada de escrita; as únicas leituras REST foram os dois GETs fixos da função. A primeira tentativa de seleção por clique no preview não selecionou o root (`ROOT_NOT_SELECTED`) e terminou antes da função; o Navigator passou.
+
+| Página | root/sourceId | Elementos | Classe | Variável (valor) | watermark |
+| --- | --- | --- | --- | --- | --- |
+| A66 (8086) | `779ee20` | 4 | `g-7882e1d` | `e-gv-7c25e70` (`#1F6F5C`) | 3 |
+| B135 (8087) | `60632476` | 4 | `g-62dbf9b` | `e-gv-409c867` (`#1F6F5C`) | 10 |
+
+Closure exata: uma classe referenciada pela árvore, uma variável referenciada pela classe, nenhuma variável não usada de B (que tem nove) no bundle. Envelope `watermark: 0, version: 1`; nós sem `version`.
+
+`parseGlobalBundle` aceitou os dois artefatos reais pelo teste opcional `WM_GLOBAL_CAPTURE_FILES` em `capture-page.test.ts`, com contagens 4/1/1/1, `omitted: []` e globals idênticos ao capturado. A66 trouxe `background: {$$type:'background', value:{color:null}}` no estilo local do root, removido com diagnóstico explícito `empty-background-unset`. **Achado para coordenação:** a reconstrução pelo sanitizador inalterado também descarta `isInner:false`, `isLocked:false`, `interactions:[]` e `editor_settings:[]` e acrescenta `custom_css:null` aos variants sem a chave (20 diferenças em A66, 16 em B135), sem listá-las em `omitted`/`normalized`. Valores não padrão desses campos são recusados, então nenhum conteúdo visual é perdido; o teste fixa esse conjunto fechado. `bundle.ts` não foi alterado.
+
+Snapshots por chave antes/depois (`keyed-snapshot.py` da integração, nomes novos): nenhuma mudança em posts, postmeta, kit ou CPTs de globals. Mudaram somente opções do próprio Elementor ao abrir o editor — promoções/assets e `elementor_atomic_cache_validity__global/__local` (A na tentativa 1; B na rodada aprovada). Resumo sanitizado em [evidence/global-tokens-capture-2026-12-04.json](evidence/global-tokens-capture-2026-12-04.json); JSONs com o bundle ficam privados em `test-results/globals/capture-1796418536515/`, ignorados.
+
+Limites: só Chrome e os dois labs locais (ProElements, não Elementor Pro oficial; versão instalada não reconferida nesta rodada), sem Edge; não é a extensão nem o worker validando; não houve inserção do bundle, nem prova de transação entre os dois GETs. Os perfis temporários não foram apagados (política automática) e permanecem ignorados.
