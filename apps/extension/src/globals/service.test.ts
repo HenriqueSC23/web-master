@@ -6,6 +6,11 @@ import { captureGlobalSelectionInPage } from './capture-page';
 import { globalsImportStepInPage } from './import-page';
 import { GLOBALS_CHANNEL, globalsReplySchema, globalsToWire } from './protocol';
 import { createGlobalsService, elementorUniqueLabel } from './service';
+import { createFakeIdb } from '../test/fake-idb';
+import { createIdbImportJournal, JOURNAL_DB_NAME, JOURNAL_TARGET } from './journal';
+
+/** IndexedDB FALSO do ambiente atual; cada `service()` é uma nova instância do worker sobre ele. */
+let idb = createFakeIdb();
 
 /**
  * Testes de UNIDADE com editor e backend Elementor FALSOS. O backend emula de forma simplificada o
@@ -162,6 +167,7 @@ function editorFor(postId: number, origin: string, backend: ReturnType<typeof cr
 }
 
 function setup(options: { sourceVariables?: boolean; targetDirty?: boolean } = {}) {
+  idb = createFakeIdb();
   seq = 0;
   const withVariables = options.sourceVariables !== false;
   const sourceClass = withVariables ? SOURCE_CLASS : { ...SOURCE_CLASS, variants: variant({ color: { $$type: 'color', value: '#123456' } }) };
@@ -204,8 +210,14 @@ const message = (action: unknown, postId: number, requestId = 'r'.repeat(32)) =>
 const importAction = (bundle: unknown, finalizeCache = true, source: unknown = { origin: 'http://127.0.0.1:8086', postId: 66 }) =>
   ({ type: 'import', source, bundle, target: { kind: 'document' }, finalizeCache });
 
-function service(exec: ExecuteInMain, timeoutMs = 2000) {
-  return createGlobalsService({ extensionId: EXT, executeInMain: exec, timeoutMs });
+function service(exec: ExecuteInMain, timeoutMs = 2000, options: { journal?: boolean; journalTimeoutMs?: number } = {}) {
+  return createGlobalsService({
+    extensionId: EXT,
+    executeInMain: exec,
+    timeoutMs,
+    ...(options.journal === false ? {} : { journal: createIdbImportJournal(idb.factory) }),
+    ...(options.journalTimeoutMs ? { journalTimeoutMs: options.journalTimeoutMs } : {}),
+  });
 }
 
 async function captured(env: ReturnType<typeof setup>, svc = service(env.exec)) {
@@ -542,5 +554,117 @@ describe('labels efetivos previstos (casos observados no laboratório)', () => {
     expect(elementorUniqueLabel('wmf1-g0412-card', ['wmf1-g0412-card'])).toBe('DUP_wmf1-g0412-card');
     expect(elementorUniqueLabel('wmf1-g0412-card', ['wmf1-g0412-card', 'DUP_wmf1-g0412-card'])).toBe('DUP_wmf1-g0412-card1');
     expect(elementorUniqueLabel('wmf1-g0412-card', ['wmf1-g0412-card', 'DUP_wmf1-g0412-card', 'DUP_wmf1-g0412-card1'])).toBe('DUP_wmf1-g0412-card2');
+  });
+});
+
+describe('journal durável (IndexedDB FALSO; não prova IDB real nem WordPress)', () => {
+  const mainSteps = (env: ReturnType<typeof setup>) => env.calls.filter(c => c.func === globalsImportStepInPage);
+  const otherTab = { ...senderB, tab: { id: 9 }, documentId: 'C9C2C3D4E5F60718293A4B5C6D7E8F90' };
+
+  it('sem journal injetado: import recusado sem nenhum passo MAIN; captura (só GET) continua', async () => {
+    const env = setup();
+    const svc = service(env.exec, 2000, { journal: false });
+    const { bundle } = await captured(env, svc);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toEqual({ ok: false, code: 'journal', detail: 'journal-unavailable' });
+    expect(mainSteps(env)).toHaveLength(0);
+    expect(writes(env.b)).toHaveLength(0);
+  });
+
+  it('incerteza pós-escrita sobrevive à recriação do worker, outra aba e recaptura', async () => {
+    const env = setup();
+    env.b.site.manageOptions = false;
+    const { svc, bundle } = await captured(env);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: false, code: 'permission' });
+    const writesBefore = writes(env.b).length;
+    env.b.site.manageOptions = true;
+    // Worker recriado: memória vazia, mesmo banco. Recaptura fresca não libera.
+    const restarted = service(env.exec);
+    const { bundle: fresh } = await captured(env, restarted);
+    expect(await restarted.handle(message(importAction(fresh), 135, 'n'.repeat(32)), otherTab)).toEqual({ ok: false, code: 'uncertain', detail: 'journal-blocked' });
+    // A memória da nova instância também fica bloqueada (nem chega ao journal de novo).
+    await captured(env, restarted);
+    expect(await restarted.handle(message(importAction(fresh), 135, 'm'.repeat(32)), senderB)).toEqual({ ok: false, code: 'uncertain' });
+    expect(writes(env.b)).toHaveLength(writesBefore);
+    expect(env.target.rootIds()).toEqual(['b135keep']);
+  });
+
+  it('intenção pending deixada por um worker interrompido bloqueia o alvo (timeout não é cancelamento)', async () => {
+    const env = setup();
+    expect(await createIdbImportJournal(idb.factory).claim(JOURNAL_TARGET, 'f'.repeat(32))).toEqual({ ok: true });
+    const { svc, bundle } = await captured(env);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toEqual({ ok: false, code: 'uncertain', detail: 'journal-blocked' });
+    expect(mainSteps(env)).toHaveLength(0);
+  });
+
+  it('operação completa: requestId anterior nunca reescreve após reinício; gesto novo + recaptura fresca segue', async () => {
+    const env = setup();
+    const { svc, bundle } = await captured(env);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: true, notes: expect.arrayContaining(['document-unsaved']) });
+    const restarted = service(env.exec);
+    const { bundle: fresh } = await captured(env, restarted);
+    const stepsBefore = mainSteps(env).length;
+    expect(await restarted.handle(message(importAction(fresh), 135), senderB)).toEqual({ ok: false, code: 'rejected', detail: 'request-used' });
+    expect(mainSteps(env)).toHaveLength(stepsBefore);
+    // O requestId usado consumiu a captura: o novo gesto exige outra recaptura.
+    const { bundle: again } = await captured(env, restarted);
+    expect(await restarted.handle(message(importAction(again), 135, 'g'.repeat(32)), senderB)).toMatchObject({ ok: true });
+    expect(writes(env.b).filter(c => c.ajax)).toHaveLength(2);
+  });
+
+  it('recusa antes da escrita (dirty) fecha como aborted: não bloqueia, mas o requestId fica usado', async () => {
+    const env = setup({ targetDirty: true });
+    const { svc, bundle } = await captured(env);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: false, code: 'dirty' });
+    env.target.doc.editor.isChanged = false;
+    const restarted = service(env.exec);
+    const { bundle: fresh } = await captured(env, restarted);
+    expect(await restarted.handle(message(importAction(fresh), 135), senderB)).toEqual({ ok: false, code: 'rejected', detail: 'request-used' });
+    const { bundle: again } = await captured(env, restarted);
+    expect(await restarted.handle(message(importAction(again), 135, 'h'.repeat(32)), senderB)).toMatchObject({ ok: true });
+  });
+
+  it.each([
+    ['abrir', (c: ReturnType<typeof createFakeIdb>['controls']) => { c.failOpen = true; }, 'journal-unavailable'],
+    ['commit do claim', (c: ReturnType<typeof createFakeIdb>['controls']) => { c.failCommits = 1; }, 'journal-unavailable'],
+  ] as const)('falha ao %s o journal: falha fechada, sem passo MAIN', async (_name, breakIt, detail) => {
+    const env = setup();
+    const { svc, bundle } = await captured(env);
+    breakIt(idb.controls);
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toEqual({ ok: false, code: 'journal', detail });
+    expect(mainSteps(env)).toHaveLength(0);
+    expect(writes(env.b)).toHaveLength(0);
+  });
+
+  it('journal travado: prazo estoura, sem passo MAIN, e o alvo fica bloqueado na memória', async () => {
+    const env = setup();
+    const svc = service(env.exec, 2000, { journalTimeoutMs: 50 });
+    const { bundle } = await captured(env, svc);
+    idb.controls.hangOpen = true;
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toEqual({ ok: false, code: 'journal', detail: 'journal-timeout' });
+    expect(mainSteps(env)).toHaveLength(0);
+    const { bundle: fresh } = await captured(env, svc);
+    expect(await svc.handle(message(importAction(fresh), 135, 'i'.repeat(32)), senderB)).toEqual({ ok: false, code: 'uncertain' });
+  });
+
+  it('settle falha depois do sucesso: devolve uncertain com manifesto e o alvo segue bloqueado após reinício', async () => {
+    const env = setup();
+    const { svc, bundle } = await captured(env);
+    // O claim comita; o commit do settle falha.
+    env.hooks.beforeStep = stepName => { if (stepName === 'import') idb.controls.failCommits = 1; };
+    const reply = await svc.handle(message(importAction(bundle), 135), senderB);
+    expect(reply).toMatchObject({ ok: false, code: 'uncertain', detail: 'journal-settle', manifest: { classes: [{ label: 'DUP_wm-card' }] } });
+    env.hooks.beforeStep = undefined;
+    const restarted = service(env.exec);
+    const { bundle: fresh } = await captured(env, restarted);
+    expect(await restarted.handle(message(importAction(fresh), 135, 'j'.repeat(32)), senderB)).toEqual({ ok: false, code: 'uncertain', detail: 'journal-blocked' });
+    const record = idb.databases.get(JOURNAL_DB_NAME)!.stores.get('targets')!.get(JOURNAL_TARGET) as Record<string, unknown>;
+    expect(record.state).toBe('pending');
+  });
+
+  it('cache-gate e captura não tocam o journal', async () => {
+    const env = setup();
+    const { svc, bundle } = await captured(env);
+    expect(await svc.handle(message(importAction(bundle, false), 135), senderB)).toEqual({ ok: false, code: 'cache-gate', detail: 'finalize-required' });
+    expect(idb.databases.get(JOURNAL_DB_NAME)).toBeUndefined();
   });
 });

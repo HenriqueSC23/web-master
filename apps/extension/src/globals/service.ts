@@ -5,6 +5,7 @@ import type { ExecuteInMain } from '../native/service';
 import { PROTECTED_POST_IDS, type NativeSender } from '../native/sender';
 import { parseGlobalBundle, type GlobalAtomicElement, type GlobalsBundle } from './bundle';
 import { captureGlobalSelectionInPage, type CaptureGlobalsOutput } from './capture-page';
+import { JOURNAL_TARGET, type ImportJournal } from './journal';
 import { globalsImportStepInPage, type GlobalsPageInput, type GlobalsPageOutput, type GlobalsPageState } from './import-page';
 import {
   GLOBAL_IMPORT_TARGET,
@@ -43,7 +44,16 @@ export interface GlobalsServiceDeps {
   timeoutMs?: number;
   /** Somente testes; produção usa crypto.getRandomValues. */
   randomHex?: (length: number) => string;
+  /**
+   * Journal durável (IndexedDB da extensão). AUSENTE = import recusado (`journal`) antes de qualquer
+   * passo MAIN; a captura (só GET) não depende dele.
+   */
+  journal?: ImportJournal;
+  /** Prazo de cada operação do journal; estourar é tratado como indisponível (falha fechada). */
+  journalTimeoutMs?: number;
 }
+
+export const DEFAULT_JOURNAL_TIMEOUT_MS = 5_000;
 
 export const DEFAULT_GLOBALS_TIMEOUT_MS = 30_000;
 /** Preexistentes aceitos neste piloto (o readback precisa caber no orçamento da resposta MAIN). */
@@ -673,10 +683,22 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
   }
 
   /**
-   * Trava, ledger de requestId e `uncertain` são por ALVO (origem+postId), compartilhados por todas as
-   * abas/recargas do mesmo B135 enquanto ESTE worker vive. Hibernação/reinício perde tudo: não há
-   * persistência; wiring fica bloqueado até existir guarda durável.
+   * Trava, ledger de requestId e `uncertain` em memória são por ALVO (origem+postId). A guarda que
+   * sobrevive a hibernação/recriação do worker é o journal durável: claim `pending` antes do primeiro
+   * passo MAIN; `pending`/`uncertain` bloqueiam o alvo em qualquer instância, aba ou recaptura.
    */
+  const journalCall = async <T>(call: () => Promise<T>): Promise<T | 'timeout'> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        call().catch(() => 'timeout' as const),
+        new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), deps.journalTimeoutMs ?? DEFAULT_JOURNAL_TIMEOUT_MS); }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   async function importBundle(tabId: number, documentId: string, postId: number, request: GlobalsRequest, state: DocState): Promise<GlobalsReply> {
     const action = request.action as ImportAction;
     const remembered = state.done.get(request.requestId);
@@ -692,6 +714,9 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
     // de qualquer escrita (e sem consumir a captura).
     const gate = parseGlobalBundle(action.bundle);
     if (gate.ok && gate.counts.variables > 0 && !action.finalizeCache) return fail('cache-gate', 'finalize-required');
+    // Sem journal durável não há import (o padrão ausente nunca permite escrita).
+    const journal = deps.journal;
+    if (!journal) return fail('journal', 'journal-unavailable');
     state.pending = request.requestId;
     let fingerprint: string;
     let reply: GlobalsReply;
@@ -708,14 +733,38 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
       // Só bundles capturados por este serviço, na origem declarada. Hibernação apaga o ledger.
       if (!source || source.origin !== action.source.origin || source.postId !== action.source.postId) return fail('source');
       captures.delete(digest);
+
+      // Intenção DURÁVEL antes do primeiro passo MAIN. O operationId é hash de alvo+requestId: um
+      // requestId já reivindicado (mesmo após hibernação) nunca dispara nova escrita.
+      const operationId = await sha(canonical({ target: JOURNAL_TARGET, requestId: request.requestId }));
+      const claim = await journalCall(() => journal.claim(JOURNAL_TARGET, operationId));
+      if (claim === 'timeout' || !claim.ok) {
+        const reason = claim === 'timeout' ? 'timeout' : claim.reason;
+        // Bloqueio durável (ou claim que pode ter comitado depois do prazo): bloquear também a memória.
+        if (reason === 'blocked' || reason === 'timeout') state.uncertain = true;
+        if (reason === 'blocked') return fail('uncertain', 'journal-blocked');
+        if (reason === 'request-used') return fail('rejected', 'request-used');
+        return fail('journal', `journal-${reason}`);
+      }
+      let outcome: { reply: GlobalsReply; uncertain: boolean };
       try {
-        const outcome = await runImport(tabId, documentId, postId, action, parsed.bundle);
-        reply = outcome.reply;
-        if (outcome.uncertain) state.uncertain = true;
+        outcome = await runImport(tabId, documentId, postId, action, parsed.bundle);
       } catch {
-        // Erro interno inesperado depois de possivelmente iniciar escrita: nunca liberar o documento.
+        // Erro interno inesperado depois de possivelmente iniciar escrita: nunca liberar o alvo.
+        outcome = { reply: fail('uncertain', 'internal'), uncertain: true };
+      }
+      reply = outcome.reply;
+      // `aborted` só quando a recusa veio antes de qualquer escrita; sucesso só se confirmado.
+      const final = outcome.uncertain ? 'uncertain' : reply.ok ? 'complete' : 'aborted';
+      const settled = await journalCall(() => journal.settle(JOURNAL_TARGET, operationId, final));
+      if (outcome.uncertain) state.uncertain = true;
+      if (settled !== true) {
+        // O journal segue `pending` (bloqueante). Nunca relatar sucesso nem liberar o alvo.
         state.uncertain = true;
-        reply = fail('uncertain', 'internal');
+        if (final !== 'uncertain') {
+          const manifest = reply.ok && reply.type === 'import' ? reply.manifest : undefined;
+          reply = fail('uncertain', 'journal-settle', manifest);
+        }
       }
     } finally {
       state.pending = null;

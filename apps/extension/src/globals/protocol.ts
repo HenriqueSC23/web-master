@@ -99,6 +99,7 @@ export const GLOBALS_FAILURES = [
   'permission',
   'cache-finalize',
   'cache-gate',
+  'journal',
   'import',
   'exception',
 ] as const;
