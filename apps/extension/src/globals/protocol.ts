@@ -4,9 +4,9 @@ import { PROTOCOL_VERSION } from '../runtime-constants';
 import { requestIdSchema } from '../protocol';
 
 /**
- * Canal privilegiado de globals (F1): content script ISOLADO → service worker. DESLIGADO nesta
- * unidade: nenhum entrypoint/painel registra este canal; ele existe para revisão e para a prova
- * real futura da coordenação.
+ * Canal privilegiado de globals (F1): content script ISOLADO → service worker. O IMPORT não está
+ * conectado a nenhum background/entrypoint/painel/UI. A captura só GET é conectada por outra frente,
+ * atrás de feature flag `false`, para prova da coordenação; isso não habilita import.
  *
  * Duas ações fechadas:
  * - `capture`: captura própria da seleção em A66/B134/B135 (função MAIN já existente, só GET);

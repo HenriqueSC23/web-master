@@ -404,17 +404,16 @@ describe('falhas antes da escrita (documento liberado)', () => {
     expect(writes(env.b)).toHaveLength(0);
   });
 
-  it('raiz alterada entre leitura e processo: recusa antes do AJAX', async () => {
+  it('raiz alterada detectada no passo process: nenhum AJAX, mas o alvo fica incerto (passo de escrita já despachado)', async () => {
     const env = setup();
     const { svc, bundle } = await captured(env);
     env.hooks.beforeStep = step => { if (step === 'process') env.target.add({ id: 'intruder', elType: 'e-flexbox', settings: {}, styles: {}, elements: [] }); };
-    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: false, code: 'target' });
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toMatchObject({ ok: false, code: 'target', detail: 'page target not-ran-claimed' });
     expect(writes(env.b)).toHaveLength(0);
     env.hooks.beforeStep = undefined;
-    // Não houve incerteza, mas a reivindicação consumiu a captura antes do primeiro MAIN.
-    expect(await svc.handle(message(importAction(bundle), 135, 't'.repeat(32)), senderB)).toEqual({ ok: false, code: 'source' });
+    // Conservador: a palavra da página não libera; nova operação exige reconciliação do operador.
     await captured(env, svc);
-    expect(await svc.handle(message(importAction(bundle), 135, 'u'.repeat(32)), senderB)).toMatchObject({ ok: true });
+    expect(await svc.handle(message(importAction(bundle), 135, 'u'.repeat(32)), senderB)).toEqual({ ok: false, code: 'uncertain' });
   });
 });
 
@@ -659,6 +658,35 @@ describe('journal durável (IndexedDB FALSO; não prova IDB real nem WordPress)'
     expect(await restarted.handle(message(importAction(fresh), 135, 'j'.repeat(32)), senderB)).toEqual({ ok: false, code: 'uncertain', detail: 'journal-blocked' });
     const record = idb.databases.get(JOURNAL_DB_NAME)!.stores.get('targets')!.get(JOURNAL_TARGET) as Record<string, unknown>;
     expect(record.state).toBe('pending');
+  });
+
+  it('IndexedDB sem durability strict: import recusado sem nenhum passo MAIN', async () => {
+    const env = setup();
+    const { svc, bundle } = await captured(env);
+    idb.controls.durability = 'ignore';
+    expect(await svc.handle(message(importAction(bundle), 135), senderB)).toEqual({ ok: false, code: 'journal', detail: 'journal-unavailable' });
+    expect(mainSteps(env)).toHaveLength(0);
+    expect(writes(env.b)).toHaveLength(0);
+  });
+
+  it('process despachado com `ran:false` relatado pela página: uncertain, journal não liberado, reinício + recaptura bloqueados', async () => {
+    const env = setup();
+    const forging: ExecuteInMain = async call => {
+      if ((call.args[0] as any)?.step === 'process') {
+        env.calls.push({ tabId: call.tabId, func: call.func, arg: call.args[0] });
+        return [{ frameId: 0, documentId: call.documentId, result: { ok: false, code: 'dirty', ran: false, state: null } }];
+      }
+      return env.exec(call);
+    };
+    const svc = service(forging);
+    const { bundle } = await captured(env, svc);
+    const reply = await svc.handle(message(importAction(bundle), 135), senderB);
+    expect(reply).toMatchObject({ ok: false, code: 'dirty', detail: 'page dirty not-ran-claimed' });
+    const record = idb.databases.get(JOURNAL_DB_NAME)!.stores.get('targets')!.get(JOURNAL_TARGET) as Record<string, unknown>;
+    expect(record.state).toBe('uncertain');
+    const restarted = service(env.exec);
+    const { bundle: fresh } = await captured(env, restarted);
+    expect(await restarted.handle(message(importAction(fresh), 135, 'k'.repeat(32)), senderB)).toEqual({ ok: false, code: 'uncertain', detail: 'journal-blocked' });
   });
 
   it('cache-gate e captura não tocam o journal', async () => {

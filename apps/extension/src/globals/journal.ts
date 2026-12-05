@@ -8,7 +8,8 @@
  * Não guarda bundle, árvore, labels, IDs de classe/variável, digests de conteúdo, URLs livres ou
  * segredos. `operationId` é um hash (SHA-256 truncado) de alvo+requestId.
  *
- * Regras: claim atômico por transação `readwrite` (IndexedDB serializa transações com escopo
+ * Regras: claim atômico por transação `readwrite` com `durability:'strict'` conferida em
+ * `tx.durability` antes de qualquer leitura/gravação (sem fallback relaxado) (IndexedDB serializa transações com escopo
  * sobreposto, inclusive entre instâncias do worker); `pending`/`uncertain` bloqueiam o alvo; não há
  * expiração, eviction, clear, delete, unlock ou retry. Toda falha de abrir/ler/validar/commit é
  * relatada como recusa (falha fechada); o chamador não pode escrever sem claim confirmado.
@@ -126,8 +127,19 @@ export function createIdbImportJournal(factory: IDBFactory): ImportJournal {
       let outcome: { value: T; abort: boolean } | null = null;
       let tx: IDBTransaction;
       try {
-        tx = db.transaction([TARGETS, OPERATIONS], 'readwrite');
+        // Durabilidade estrita exigida: sem fallback `relaxed`/`default`. Se a API não puder
+        // atender (opção ignorada ou recusada), a transação é abortada antes de qualquer get/put.
+        tx = db.transaction([TARGETS, OPERATIONS], 'readwrite', { durability: 'strict' });
       } catch {
+        resolve(null);
+        return;
+      }
+      if ((tx as { durability?: unknown }).durability !== 'strict') {
+        try {
+          tx.abort();
+        } catch {
+          /* ignore */
+        }
         resolve(null);
         return;
       }

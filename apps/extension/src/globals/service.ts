@@ -22,7 +22,9 @@ import {
 import { parseGlobalsSnapshot, type GlobalsSnapshot } from './snapshot';
 
 /**
- * Serviço privilegiado de import de globals (F1), DESLIGADO do background/painel nesta unidade.
+ * Serviço privilegiado de import de globals (F1). O IMPORT está DESLIGADO: nenhum background,
+ * entrypoint, painel ou UI encaminha `import` a este serviço. A captura (só GET) é ligada em outra
+ * frente/worktree atrás de feature flag `false`; isso não habilita import.
  *
  * Fluxo de `import` (um alvo origem+post, uma operação por vez, sem retry nem limpeza automática):
  * 1. remetente exato (extensão, aba, frame 0, documentId, origem/URL de B135) e protocolo fechado;
@@ -33,7 +35,8 @@ import { parseGlobalsSnapshot, type GlobalsSnapshot } from './snapshot';
  *    labels efetivos previstos, refs remapeadas e cada recurso preexistente intacto;
  * 5. `finalize` (obrigatório com variáveis, gate explícito): PUT same-value só nas variáveis novas confirmadas;
  * 6. `import`: `document/elements/import` na raiz de B135, com readback da árvore inserida.
- * Qualquer falha depois do passo 4 começar deixa o documento `uncertain` e devolve o manifesto
+ * Qualquer falha depois de o passo 4 ser DESPACHADO (mesmo que a página diga que não rodou) deixa
+ * o alvo `uncertain` e devolve o manifesto
  * dos recursos novos conhecidos. Nada é apagado, repetido ou "corrigido".
  */
 
@@ -555,7 +558,9 @@ export function createGlobalsService(deps: GlobalsServiceDeps) {
     if (processed.run !== 'ok') return uncertain(processed.run, 'process-result-unknown');
     const pout = processed.out;
     if (!pout.ok) {
-      if (!pout.ran) return preRun(pout);
+      // Depois de DESPACHAR o passo capaz de escrever, a página (forjável) não pode liberar o alvo:
+      // mesmo `ran:false` relatado pela MAIN fica `uncertain` (nunca `aborted`).
+      if (!pout.ran) return uncertain(PRE_RUN_PAGE_CODES[pout.code] ?? 'uncertain', `page ${pout.code} not-ran-claimed`.slice(0, 80));
       const partial = pout.state ? mapNewResources(plan, pout.state as CheckedState) : null;
       const manifest = partial ? partial.manifest : undefined;
       const code: GlobalsFailure = pout.code === 'process' ? 'process' : pout.code === 'timeout' ? 'timeout' : pout.code === 'navigated' ? 'navigated' : 'uncertain';

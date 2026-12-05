@@ -2,7 +2,7 @@
 
 Data: 2026-12-04. Frente Claude Code (assinatura existente, sem API paga, reset ou overage), branch `codex/poc-global-import-adapter`, base `1cd8474`. Arquivos novos: `src/globals/{protocol,import-page,service}.ts` e os testes `import-page.test.ts` e `service.test.ts`.
 
-**O adaptador está DESLIGADO; o wiring do IMPORT permanece BLOQUEADO até a prova do journal em IndexedDB real do navegador e a prova nativa do import.** A guarda durável existe em código (2026-12-05, seção abaixo), mas só foi exercitada sobre um IndexedDB falso. Nenhum entrypoint, background, painel ou UI registra o canal `webmaster.poc.globals`. Nada foi executado contra WordPress, browser, Docker ou REST reais. Os testes são unitários com editor e backend falsos e **não homologam a integração**. A prova real cabe à coordenação, antes de qualquer conexão.
+**O adaptador está DESLIGADO; o wiring do IMPORT permanece BLOQUEADO até a prova do journal em IndexedDB real do navegador e a prova nativa do import.** A guarda durável existe em código (2026-12-05, seção abaixo), mas só foi exercitada sobre um IndexedDB falso. **O IMPORT não está conectado**: nenhum entrypoint, background, painel ou UI encaminha `import` ao serviço. A **captura** (só GET) é conectada por outra frente, em outro worktree, atrás de feature flag `false`. Isso não habilita import nem escrita. Nada foi executado contra WordPress, browser, Docker ou REST reais. Os testes são unitários com editor e backend falsos e **não homologam a integração**. A prova real cabe à coordenação, antes de qualquer conexão.
 
 ## Fonte estudada (ZIP pinado)
 
@@ -46,19 +46,35 @@ Sucesso devolve `rootId`, IDs de elementos e estilos, `classMap`, `variableMap`,
   - `operations[operationId] = {v:1, target, state}`.
 
   `operationId` é SHA-256 truncado (32 hex) de alvo+`requestId`. Não guarda bundle, árvore, labels, IDs ou digests de classe/variável, manifesto, URL livre ou segredo. Só o alvo fixo do piloto é aceito.
+- **Durabilidade estrita.** Toda transação do journal é aberta com `{durability: 'strict'}`, e `tx.durability === 'strict'` é conferido antes de qualquer leitura ou gravação. Se a API ignorar ou recusar a opção, a transação é abortada e o import é recusado (`journal-unavailable`) sem passo MAIN. Não há fallback para `relaxed`/`default`. No fake, há perfis `honor`/`ignore`/`throw`. **O efeito real de `strict` no Chrome/Edge (flush em disco antes de `complete`) não está provado aqui.**
 - **Claim antes do primeiro passo MAIN, inclusive o `read`.** Uma transação `readwrite` lê o alvo e o `operationId` e grava `pending`. O resultado só vale depois de `complete`. O IndexedDB serializa transações com escopo sobreposto, inclusive entre instâncias do worker; o teste usa duas instâncias sobre o mesmo banco falso.
   - Alvo `pending`/`uncertain`: o import responde `uncertain`/`journal-blocked`, e a memória da instância também fica bloqueada.
   - `operationId` já registrado: responde `rejected`/`request-used`, sem nova escrita, mesmo após reinício e recaptura.
 - **Settle da mesma operação, só a partir de `pending`.**
   - `complete`: sucesso confirmado.
   - `aborted`: recusa antes de qualquer escrita (ex.: dirty, raiz alterada, local).
-  - `uncertain`: qualquer falha depois de a escrita começar, ou exceção interna.
+  - `uncertain`: qualquer falha depois de o passo `process` ser **despachado**, inclusive quando a página relata `ran:false` (ex.: dirty ou raiz alterada detectados dentro do `process`), além de exceção interna. A página é forjável e não pode liberar o alvo depois de um comando capaz de escrever. Só falhas do `read` e do plano no worker, antes do despacho, terminam como `aborted`.
 
   `uncertain` é terminal no piloto. Se o settle falhar ou estourar o prazo, o registro continua `pending` (bloqueio pessimista). A resposta vira `uncertain`/`journal-settle`, com o manifesto se o import tinha terminado, e a memória bloqueia o alvo.
 - **Depois de `complete`/`aborted`** só um gesto novo (outro `requestId`) com recaptura fresca pode reivindicar. O `requestId` anterior nunca reescreve.
 - **Falha fechada.** Falha de abrir, upgrade inesperado, schema ausente, registro corrompido (chave extra, versão ou estado desconhecido), commit abortado ou prazo de 5 s estourado recusam o import (`journal-*`) sem passo MAIN. Se o prazo estourar no claim, a memória fica bloqueada, porque o claim pode ter comitado depois.
 - **Sem saída por API.** Não há expiração, eviction, clear, delete, unlock, reconciliação ou retry: o objeto expõe só `claim` e `settle`. Acima de 4096 operações registradas, novos claims são recusados (`journal-full`). Timeout de passo MAIN não é cancelamento. GET, captura e falha anterior à escrita de uma nova tentativa nunca liberam uma incerteza anterior.
 - **O banco não é segredo.** Ele é privado da origem `chrome-extension://<id>`, mas não é fronteira de segurança: quem controla o perfil (DevTools da extensão, arquivos do perfil) pode ler, alterar ou apagar o banco. Apagar o perfil ou os dados da extensão remove a guarda. Desbloquear um alvo exige procedimento manual do operador, não definido neste piloto.
+
+## Reconciliação manual (runbook mínimo; nada implementado)
+
+No estado atual o import está desligado, então só a prova coordenada pode gerar registros. Um alvo `pending` ou `uncertain` **permanece bloqueante**. Não existe e não será adicionado unlock, clear ou delete por API pública. Reabrir uma intenção órfã exigirá um procedimento explícito do operador, a ser definido em etapa posterior.
+
+1. **Identificar.** Anotar o alvo (`http://127.0.0.1:8087#135`), o `operationId` e o estado do registro no banco `webmaster-globals-import-journal` da extensão, só lendo. Guardar também a última resposta do serviço (`code`, `detail`, manifesto, `finalizedVariableIds`).
+2. **Conservar.** Manter o registro do journal e o manifesto como estão. Não editar o banco.
+3. **Observar somente leitura.** Fazer snapshot ou readback de B: `global-classes` (preview/frontend), `global-classes/styles`, `variables/list`, a árvore de B135 no editor e o conteúdo salvo, as revisões e o autosave de B135. Nenhuma escrita, nenhum save.
+4. **Comparar** com o manifesto:
+   - classes e variáveis novas (IDs e labels `DUP_…`) e preexistentes intactos;
+   - variáveis finalizadas;
+   - se a árvore entrou no editor, no conteúdo salvo ou só num autosave.
+5. **Registrar** a conclusão (criado / parcialmente criado / nada criado) num relatório da coordenação. **O registro continua bloqueante.**
+
+Proibido como "retry": apagar o perfil ou os dados da extensão, reinstalar a extensão, limpar o IndexedDB, apagar globals criados ou reenviar o mesmo `requestId`. Qualquer uma dessas ações remove a evidência ou a guarda sem reconciliação.
 
 ## Segurança e estados
 
@@ -110,6 +126,20 @@ Invariantes cobertas:
 
 Mutation probes não foram executados: a permissão da sessão negou o comando.
 
+### 2026-12-05 — correções QA J1–J3 (sobre `90452af`, QA `935b128`)
+
+- J1: durabilidade `strict` exigida e conferida, sem fallback.
+- J2: runbook de reconciliação acima, sem implementar unlock/clear.
+- J3: `ran:false` após despacho do `process` fica `uncertain`.
+
+```sh
+node <pnpm.mjs> --config.verify-deps-before-run=false exec vitest run src/globals/journal.test.ts src/globals/service.test.ts src/globals/import-page.test.ts
+# 3 arquivos, 64 aprovados (journal 12, service 37, import-page 15)
+node <pnpm.mjs> --config.verify-deps-before-run=false run typecheck   # exit 0
+```
+
+A prova do IndexedDB real em extensão privada está em andamento pela coordenação. Os primeiros claims e bloqueios passaram, mas o harness de reinício precisa de um nonce por instância e será repetido. **Nada disso constitui homologação.**
+
 ### 2026-12-05 — journal durável
 
 Claude Code com a assinatura existente, sem API paga, crédito, reset ou overage, a partir de `4a312a3`. Nenhum acesso a WordPress, REST real, browser, Docker ou CDP.
@@ -117,7 +147,7 @@ Claude Code com a assinatura existente, sem API paga, crédito, reset ou overage
 ```sh
 node <pnpm.mjs> --config.verify-deps-before-run=false run typecheck            # exit 0
 node <pnpm.mjs> --config.verify-deps-before-run=false exec vitest run src/globals
-# 7 arquivos, 258 aprovados, 2 ignorados (opcionais preexistentes)
+# 7 arquivos, 258 aprovados, 2 ignorados (opcionais preexistentes) — antes de J1–J3
 ```
 
 - `journal.test.ts` (11): claim/bloqueio entre instâncias, claims concorrentes, `request-used`, metadados mínimos sem API de limpeza, alvo fixo, registros corrompidos, falha de abrir/commit, teto sem eviction.
