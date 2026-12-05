@@ -8,8 +8,8 @@ const importAction = () => ({ type: 'import', source: { origin: 'http://127.0.0.
 const spyService = () => ({ handle: vi.fn(async () => ({ ok: false as const, code: 'dirty' as const })) });
 
 describe('globals capture gate and closed background route (unit, not WordPress)', () => {
-  it('ships with the capture gate OFF', () => {
-    expect(GLOBALS_CAPTURE_ENABLED).toBe(false);
+  it('ships with capture enabled after the real browser proof; import remains independently blocked', () => {
+    expect(GLOBALS_CAPTURE_ENABLED).toBe(true);
   });
 
   it('gate off: a valid capture is refused without touching the service', async () => {

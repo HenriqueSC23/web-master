@@ -2,9 +2,8 @@
 // executeScript MAIN → parser outside MAIN → UI summary), on A66 and B135.
 // node scripts/global-tokens-panel.mjs --secrets-dir <dir> --snapshot-script <keyed-snapshot.py> [--browser chrome|edge]
 //
-// The capture gate is flipped false→true ONLY for a temporary test build; `finally` restores the
-// exact original feature.ts and rebuilds gate-off. Both build trees are hashed. Nothing is committed
-// with the gate on. Isolated headless Chrome (cdp-lab.mjs), new loopback profile, Extensions.loadUnpacked
+// The capture gate is forced true ONLY for the temporary test build; `finally` restores the
+// exact original feature.ts and rebuilds its original gate (enabled or disabled). Both trees are hashed. Isolated headless Chrome (cdp-lab.mjs), new loopback profile, Extensions.loadUnpacked
 // + triggerAction. Native login; root selected by a real click in the native Navigator; real clicks
 // on the panel button. No save/publish/import/upload/cache clear/$e.run; the only REST calls issued by
 // the flow are the two fixed capture GETs. Passwords/cookies/nonces/config are never read or printed.
@@ -136,7 +135,14 @@ async function runSite(cdp, ext, scope) {
     const kind = /elementor\/v1\/global-classes\/styles/.test(decoded) ? 'global-classes-styles'
       : /elementor\/v1\/variables\/list/.test(decoded) ? 'variables-list'
       : /wp-json|rest_route/.test(decoded) ? 'other-rest' : /admin-ajax\.php/.test(decoded) ? 'admin-ajax' : 'other';
-    requests.push({ t: Date.now(), method, kind });
+    // Record only public script basenames from the initiator stack, never URLs, headers or bodies.
+    const scripts = [];
+    for (let st = m.params.initiator?.stack, depth = 0; st && depth < 4; st = st.parent, depth++) {
+      for (const f of st.callFrames ?? []) {
+        try { const u = new URL(f.url); const name = u.pathname.split('/').at(-1); if (name && /^[A-Za-z0-9._-]{1,77}\.js$/.test(name) && !scripts.includes(name)) scripts.push(name); } catch {}
+      }
+    }
+    requests.push({ t: Date.now(), method, kind, initiatorScripts: scripts.slice(0, 12) });
   });
   await cdp.send('Network.enable', {}, s);
   const window = from => requests.filter(r => r.t >= from);
@@ -201,7 +207,7 @@ async function runSite(cdp, ext, scope) {
     c.temporaryNoSendNoImport = text.endsWith('Temporário na extensão; nada enviado nem importado.');
   }
   const captureRequests = window(t0);
-  site.captureWindowRequests = captureRequests.map(({ method, kind }) => ({ method, kind }));
+  site.captureWindowRequests = captureRequests.map(({ method, kind, initiatorScripts }) => ({ method, kind, initiatorScripts }));
   c.exactlyTwoCaptureGets = captureRequests.filter(r => r.kind === 'global-classes-styles').length === 1 && captureRequests.filter(r => r.kind === 'variables-list').length === 1
     && captureRequests.filter(r => r.kind === 'global-classes-styles' || r.kind === 'variables-list').every(r => r.method === 'GET');
   c.noNonGetDuringCapture = captureRequests.every(r => r.method === 'GET');
@@ -243,12 +249,15 @@ async function runSite(cdp, ext, scope) {
   save();
 }
 
-let failure, browser, before, original, restored = false;
+let failure, browser, before, original, restored = false, originalGate;
 try {
   original = fs.readFileSync(featureFile, 'utf8');
-  check(original.split('export const GLOBALS_CAPTURE_ENABLED = false;').length === 2, 'GATE_SOURCE_UNEXPECTED');
+  const declarations = [...original.matchAll(/export const GLOBALS_CAPTURE_ENABLED = (true|false);/g)];
+  check(declarations.length === 1, 'GATE_SOURCE_UNEXPECTED');
+  originalGate = declarations[0][1] === 'true';
+  report.builds.originalGate = originalGate;
   step('build-gate-on');
-  fs.writeFileSync(featureFile, original.replace('export const GLOBALS_CAPTURE_ENABLED = false;', 'export const GLOBALS_CAPTURE_ENABLED = true;'));
+  fs.writeFileSync(featureFile, original.replace(/export const GLOBALS_CAPTURE_ENABLED = (true|false);/, 'export const GLOBALS_CAPTURE_ENABLED = true;'));
   wxtBuild();
   const build = path.join(evidence, 'build-gate-on');
   fs.cpSync(output, build, { recursive: true });
@@ -271,11 +280,11 @@ try {
   if (browser) await browser.close();
   if (original !== undefined && !restored) fs.writeFileSync(featureFile, original);
   try {
-    step('build-gate-off');
+    step('build-restored-source');
     check(fs.readFileSync(featureFile, 'utf8') === original, 'GATE_SOURCE_NOT_RESTORED');
     wxtBuild();
-    report.builds.gateOff = { ...treeHash(output), backgroundHasService: grepBuild('background.js', 'keep_create'), contentHasSection: grepBuild('content-scripts/editor.js', 'Capturar com globais') };
-    report.builds.gateOffSourceRestored = true;
+    report.builds.restored = { ...treeHash(output), backgroundHasService: grepBuild('background.js', 'keep_create'), contentHasSection: grepBuild('content-scripts/editor.js', 'Capturar com globais') };
+    report.builds.originalSourceRestored = true;
   } catch (error) { report.buildRestoreFailure = String(error.message).replace(/[^A-Z0-9_]/g, '').slice(0, 80) || 'ERROR'; }
   if (before) {
     try {
@@ -291,7 +300,7 @@ try {
   }
   report.failure = failure ?? null;
   report.passed = !failure && !report.buildRestoreFailure && !report.snapshotAfterFailure && report.snapshots.verdict !== undefined && report.snapshots.verdict !== 'fail'
-    && report.builds.gateOff?.backgroundHasService === false
+    && report.builds.restored?.backgroundHasService === originalGate
     && SCOPES.every(sc => report.sites[sc.key] && Object.values(report.sites[sc.key].checks).length && Object.values(report.sites[sc.key].checks).every(Boolean));
   save();
 }

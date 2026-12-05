@@ -24,7 +24,7 @@ import { parseGlobalsSnapshot, type GlobalsSnapshot } from './snapshot';
 /**
  * Serviço privilegiado de import de globals (F1). O IMPORT está DESLIGADO: nenhum background,
  * entrypoint, painel ou UI encaminha `import` a este serviço. A captura (só GET) é ligada em outra
- * frente/worktree atrás de feature flag `false`; isso não habilita import.
+ * rota fechada, habilitada após prova Chrome/Edge; isso não habilita import.
  *
  * Fluxo de `import` (um alvo origem+post, uma operação por vez, sem retry nem limpeza automática):
  * 1. remetente exato (extensão, aba, frame 0, documentId, origem/URL de B135) e protocolo fechado;

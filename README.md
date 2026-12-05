@@ -2,7 +2,7 @@
 
 SaaS comercial para criar sites com uma biblioteca própria de componentes, templates, design systems e recursos reutilizáveis. O primeiro produto é **WebMaster Elementor**: plataforma web central, extensão Chromium integrada ao editor e fluxo assistido Figma → Elementor Atomic.
 
-**Estado em 2026-12-04:** Fase 0 concluída e plano de execução aprovado. Preparação operacional e Fase 1 — PoC local em andamento na branch de integração, com contratos e frentes isoladas. A plataforma comercial, autenticação e banco SaaS permanecem fora desta fase. O remoto é [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master); main recebe somente entregas aprovadas.
+**Estado em 2026-12-05:** Fase 0 concluída e plano de execução aprovado. Preparação operacional e Fase 1 — PoC local em andamento na branch de integração, com contratos e frentes isoladas. A plataforma comercial, autenticação e banco SaaS permanecem fora desta fase. O remoto é [HenriqueSC23/web-master](https://github.com/HenriqueSC23/web-master); main recebe somente entregas aprovadas.
 
 ## Decisões já aprovadas
 
@@ -69,7 +69,9 @@ pnpm test:poc
 pnpm typecheck:poc
 ```
 
-No checkout integrado: **744 testes de pacotes aprovados, 2 ignorados**, mais 9 testes de QA aprovados; 4 de backup são do lote anterior, typecheck e build aprovados. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
+Verificações registradas na integração: contratos **123**, extensão **845** e importador **92 aprovados/2 ignorados** (o importador passou na repetição isolada após timeouts); **99 testes focados de globals** posteriores e nove QA aprovados. Typechecks e build/gate aprovados; quatro testes de backup são históricos. Nesta máquina foi usada a distribuição local pinada de pnpm, pois o Corepack global falhou; comandos exatos e limites no [estado](docs/PROJECT_STATUS.md#verificação-no-checkout-de-integração).
+
+Captura com estilos globais habilitada em A66/B134/B135, com provas Chrome/Edge em A66/B135; importação ainda bloqueada. [Guia e limites](apps/extension/GLOBAL_CAPTURE_PANEL.md).
 
 Carregar `apps/extension/.output/chrome-mv3` como extensão local no navegador de teste. Ela só atua nos editores dos laboratórios 8086/8087 e abre pelo ícone. Há inserção e captura temporária de um subconjunto Atomic nas páginas próprias autorizadas; a hero25 continua protegida. Após recarregar a extensão e a aba, use a página B69 e o [guia do piloto nativo](apps/extension/NATIVE_INSERTION.md). CLI e formato de snapshot: [runbook Figma](docs/FIGMA_POC_RUNBOOK.md). Bootstrap e operação dos dois WordPress: [laboratório](docs/POC_LAB.md). Credenciais não são versionadas.
 

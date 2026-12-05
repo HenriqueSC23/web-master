@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-05",
+  "timezone": "America/Sao_Paulo",
+  "scope": "Packaged extension capture-only, integrated build, own A66/B135 pages. No production globals import.",
+  "captureEnabled": true,
+  "importEnabled": false,
+  "enabledBuild": {
+    "sha256": "d1bcb111313726f8fc1d301d39798e359dc426a1e79b32fbe7e03a7dfbff0a89",
+    "files": 5,
+    "byteEqualToTestedBuilds": true
+  },
+  "runs": [
+    {
+      "browser": "Edg/158.0.4370.45",
+      "checkedAt": "2026-12-05T16:52:40.201Z",
+      "buildSha256": "d1bcb111313726f8fc1d301d39798e359dc426a1e79b32fbe7e03a7dfbff0a89",
+      "snapshotVerdict": "unchanged",
+      "snapshotChanges": [],
+      "sites": {
+        "A66": {
+          "post": 66,
+          "root": "779ee20",
+          "summary": {
+            "elements": 4,
+            "globalClasses": 1,
+            "variables": 1,
+            "digest": "d3ced993aa6ce27f7f55092d592031f5",
+            "omissions": "nenhuma"
+          },
+          "checks": {
+            "statusAccessible": true,
+            "forgedClickNoGet": true,
+            "forgedClickNoStatus": true,
+            "busyWhilePending": true,
+            "pendingText": true,
+            "focusOnButtonWhilePending": true,
+            "doubleClickNoSecondGet": true,
+            "captured": true,
+            "fourElementsOneClassOneVariable": true,
+            "digest32Hex": true,
+            "noOmissionsReported": true,
+            "temporaryNoSendNoImport": true,
+            "exactlyTwoCaptureGets": true,
+            "noNonGetDuringCapture": true,
+            "focusAfterResponse": true,
+            "cleanAndSelectionKept": true,
+            "modelUnchanged": true,
+            "panelInside390": true,
+            "darkTheme": true,
+            "recapture390": true,
+            "focusOn390Button": true,
+            "tabMovesAndShiftTabReturns": true,
+            "escapeCloses": true,
+            "cleanAfterUi": true
+          },
+          "captureWindowRequests": [
+            {
+              "method": "GET",
+              "kind": "global-classes-styles",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            },
+            {
+              "method": "GET",
+              "kind": "variables-list",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            }
+          ]
+        },
+        "B135": {
+          "post": 135,
+          "root": "60632476",
+          "summary": {
+            "elements": 4,
+            "globalClasses": 1,
+            "variables": 1,
+            "digest": "55cbc72ca339fef9c6b3ab9145742a88",
+            "omissions": "nenhuma"
+          },
+          "checks": {
+            "statusAccessible": true,
+            "forgedClickNoGet": true,
+            "forgedClickNoStatus": true,
+            "busyWhilePending": true,
+            "pendingText": true,
+            "focusOnButtonWhilePending": true,
+            "doubleClickNoSecondGet": true,
+            "captured": true,
+            "fourElementsOneClassOneVariable": true,
+            "digest32Hex": true,
+            "noOmissionsReported": true,
+            "temporaryNoSendNoImport": true,
+            "exactlyTwoCaptureGets": true,
+            "noNonGetDuringCapture": true,
+            "focusAfterResponse": true,
+            "cleanAndSelectionKept": true,
+            "modelUnchanged": true
+          },
+          "captureWindowRequests": [
+            {
+              "method": "GET",
+              "kind": "global-classes-styles",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            },
+            {
+              "method": "GET",
+              "kind": "variables-list",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "browser": "Chrome/158.0.8127.108",
+      "checkedAt": "2026-12-05T16:55:13.335Z",
+      "buildSha256": "d1bcb111313726f8fc1d301d39798e359dc426a1e79b32fbe7e03a7dfbff0a89",
+      "snapshotVerdict": "unchanged",
+      "snapshotChanges": [],
+      "sites": {
+        "A66": {
+          "post": 66,
+          "root": "779ee20",
+          "summary": {
+            "elements": 4,
+            "globalClasses": 1,
+            "variables": 1,
+            "digest": "d3ced993aa6ce27f7f55092d592031f5",
+            "omissions": "nenhuma"
+          },
+          "checks": {
+            "statusAccessible": true,
+            "forgedClickNoGet": true,
+            "forgedClickNoStatus": true,
+            "busyWhilePending": true,
+            "pendingText": true,
+            "focusOnButtonWhilePending": true,
+            "doubleClickNoSecondGet": true,
+            "captured": true,
+            "fourElementsOneClassOneVariable": true,
+            "digest32Hex": true,
+            "noOmissionsReported": true,
+            "temporaryNoSendNoImport": true,
+            "exactlyTwoCaptureGets": true,
+            "noNonGetDuringCapture": true,
+            "focusAfterResponse": true,
+            "cleanAndSelectionKept": true,
+            "modelUnchanged": true,
+            "panelInside390": true,
+            "darkTheme": true,
+            "recapture390": true,
+            "focusOn390Button": true,
+            "tabMovesAndShiftTabReturns": true,
+            "escapeCloses": true,
+            "cleanAfterUi": true
+          },
+          "captureWindowRequests": [
+            {
+              "method": "GET",
+              "kind": "global-classes-styles",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            },
+            {
+              "method": "GET",
+              "kind": "variables-list",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            }
+          ]
+        },
+        "B135": {
+          "post": 135,
+          "root": "60632476",
+          "summary": {
+            "elements": 4,
+            "globalClasses": 1,
+            "variables": 1,
+            "digest": "55cbc72ca339fef9c6b3ab9145742a88",
+            "omissions": "nenhuma"
+          },
+          "checks": {
+            "statusAccessible": true,
+            "forgedClickNoGet": true,
+            "forgedClickNoStatus": true,
+            "busyWhilePending": true,
+            "pendingText": true,
+            "focusOnButtonWhilePending": true,
+            "doubleClickNoSecondGet": true,
+            "captured": true,
+            "fourElementsOneClassOneVariable": true,
+            "digest32Hex": true,
+            "noOmissionsReported": true,
+            "temporaryNoSendNoImport": true,
+            "exactlyTwoCaptureGets": true,
+            "noNonGetDuringCapture": true,
+            "focusAfterResponse": true,
+            "cleanAndSelectionKept": true,
+            "modelUnchanged": true
+          },
+          "captureWindowRequests": [
+            {
+              "method": "GET",
+              "kind": "global-classes-styles",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            },
+            {
+              "method": "GET",
+              "kind": "variables-list",
+              "initiatorScripts": [
+                "api-fetch.min.js"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true
+    }
+  ],
+  "failedAttemptsPreserved": [
+    {
+      "report": "panel-1796489137741",
+      "browser": "edge",
+      "reason": "A66 had an extra POST admin-ajax during capture; no attribution established. Snapshots unchanged."
+    },
+    {
+      "report": "panel-1796489379553",
+      "browser": "chrome",
+      "reason": "B135 had an extra POST admin-ajax during capture; no attribution established. Snapshots unchanged."
+    }
+  ],
+  "limits": [
+    "Tests cover own A66/B135 and Chrome/Edge headless, Free/PRO Elements; not official Elementor Pro.",
+    "390px dark, focus, Tab/Shift+Tab and Escape were measured in A66; reduced motion and full accessibility matrix remain pending.",
+    "Snapshots cover non-revision posts/metas, kit and collected Elementor options, not all database tables.",
+    "A successful GET-only capture window does not prove the editor never emits background traffic. Extra traffic fails a run.",
+    "The page can forge MAIN data; parsing does not authenticate the provider or backend.",
+    "Capture is transient in extension memory. No library, export or production import is enabled."
+  ],
+  "passed": true
+}

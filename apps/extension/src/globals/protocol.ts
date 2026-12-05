@@ -6,7 +6,7 @@ import { requestIdSchema } from '../protocol';
 /**
  * Canal privilegiado de globals (F1): content script ISOLADO → service worker. O IMPORT não está
  * conectado a nenhum background/entrypoint/painel/UI. A captura só GET é conectada por outra frente,
- * atrás de feature flag `false`, para prova da coordenação; isso não habilita import.
+ * habilitada após prova Chrome/Edge pela coordenação; isso não habilita import.
  *
  * Duas ações fechadas:
  * - `capture`: captura própria da seleção em A66/B134/B135 (função MAIN já existente, só GET);

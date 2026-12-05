@@ -2,11 +2,11 @@ import type { NativeSender } from '../native/sender';
 import { GLOBALS_CHANNEL, globalsRequestSchema, globalsToWire, isWithinGlobalsLimits, type GlobalsReply } from './protocol';
 
 /**
- * Gate da captura de globals no painel (F1). FALSE até a prova real da coordenação: sem gate, o
+ * Gate da captura de globals no painel (F1). Habilitada após prova Chrome/Edge A66/B135 em 2026-12-05; sem gate, o
  * content script não cria o cliente nem mostra a seção, e o worker recusa o canal sem tocar o serviço.
  * Captura é só leitura (GETs fixos da função MAIN); nada é enviado, salvo ou importado.
  */
-export const GLOBALS_CAPTURE_ENABLED = false;
+export const GLOBALS_CAPTURE_ENABLED = true;
 
 /**
  * Import de globals pela extensão: sem gate. O roteador abaixo recusa `import` SEMPRE, mesmo com a

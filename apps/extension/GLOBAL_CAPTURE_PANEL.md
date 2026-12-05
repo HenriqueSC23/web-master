@@ -1,5 +1,11 @@
 # Captura de globals no painel — F1 (somente leitura, gate desligado)
 
+**Atualização de 2026-12-05 — habilitada na integração.** A captura passou no Chrome e no Edge em A66/B135 na mesma build integrada. Só o caminho de leitura foi ativado; import continua recusado pelo roteador e pelo serviço sem journal. [Prova coordenadora](evidence/global-capture-coordinator-2026-12-05.json). Os registros abaixo descrevem os checkpoints anteriores com o gate desligado.
+
+No painel, selecione uma raiz própria com classe global e use **Capturar com globais**. O resultado é temporário na extensão, com contagens e digest. Não há biblioteca pessoal, exportação ou importação de globals nesta entrega. Páginas de teste manual A9/B59 e a hero continuam fora desse recorte.
+
+O harness agora aceita a fonte com o gate ligado ou desligado, cria uma cópia de teste habilitada e restaura exatamente a fonte original no `finally`. A ausência de POST durante a janela de captura continua obrigatória; uma requisição extra reprova a tentativa e fica registrada. Não é atribuída uma causa a partir do nome do script iniciador.
+
 Data: 2026-12-05. Frente Claude Code (assinatura Pro, sem API paga, reset ou overage), branch `codex/poc-global-capture-native`, base `38d320b`. Conecta a captura já provada ([GLOBAL_CAPTURE.md](GLOBAL_CAPTURE.md)) ao painel existente. **O gate `GLOBALS_CAPTURE_ENABLED` em `src/globals/feature.ts` é `false`**. Nada foi executado em browser, CDP, WordPress, REST ou Docker neste lote; os testes são unitários e **não homologam a integração**.
 
 ## O que existe
