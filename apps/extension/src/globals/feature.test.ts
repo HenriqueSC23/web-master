@@ -28,6 +28,16 @@ describe('globals capture gate and closed background route (unit, not WordPress)
     expect(executeInMain).not.toHaveBeenCalled();
   });
 
+  it('capture-only background service independently refuses import without a journal, even if routing is bypassed', async () => {
+    const { service, executeInMain } = realService();
+    const capture = await routeGlobalsCapture(message(66), sender(), { enabled: true, service });
+    expect(capture).toMatchObject({ ok: true, type: 'capture' });
+    expect(executeInMain).toHaveBeenCalledTimes(1);
+    const direct = await service.handle(message(135, importAction()), sender('http://127.0.0.1:8087', 135));
+    expect(direct).toEqual({ ok: false, code: 'journal', detail: 'journal-unavailable' });
+    expect(executeInMain).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['forged import type casing', message(66, { type: 'IMPORT' })],
     ['capture with extra action field', message(66, { type: 'capture', bundle: {} })],

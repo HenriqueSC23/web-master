@@ -1,8 +1,8 @@
-# Adaptador de importação de globals — F1 (somente código-fonte e mocks)
+# Adaptador de importação de globals — F1 (importação desligada)
 
 Data: 2026-12-04. Frente Claude Code (assinatura existente, sem API paga, reset ou overage), branch `codex/poc-global-import-adapter`, base `1cd8474`. Arquivos novos: `src/globals/{protocol,import-page,service}.ts` e os testes `import-page.test.ts` e `service.test.ts`.
 
-**O adaptador está DESLIGADO; o wiring do IMPORT permanece BLOQUEADO até a prova do journal em IndexedDB real do navegador e a prova nativa do import.** A guarda durável existe em código (2026-12-05, seção abaixo), mas só foi exercitada sobre um IndexedDB falso. **O IMPORT não está conectado**: nenhum entrypoint, background, painel ou UI encaminha `import` ao serviço. A **captura** (só GET) é conectada por outra frente, em outro worktree, atrás de feature flag `false`. Isso não habilita import nem escrita. Nada foi executado contra WordPress, browser, Docker ou REST reais. Os testes são unitários com editor e backend falsos e **não homologam a integração**. A prova real cabe à coordenação, antes de qualquer conexão.
+**O IMPORT está DESLIGADO e sem encaminhamento pelo background/painel.** A guarda durável passou em IndexedDB real, em wrappers privados Chrome/Edge, sem executar importação de produção. A captura usa uma rota fechada que recusa import sempre; o serviço do background não recebe journal e também recusa import diretamente. A ativação da captura é tratada em [GLOBAL_CAPTURE_PANEL](GLOBAL_CAPTURE_PANEL.md). A prova nativa do adaptador de importação continua pendente. [Prova do journal e limites](GLOBAL_JOURNAL_BROWSER.md). Testes com editor/backend falsos não homologam WordPress.
 
 ## Fonte estudada (ZIP pinado)
 
@@ -46,7 +46,7 @@ Sucesso devolve `rootId`, IDs de elementos e estilos, `classMap`, `variableMap`,
   - `operations[operationId] = {v:1, target, state}`.
 
   `operationId` é SHA-256 truncado (32 hex) de alvo+`requestId`. Não guarda bundle, árvore, labels, IDs ou digests de classe/variável, manifesto, URL livre ou segredo. Só o alvo fixo do piloto é aceito.
-- **Durabilidade estrita.** Toda transação do journal é aberta com `{durability: 'strict'}`, e `tx.durability === 'strict'` é conferido antes de qualquer leitura ou gravação. Se a API ignorar ou recusar a opção, a transação é abortada e o import é recusado (`journal-unavailable`) sem passo MAIN. Não há fallback para `relaxed`/`default`. No fake, há perfis `honor`/`ignore`/`throw`. **O efeito real de `strict` no Chrome/Edge (flush em disco antes de `complete`) não está provado aqui.**
+- **Durabilidade estrita.** Toda transação do journal é aberta com `{durability: 'strict'}`, e `tx.durability === 'strict'` é conferido antes de qualquer leitura ou gravação. Se a API ignorar ou recusar a opção, a transação é abortada e o import é recusado (`journal-unavailable`) sem passo MAIN. Não há fallback para `relaxed`/`default`. No fake, há perfis `honor`/`ignore`/`throw`. A API real confirmou `strict` no Chrome/Edge; flush físico após perda de energia não foi medido. [Recorte da prova](GLOBAL_JOURNAL_BROWSER.md).
 - **Claim antes do primeiro passo MAIN, inclusive o `read`.** Uma transação `readwrite` lê o alvo e o `operationId` e grava `pending`. O resultado só vale depois de `complete`. O IndexedDB serializa transações com escopo sobreposto, inclusive entre instâncias do worker; o teste usa duas instâncias sobre o mesmo banco falso.
   - Alvo `pending`/`uncertain`: o import responde `uncertain`/`journal-blocked`, e a memória da instância também fica bloqueada.
   - `operationId` já registrado: responde `rejected`/`request-used`, sem nova escrita, mesmo após reinício e recaptura.
@@ -85,9 +85,9 @@ Proibido como "retry": apagar o perfil ou os dados da extensão, reinstalar a ex
 
 ## Limites conhecidos — o que NÃO está provado
 
-- **Nada real foi executado.** Não estão provados o formato real das respostas, a previsão de labels contra o servidor, a ordem do preview depois do `keep_create`, o evento nativo atualizando os stores, a invalidação do kit CSS e o render no frontend. A única evidência nativa do PUT same-value é a prova anterior da coordenação, com chamada manual e não por este código.
+- **O adaptador de importação não foi executado no WordPress.** Não estão provados o formato real das respostas, a previsão de labels contra o servidor, a ordem do preview depois do `keep_create`, o evento nativo atualizando os stores, a invalidação do kit CSS e o render no frontend. A única evidência nativa do PUT same-value é a prova anterior da coordenação, com chamada manual e não por este código.
 - Os fakes emulam o `keep_create` de forma simplificada e independente. Rotas e formatos seguem a leitura da fonte acima, não capturas reais.
-- **Hibernação/reinício do worker apaga a memória** (ledger de capturas, `pending`/`uncertain` e replay por `requestId`). A guarda entre instâncias agora é o journal acima, mas ele só foi testado sobre um IndexedDB **falso** (`src/test/fake-idb.ts`). Não estão provados: atomicidade e durabilidade do IndexedDB real do Chrome/Edge no service worker MV3, comportamento sob encerramento do worker no meio da transação, quota e eviction do navegador. Essa prova em browser real é **gate pendente** antes do wiring, junto com a prova nativa do import. Não há reconciliação explícita nem desbloqueio no piloto.
+- **Hibernação/reinício do worker apaga a memória** (ledger de capturas, `pending`/`uncertain` e replay por `requestId`). O journal acima passou em wrappers MV3 com IndexedDB real Chrome/Edge: atomicidade de claim, bloqueio após recriação do worker e opção strict. Não estão provados término no meio da transação, queda do SO/navegador, quota, eviction ou a integração de importação. A prova nativa do import continua como gate antes do wiring. Não há reconciliação explícita nem desbloqueio no piloto.
 - **A página pode forjar tudo**: globals, respostas, digests, o evento e capacidades. A validação do worker detecta inconsistências, não prova autenticidade, provider, versão, licença ou autorização. As capacidades WordPress reais continuam sendo a autorização.
 - O PUT same-value **limpa o cache CSS do site B inteiro** (`files_manager->clear_cache()`), muda `updated_at`/watermark e exige `manage_options`. Por isso continua como gate da coordenação antes de produção. Por causa da falha nativa de frontend sem invalidação, `finalizeCache:false` com variáveis agora é recusado antes de criar qualquer global.
 - O autosave nativo do Elementor pode gravar a revisão de autosave do documento sujo depois do import. Este código não chama save; salvar/publicar continua sendo ação explícita do usuário. Globals são persistidos antes da árvore: fechar sem salvar pode deixar recursos órfãos. O manifesto deve servir à reconciliação do operador, sem limpeza automática.
@@ -138,7 +138,7 @@ node <pnpm.mjs> --config.verify-deps-before-run=false exec vitest run src/global
 node <pnpm.mjs> --config.verify-deps-before-run=false run typecheck   # exit 0
 ```
 
-A prova do IndexedDB real em extensão privada está em andamento pela coordenação. Os primeiros claims e bloqueios passaram, mas o harness de reinício precisa de um nonce por instância e será repetido. **Nada disso constitui homologação.**
+A prova do journal em extensão privada foi concluída em Chrome/Edge, com nonce por instância e 12 verificações por navegador; [resultado e limites](GLOBAL_JOURNAL_BROWSER.md). Isso não homologa o import de produção.
 
 ### 2026-12-05 — journal durável
 

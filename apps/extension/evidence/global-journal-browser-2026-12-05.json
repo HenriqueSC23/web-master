@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-05",
+  "timezone": "America/Sao_Paulo",
+  "scope": "Real IndexedDB in a private test MV3 extension wrapping the fixed journal source. Not a production import or WordPress proof.",
+  "sourceJournalGitBytesSha256": "16623fab65b50bf3d8c99648f0897e68abfc9190fe72d41f0070d28a7b07cf94",
+  "runs": [
+    {
+      "checkedAt": "2026-12-05T16:44:42.196Z",
+      "browser": "Chrome/158.0.8127.108",
+      "sourceCommit": "b503b44318e13752366bc1cafd1e86ef8a9e847c",
+      "workingTreeJournalSha256": "16623fab65b50bf3d8c99648f0897e68abfc9190fe72d41f0070d28a7b07cf94",
+      "checks": {
+        "claimCommitted": true,
+        "pendingBlocks": true,
+        "workerRecreated": true,
+        "pendingSurvivesWorkerRestart": true,
+        "uncertainSurvivesWorkerRestart": true,
+        "noUncertainRelease": true,
+        "atomicClaim": true,
+        "completedReplayRefused": true,
+        "confirmedAbortPermitsNewOperation": true,
+        "openFailureClosed": true,
+        "corruptionClosed": true,
+        "strictDurabilityObserved": true
+      },
+      "passed": true
+    },
+    {
+      "checkedAt": "2026-12-05T16:37:01.186Z",
+      "browser": "Edg/158.0.4370.45",
+      "sourceCommit": "b503b44318e13752366bc1cafd1e86ef8a9e847c",
+      "workingTreeJournalSha256": "16623fab65b50bf3d8c99648f0897e68abfc9190fe72d41f0070d28a7b07cf94",
+      "checks": {
+        "claimCommitted": true,
+        "pendingBlocks": true,
+        "workerRecreated": true,
+        "pendingSurvivesWorkerRestart": true,
+        "uncertainSurvivesWorkerRestart": true,
+        "noUncertainRelease": true,
+        "atomicClaim": true,
+        "completedReplayRefused": true,
+        "confirmedAbortPermitsNewOperation": true,
+        "openFailureClosed": true,
+        "corruptionClosed": true,
+        "strictDurabilityObserved": true
+      },
+      "passed": true
+    }
+  ],
+  "method": [
+    "commit pinned and source journal/protocol checked unchanged",
+    "Vite bundles the actual journal; wrapper has no host permissions or WordPress access",
+    "claim committed; explicit ServiceWorker.stopWorker/startWorker and fresh execution nonce (targetId is not sufficient)",
+    "repeat after uncertain; no automatic unlock; independent atomic claims and replay refusal",
+    "negative probes use separate private test DBs; actual requested/effective transaction durability observed as strict"
+  ],
+  "limits": [
+    "No operating-system or browser crash, power failure, eviction, storage quota or termination mid-transaction was induced.",
+    "No production background import, AJAX/process_global_styles, WordPress mutation, document save or frontend rendering was tested here.",
+    "Chrome and Edge use temporary isolated profiles. Removing extension data removes the journal; no cleanup or unlocking is implemented."
+  ],
+  "earlierHarnessFailures": [
+    "Chrome reload triggerAction bookkeeping failed; next measurement incorrectly compared a reusable targetId. Replaced by worker stop/start and per-instance nonce.",
+    "First Edge wrapper attempt failed on triggerAction for about:blank before journal checks; wrapper now starts workers through the ServiceWorker domain."
+  ],
+  "passed": true
+}
