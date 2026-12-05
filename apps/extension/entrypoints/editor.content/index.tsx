@@ -1,5 +1,7 @@
 import { MEDIA_TRANSPORT_ENABLED } from '../../src/media/feature';
 import { createMediaClient } from '../../src/media/client';
+import { GLOBALS_CAPTURE_ENABLED } from '../../src/globals/feature';
+import { createGlobalsCaptureClient } from '../../src/globals/client';
 import { createRoot, type Root } from 'react-dom/client';
 import { createBridgeClient } from '../../src/bridge-client';
 import { EDITOR_MATCHES, checkEditorPage } from '../../src/editor-page';
@@ -30,6 +32,10 @@ export default defineContentScript({
       pageOrigin: window.location.origin,
     });
     const media = createMediaClient({postId:page.postId,send:message=>browser.runtime.sendMessage(message)});
+    // Somente leitura; sem gate, nenhum cliente nem seção.
+    const globals = GLOBALS_CAPTURE_ENABLED
+      ? createGlobalsCaptureClient({ postId: page.postId, pageOrigin: window.location.origin, send: message => browser.runtime.sendMessage(message) })
+      : undefined;
     const ui = await createShadowRootUi<Root>(ctx, {
       name: 'webmaster-panel',
       position: 'inline',
@@ -46,6 +52,7 @@ export default defineContentScript({
             diagnose={() => bridge.request('diagnose-environment')}
             native={native}
             media={MEDIA_TRANSPORT_ENABLED ? media : undefined}
+            globals={globals}
           />,
         );
         return root;
@@ -73,6 +80,7 @@ export default defineContentScript({
       bridge.dispose();
       native.dispose();
       media.dispose();
+      globals?.dispose();
       browser.runtime.onMessage.removeListener(listener);
     });
 
