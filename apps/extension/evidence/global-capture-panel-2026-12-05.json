@@ -1,0 +1,258 @@
+{
+  "unit": "F1 globals — real read-only proof of the packaged panel capture",
+  "date": "2026-12-05",
+  "base": "95895ea",
+  "harness": "apps/extension/scripts/global-tokens-panel.mjs",
+  "browser": "Chrome/158.0.8127.108 headless, isolated new profile, loopback CDP, Extensions.loadUnpacked + triggerAction (tab target)",
+  "path": "real Navigator click selects root → triggerAction opens panel → real wheel reveals section → real click → content client → runtime → background closed route → service → executeScript MAIN (2 fixed GETs) → parser outside MAIN → client revalidation → UI status",
+  "gate": {
+    "testedBuild": "GLOBALS_CAPTURE_ENABLED=true only in a copied temporary build; feature.ts restored right after the build and verified byte-identical",
+    "gateOn": {
+      "sha256": "e01e367c1f3437d27ca68576443248c3a1a89d8417e3e2e0628a0d36423ba5f8",
+      "files": 5,
+      "backgroundHasService": true,
+      "contentHasSection": true
+    },
+    "gateOff": {
+      "sha256": "cc08f62e489c0b2ba52cbe4a05bd4586e2bdf853e9738f1ab9b911ccbd760e68",
+      "files": 5,
+      "backgroundHasService": false,
+      "contentHasSection": true
+    },
+    "committedGate": false
+  },
+  "sites": {
+    "A66": {
+      "post": 66,
+      "root": "779ee20",
+      "stateOpened": {
+        "doc": 66,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": []
+      },
+      "stateSelected": {
+        "doc": 66,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "779ee20"
+        ]
+      },
+      "stateAfter": {
+        "doc": 66,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "779ee20"
+        ]
+      },
+      "summary": {
+        "elements": 4,
+        "globalClasses": 1,
+        "variables": 1,
+        "digest": "d3ced993aa6ce27f7f55092d592031f5",
+        "omissions": "nenhuma"
+      },
+      "status": "Capturado: 4 elementos, 1 classe, 1 variável. Digest d3ced993aa6ce27f7f55092d592031f5. Omissões: nenhuma. Temporário na extensão; nada enviado nem importado.",
+      "captureWindowRequests": [
+        {
+          "method": "GET",
+          "kind": "global-classes-styles"
+        },
+        {
+          "method": "GET",
+          "kind": "variables-list"
+        }
+      ],
+      "checks": {
+        "statusAccessible": true,
+        "forgedClickNoGet": true,
+        "forgedClickNoStatus": true,
+        "busyWhilePending": true,
+        "pendingText": true,
+        "focusOnButtonWhilePending": true,
+        "doubleClickNoSecondGet": true,
+        "captured": true,
+        "fourElementsOneClassOneVariable": true,
+        "digest32Hex": true,
+        "noOmissionsReported": true,
+        "temporaryNoSendNoImport": true,
+        "exactlyTwoCaptureGets": true,
+        "noNonGetDuringCapture": true,
+        "focusAfterResponse": true,
+        "cleanAndSelectionKept": true,
+        "modelUnchanged": true,
+        "panelInside390": true,
+        "darkTheme": true,
+        "recapture390": true,
+        "focusOn390Button": true,
+        "tabMovesAndShiftTabReturns": true,
+        "escapeCloses": true,
+        "cleanAfterUi": true
+      },
+      "ui390": {
+        "panel": {
+          "left": 54,
+          "right": 374,
+          "top": 48,
+          "bottom": 828
+        },
+        "button": {
+          "left": 67,
+          "right": 212.015625,
+          "top": 735.0625,
+          "bottom": 763.90625
+        },
+        "vw": 390,
+        "vh": 844,
+        "bg": "rgb(31, 31, 30)",
+        "overflowX": false
+      },
+      "afterTab": {
+        "inPanel": false,
+        "same": false,
+        "tag": "BODY"
+      }
+    },
+    "B135": {
+      "post": 135,
+      "root": "60632476",
+      "stateOpened": {
+        "doc": 135,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": []
+      },
+      "stateSelected": {
+        "doc": 135,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "60632476"
+        ]
+      },
+      "stateAfter": {
+        "doc": 135,
+        "isChangedType": "boolean",
+        "isChanged": false,
+        "selection": [
+          "60632476"
+        ]
+      },
+      "summary": {
+        "elements": 4,
+        "globalClasses": 1,
+        "variables": 1,
+        "digest": "55cbc72ca339fef9c6b3ab9145742a88",
+        "omissions": "nenhuma"
+      },
+      "status": "Capturado: 4 elementos, 1 classe, 1 variável. Digest 55cbc72ca339fef9c6b3ab9145742a88. Omissões: nenhuma. Temporário na extensão; nada enviado nem importado.",
+      "captureWindowRequests": [
+        {
+          "method": "GET",
+          "kind": "global-classes-styles"
+        },
+        {
+          "method": "GET",
+          "kind": "variables-list"
+        }
+      ],
+      "checks": {
+        "statusAccessible": true,
+        "forgedClickNoGet": true,
+        "forgedClickNoStatus": true,
+        "busyWhilePending": true,
+        "pendingText": true,
+        "focusOnButtonWhilePending": true,
+        "doubleClickNoSecondGet": true,
+        "captured": true,
+        "fourElementsOneClassOneVariable": true,
+        "digest32Hex": true,
+        "noOmissionsReported": true,
+        "temporaryNoSendNoImport": true,
+        "exactlyTwoCaptureGets": true,
+        "noNonGetDuringCapture": true,
+        "focusAfterResponse": true,
+        "cleanAndSelectionKept": true,
+        "modelUnchanged": true
+      }
+    }
+  },
+  "digestCrossCheck": "UI digests equal the offline pipeline (real service → route → client) over the private 2026-12-04 capture artifacts (optional vitest WM_GLOBAL_CAPTURE_FILES + WM_GLOBAL_PANEL_DIGESTS)",
+  "digestFormat": "SHA-256 truncated to 16 bytes = 32 hex (protocol format), not 64 hex",
+  "tabNote": "Tab from the globals button (last focusable) leaves the non-modal panel to BODY; Shift+Tab returns to the button. No focus trap (pre-existing panel behaviour).",
+  "keyedSnapshots": {
+    "script": "integration .local/claude-globals/keyed-snapshot.py (read-only SQL hashes incl. posts/postmeta/options/kit)",
+    "attempt1": {
+      "before": "panel-before-1796488173541",
+      "after": "panel-after-1796488173541",
+      "outcome": "harness failure CDP_Extensions.triggerAction (page target instead of tab target) before any capture click; also showed _elementor_notifications_data, then added to the explicit housekeeping list",
+      "changes": [
+        {
+          "site": "a",
+          "option": "_elementor_free_to_pro_upsell"
+        },
+        {
+          "site": "a",
+          "option": "_elementor_notifications_data"
+        },
+        {
+          "site": "a",
+          "option": "_elementor_v4_promotions"
+        },
+        {
+          "site": "a",
+          "option": "elementor_conversion_banner_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_pointer_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_pro_setup_panel_promotion_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_side_menu_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_sticky_panel_promotion_assets_data"
+        },
+        {
+          "site": "a",
+          "option": "elementor_theme_builder_promotion_assets_data"
+        }
+      ]
+    },
+    "passingRun": {
+      "before": "panel-before-1796488269339",
+      "after": "panel-after-1796488269339",
+      "changes": [
+        {
+          "site": "b",
+          "option": "_elementor_free_to_pro_upsell"
+        },
+        {
+          "site": "b",
+          "option": "_elementor_notifications_data"
+        },
+        {
+          "site": "b",
+          "option": "_elementor_v4_promotions"
+        },
+        {
+          "site": "b",
+          "option": "elementor_pro_setup_panel_promotion_assets_data"
+        }
+      ],
+      "housekeepingOnly": true
+    },
+    "postsMetaKitChanged": false
+  },
+  "writes": "none by the harness or extension flow: no save/publish/import/upload/cache clear/$e.run; only GETs during capture windows (all requests in each window were GET)",
+  "privateArtifacts": "apps/extension/test-results/globals/panel-1796488269339 (results.json, build-gate-on copy, profile; ignored)",
+  "passed": true
+}
