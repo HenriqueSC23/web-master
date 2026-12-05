@@ -5,6 +5,8 @@ import { TOGGLE_PANEL_MESSAGE } from '../src/runtime-constants';
 import { NATIVE_FIXTURES } from '../src/native/fixtures';
 import { NATIVE_CHANNEL, toWire } from '../src/native/protocol';
 import { createNativeService } from '../src/native/service';
+import { GLOBALS_CAPTURE_ENABLED, isGlobalsMessage, routeGlobalsCapture } from '../src/globals/feature';
+import { createGlobalsService } from '../src/globals/service';
 
 /**
  * Funções privilegiadas concretas:
@@ -31,7 +33,16 @@ export default defineBackground(() => {
   });
 
   const media = createMediaService({extensionId:browser.runtime.id,executeInMain:({tabId,documentId,func,args})=>browser.scripting.executeScript({target:{tabId,documentIds:[documentId]},world:'MAIN',func,args})});
+  // Captura de globals somente leitura atrás do gate; `import` é recusado pelo roteador sempre.
+  const globals = GLOBALS_CAPTURE_ENABLED
+    ? createGlobalsService({ extensionId: browser.runtime.id, executeInMain: ({ tabId, documentId, func, args }) =>
+      browser.scripting.executeScript({ target: { tabId, documentIds: [documentId] }, world: 'MAIN', func, args }) })
+    : null;
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (isGlobalsMessage(message)) {
+      routeGlobalsCapture(message, sender, { enabled: GLOBALS_CAPTURE_ENABLED, service: globals }).then(sendResponse, () => sendResponse({ ok: false, type: 'failure', code: 'exception' }));
+      return true;
+    }
     if(MEDIA_TRANSPORT_ENABLED&&typeof message==='object'&&message!==null&&(message as {channel?:unknown}).channel===MEDIA_CHANNEL){media.handle(message,sender).then(sendResponse,()=>sendResponse({ok:false,code:'uncertain'}));return true;}
     if (typeof message !== 'object' || message === null || (message as { channel?: unknown }).channel !== NATIVE_CHANNEL) return false;
     native.handle(message, sender).then(reply => sendResponse(toWire(reply)), () => sendResponse(toWire({ ok: false, code: 'exception' })));
