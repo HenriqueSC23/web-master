@@ -2,7 +2,7 @@
 
 Data: 2026-12-04. Frente Claude Code (assinatura existente, sem API paga, reset ou overage), branch `codex/poc-global-import-adapter`, base `1cd8474`. Arquivos novos: `src/globals/{protocol,import-page,service}.ts` e os testes `import-page.test.ts` e `service.test.ts`.
 
-**O adaptador está DESLIGADO; o wiring permanece BLOQUEADO até a guarda durável de incerteza e a prova nativa.** Nenhum entrypoint, background, painel ou UI registra o canal `webmaster.poc.globals`. Nada foi executado contra WordPress, browser, Docker ou REST reais. Os testes são unitários com editor e backend falsos e **não homologam a integração**. A prova real cabe à coordenação, antes de qualquer conexão.
+**O adaptador está DESLIGADO; o wiring do IMPORT permanece BLOQUEADO até a prova do journal em IndexedDB real do navegador e a prova nativa do import.** A guarda durável existe em código (2026-12-05, seção abaixo), mas só foi exercitada sobre um IndexedDB falso. Nenhum entrypoint, background, painel ou UI registra o canal `webmaster.poc.globals`. Nada foi executado contra WordPress, browser, Docker ou REST reais. Os testes são unitários com editor e backend falsos e **não homologam a integração**. A prova real cabe à coordenação, antes de qualquer conexão.
 
 ## Fonte estudada (ZIP pinado)
 
@@ -37,6 +37,29 @@ Data: 2026-12-04. Frente Claude Code (assinatura existente, sem API paga, reset 
 
 Sucesso devolve `rootId`, IDs de elementos e estilos, `classMap`, `variableMap`, o manifesto (só recursos novos: `{id, label efetivo, sourceId}` e contagem de não atribuídos), `cache: finalized|no-variables` e `notes` (watermark e `updated_at` alterados, cache CSS do site limpo e **`document-unsaved` obrigatória**). Em falha de finalização, `finalizedVariableIds` lista somente o prefixo confirmado de IDs novos deste manifesto (máximo 10); ausente quando o resultado é desconhecido. PUTs tentados sem confirmação não são tratados como finalizados. Não há HTML, CSS, conteúdo ou segredos na resposta.
 
+## Journal durável de incerteza (2026-12-05)
+
+`src/globals/journal.ts`: `createIdbImportJournal(indexedDB)`, API nativa do worker na origem da extensão, sem permissão `storage` e sem lib nova. O serviço recebe o journal por injeção (`deps.journal`). **Ausente = import recusado** com `journal`/`journal-unavailable` antes de qualquer passo MAIN. A captura (só GET) não usa o journal.
+
+- **Registros mínimos.** Banco `webmaster-globals-import-journal`, versão 1, dois stores sem keyPath:
+  - `targets["http://127.0.0.1:8087#135"] = {v:1, target, state, operationId}`;
+  - `operations[operationId] = {v:1, target, state}`.
+
+  `operationId` é SHA-256 truncado (32 hex) de alvo+`requestId`. Não guarda bundle, árvore, labels, IDs ou digests de classe/variável, manifesto, URL livre ou segredo. Só o alvo fixo do piloto é aceito.
+- **Claim antes do primeiro passo MAIN, inclusive o `read`.** Uma transação `readwrite` lê o alvo e o `operationId` e grava `pending`. O resultado só vale depois de `complete`. O IndexedDB serializa transações com escopo sobreposto, inclusive entre instâncias do worker; o teste usa duas instâncias sobre o mesmo banco falso.
+  - Alvo `pending`/`uncertain`: o import responde `uncertain`/`journal-blocked`, e a memória da instância também fica bloqueada.
+  - `operationId` já registrado: responde `rejected`/`request-used`, sem nova escrita, mesmo após reinício e recaptura.
+- **Settle da mesma operação, só a partir de `pending`.**
+  - `complete`: sucesso confirmado.
+  - `aborted`: recusa antes de qualquer escrita (ex.: dirty, raiz alterada, local).
+  - `uncertain`: qualquer falha depois de a escrita começar, ou exceção interna.
+
+  `uncertain` é terminal no piloto. Se o settle falhar ou estourar o prazo, o registro continua `pending` (bloqueio pessimista). A resposta vira `uncertain`/`journal-settle`, com o manifesto se o import tinha terminado, e a memória bloqueia o alvo.
+- **Depois de `complete`/`aborted`** só um gesto novo (outro `requestId`) com recaptura fresca pode reivindicar. O `requestId` anterior nunca reescreve.
+- **Falha fechada.** Falha de abrir, upgrade inesperado, schema ausente, registro corrompido (chave extra, versão ou estado desconhecido), commit abortado ou prazo de 5 s estourado recusam o import (`journal-*`) sem passo MAIN. Se o prazo estourar no claim, a memória fica bloqueada, porque o claim pode ter comitado depois.
+- **Sem saída por API.** Não há expiração, eviction, clear, delete, unlock, reconciliação ou retry: o objeto expõe só `claim` e `settle`. Acima de 4096 operações registradas, novos claims são recusados (`journal-full`). Timeout de passo MAIN não é cancelamento. GET, captura e falha anterior à escrita de uma nova tentativa nunca liberam uma incerteza anterior.
+- **O banco não é segredo.** Ele é privado da origem `chrome-extension://<id>`, mas não é fronteira de segurança: quem controla o perfil (DevTools da extensão, arquivos do perfil) pode ler, alterar ou apagar o banco. Apagar o perfil ou os dados da extensão remove a guarda. Desbloquear um alvo exige procedimento manual do operador, não definido neste piloto.
+
 ## Segurança e estados
 
 - O remetente precisa ser exatamente esta extensão, `tab`, `frameId 0` e `documentId`, com origem de laboratório. A URL tem a forma exata `/wp-admin/post.php?post=N&action=elementor`, sem extras nem fragmento. As páginas 5/25/32 são protegidas. Mensagens são limitadas antes do schema (88 KiB, 5000 valores, profundidade 50) e o protocolo é `strictObject`. Não existe campo de modo, comando, caminho, URL ou código.
@@ -48,7 +71,7 @@ Sucesso devolve `rootId`, IDs de elementos e estilos, `classMap`, `variableMap`,
 
 - **Nada real foi executado.** Não estão provados o formato real das respostas, a previsão de labels contra o servidor, a ordem do preview depois do `keep_create`, o evento nativo atualizando os stores, a invalidação do kit CSS e o render no frontend. A única evidência nativa do PUT same-value é a prova anterior da coordenação, com chamada manual e não por este código.
 - Os fakes emulam o `keep_create` de forma simplificada e independente. Rotas e formatos seguem a leitura da fonte acima, não capturas reais.
-- **Hibernação/reinício do worker apaga o ledger e os estados `pending`/`uncertain`.** Sem recaptura o import responde `source`, mas uma recaptura pode reabrir a tentativa: o bloqueio entre hibernações ainda não existe. A guarda durável com reconciliação explícita continua **PENDENTE** e é gate obrigatório antes de conectar a UI; a trava em memória não satisfaz esse requisito.
+- **Hibernação/reinício do worker apaga a memória** (ledger de capturas, `pending`/`uncertain` e replay por `requestId`). A guarda entre instâncias agora é o journal acima, mas ele só foi testado sobre um IndexedDB **falso** (`src/test/fake-idb.ts`). Não estão provados: atomicidade e durabilidade do IndexedDB real do Chrome/Edge no service worker MV3, comportamento sob encerramento do worker no meio da transação, quota e eviction do navegador. Essa prova em browser real é **gate pendente** antes do wiring, junto com a prova nativa do import. Não há reconciliação explícita nem desbloqueio no piloto.
 - **A página pode forjar tudo**: globals, respostas, digests, o evento e capacidades. A validação do worker detecta inconsistências, não prova autenticidade, provider, versão, licença ou autorização. As capacidades WordPress reais continuam sendo a autorização.
 - O PUT same-value **limpa o cache CSS do site B inteiro** (`files_manager->clear_cache()`), muda `updated_at`/watermark e exige `manage_options`. Por isso continua como gate da coordenação antes de produção. Por causa da falha nativa de frontend sem invalidação, `finalizeCache:false` com variáveis agora é recusado antes de criar qualquer global.
 - O autosave nativo do Elementor pode gravar a revisão de autosave do documento sujo depois do import. Este código não chama save; salvar/publicar continua sendo ação explícita do usuário. Globals são persistidos antes da árvore: fechar sem salvar pode deixar recursos órfãos. O manifesto deve servir à reconciliação do operador, sem limpeza automática.
@@ -67,7 +90,7 @@ node <pnpm.mjs> run typecheck                                                   
 node <pnpm.mjs> test                                                                           # 31 arquivos, 761 aprovados, 2 ignorados (opcionais preexistentes)
 ```
 
-A suíte completa acima foi executada em `85bb430`, **antes** das correções finais; não foi repetida após elas. Após concluir o patch parcial Claude com Codex (limite Claude de cinco horas esgotado, exceção vigente), foram executados novamente os dois arquivos focados: **40 aprovados**, e typecheck **exit 0**. Nenhuma chamada real a WordPress/Docker/REST foi feita nesta retomada.
+Retomada de 2026-12-05 (journal, só código e fakes): ver o fim desta seção. A suíte completa acima foi executada em `85bb430`, **antes** das correções finais; não foi repetida após elas. Após concluir o patch parcial Claude com Codex (limite Claude de cinco horas esgotado, exceção vigente), foram executados novamente os dois arquivos focados: **40 aprovados**, e typecheck **exit 0**. Nenhuma chamada real a WordPress/Docker/REST foi feita nesta retomada.
 
 Invariantes cobertas:
 
@@ -86,3 +109,25 @@ Invariantes cobertas:
 - autocontenção e superfície fixa da função MAIN (execução a partir do texto e varredura de tokens proibidos).
 
 Mutation probes não foram executados: a permissão da sessão negou o comando.
+
+### 2026-12-05 — journal durável
+
+Claude Code com a assinatura existente, sem API paga, crédito, reset ou overage, a partir de `4a312a3`. Nenhum acesso a WordPress, REST real, browser, Docker ou CDP.
+
+```sh
+node <pnpm.mjs> --config.verify-deps-before-run=false run typecheck            # exit 0
+node <pnpm.mjs> --config.verify-deps-before-run=false exec vitest run src/globals
+# 7 arquivos, 258 aprovados, 2 ignorados (opcionais preexistentes)
+```
+
+- `journal.test.ts` (11): claim/bloqueio entre instâncias, claims concorrentes, `request-used`, metadados mínimos sem API de limpeza, alvo fixo, registros corrompidos, falha de abrir/commit, teto sem eviction.
+- `service.test.ts` (35, dos quais 10 novos):
+  - sem journal = zero passos MAIN;
+  - incerteza pós-escrita sobrevive à recriação do worker, a outra aba e à recaptura;
+  - `pending` órfão bloqueia;
+  - `requestId` completo ou abortado não reescreve após reinício, enquanto gesto novo com recaptura segue;
+  - falha de abrir, commit ou prazo do journal sem MAIN;
+  - settle falho vira `uncertain`, que continua bloqueado;
+  - `cache-gate` e captura não tocam o journal.
+
+A suíte completa da extensão não foi repetida nesta retomada (só arquivos de globals foram alterados).
