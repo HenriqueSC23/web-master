@@ -81,6 +81,25 @@ describe('journal de import (IndexedDB falso)', () => {
     expect(await journal.settle(JOURNAL_TARGET, OP1, 'complete')).toBe(false);
   });
 
+  it('exige durability strict em toda transação; perfil que ignora ou recusa a opção falha fechado sem gravar', async () => {
+    const fake = createFakeIdb();
+    const journal = createIdbImportJournal(fake.factory);
+    expect(await journal.claim(JOURNAL_TARGET, OP1)).toEqual({ ok: true });
+    expect(await journal.settle(JOURNAL_TARGET, OP1, 'complete')).toBe(true);
+    expect(fake.controls.requested).toEqual(['strict', 'strict']);
+    for (const profile of ['ignore', 'throw'] as const) {
+      fake.controls.durability = profile;
+      expect(await journal.claim(JOURNAL_TARGET, OP2)).toEqual({ ok: false, reason: 'unavailable' });
+    }
+    expect([...stores(fake)!.get('operations')!.keys()]).toEqual([OP1]);
+    // Com claim pendente, settle também não grava sob perfil incompatível (sem fallback relaxed).
+    fake.controls.durability = 'honor';
+    expect(await journal.claim(JOURNAL_TARGET, OP2)).toEqual({ ok: true });
+    fake.controls.durability = 'ignore';
+    expect(await journal.settle(JOURNAL_TARGET, OP2, 'complete')).toBe(false);
+    expect(fake.controls.requested.every(d => d === 'strict')).toBe(true);
+  });
+
   it('falha de abrir ou de commit: recusa, e nada fica gravado pelo claim que falhou', async () => {
     const fake = createFakeIdb();
     fake.controls.failOpen = true;

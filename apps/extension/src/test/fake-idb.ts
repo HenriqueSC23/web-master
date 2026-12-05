@@ -15,11 +15,18 @@ export interface FakeIdbControls {
   /** Próximos N commits falham (transação abortada pelo "navegador"). */
   failCommits: number;
   hangOpen: boolean;
+  /**
+   * Perfil da opção `durability`: `honor` (expõe o pedido em `tx.durability`), `ignore` (navegador
+   * sem suporte: sempre `'default'`) ou `throw` (opção recusada ao criar a transação).
+   */
+  durability: 'honor' | 'ignore' | 'throw';
+  /** Durabilidade pedida em cada transação criada (para asserções). */
+  requested: unknown[];
 }
 
 export function createFakeIdb() {
   const databases = new Map<string, DbRecord>();
-  const controls: FakeIdbControls = { failOpen: false, failCommits: 0, hangOpen: false };
+  const controls: FakeIdbControls = { failOpen: false, failCommits: 0, hangOpen: false, durability: 'honor', requested: [] };
   let queue: Promise<void> = Promise.resolve();
   const later = (fn: () => void) => setTimeout(fn, 0);
 
@@ -32,9 +39,12 @@ export function createFakeIdb() {
       close() {},
       onversionchange: null,
       onclose: null,
-      transaction(names: string[], mode: string) {
+      transaction(names: string[], mode: string, options?: { durability?: string }) {
         if (mode !== 'readwrite' || names.some(n => !record.stores.has(n))) throw new Error('NotFoundError');
-        const tx: any = { oncomplete: null, onabort: null, onerror: null };
+        controls.requested.push(options?.durability);
+        if (controls.durability === 'throw' && options?.durability !== undefined) throw new TypeError('durability');
+        const durability = controls.durability === 'honor' ? options?.durability ?? 'default' : 'default';
+        const tx: any = { oncomplete: null, onabort: null, onerror: null, durability };
         let state: 'waiting' | 'active' | 'finished' = 'waiting';
         let pending = 0;
         let staged: Map<string, Store> = new Map();
