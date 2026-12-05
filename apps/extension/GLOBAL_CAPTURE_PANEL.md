@@ -124,3 +124,30 @@ Evidência sanitizada: [evidence/global-capture-panel-2026-12-05.json](evidence/
 - Import continua desligado e não foi exercitado.
 - Não houve matriz completa nem prova de reduced motion.
 - Com o gate ligado e o editor limpo, a página ainda pode forjar as respostas da função MAIN; o worker e o cliente validam a forma, não a autenticidade.
+
+## Política restrita do snapshot e opção Edge — ajuste pós-QA (2026-12-05)
+
+A revisão QA `8b26358` (achado N1) apontou que a regex de housekeeping do harness era ampla demais. Ela foi substituída pelo helper puro `scripts/global-snapshot-policy.mjs`, com três vereditos:
+
+- **`unchanged`**: diff vazio.
+- **`review`**: somente `{site:'a'|'b', option}`, com `option` exatamente igual a uma das quatro opções observadas na prova anterior: `_elementor_free_to_pro_upsell`, `_elementor_notifications_data`, `_elementor_v4_promotions` e `elementor_pro_setup_panel_promotion_assets_data`. É uma revisão explícita, listada em `report.snapshots.review`; nunca é tratada como "inalterado".
+- **`fail`**: qualquer outra coisa. Isso inclui outra opção, nome parecido, campo extra, site desconhecido, entrada malformada e qualquer mudança em post, meta, kit ou recurso global, mesmo ao lado de opções conhecidas.
+
+Nomes antes tolerados pela regex agora falham, como `_elementor_assets_data`, `elementor_atomic_cache_validity__*` e outros `*_assets_data`. O harness só passa com veredito `unchanged` ou `review` e grava `snapshots.verdict`, `snapshots.review` e `snapshots.unknownCount`.
+
+A prova anterior (`panel-1796488269339`) teve exatamente as quatro opções em B. Pela política nova ela seria `review`, não `fail`. O histórico e os perfis privados foram preservados.
+
+Teste do helper, que usa `node:test` e por isso fica fora do include do Vitest:
+
+```
+node --test scripts/global-snapshot-policy.node-test.mjs   → 5 aprovados
+node --check scripts/global-tokens-panel.mjs                → ok
+```
+
+**Navegador:** o harness aceita `--browser chrome|edge` (lista fechada, padrão `chrome`). Passa o nome para `launch()` e grava `browserName` no relatório. A interface, os parsers e o gate não mudaram. O comando para a coordenação rodar no Edge é:
+
+```
+node scripts/global-tokens-panel.mjs --browser edge --secrets-dir <secrets> --snapshot-script <integração>/.local/claude-globals/keyed-snapshot.py
+```
+
+**O Edge não foi executado nesta frente e não há aprovação Edge.** Neste ajuste não houve browser, WordPress, REST, Docker nem rebuild, e o gate continua `false`.

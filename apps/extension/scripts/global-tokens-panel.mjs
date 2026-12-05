@@ -1,6 +1,6 @@
 // F1 globals: READ-ONLY real proof of the PACKAGED panel capture (client → runtime → background →
 // executeScript MAIN → parser outside MAIN → UI summary), on A66 and B135.
-// node scripts/global-tokens-panel.mjs --secrets-dir <dir> --snapshot-script <keyed-snapshot.py>
+// node scripts/global-tokens-panel.mjs --secrets-dir <dir> --snapshot-script <keyed-snapshot.py> [--browser chrome|edge]
 //
 // The capture gate is flipped false→true ONLY for a temporary test build; `finally` restores the
 // exact original feature.ts and rebuilds gate-off. Both build trees are hashed. Nothing is committed
@@ -14,11 +14,15 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { check, launch, login, newTab, openEditor, pause, visibleFn } from './cdp-lab.mjs';
+import { classifySnapshotChanges } from './global-snapshot-policy.mjs';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), arg = name => { const i = args.indexOf(name); check(i >= 0 && args[i + 1], `ARG_${name}`); return args[i + 1]; };
 const secretsDir = arg('--secrets-dir'), snapshotScript = fs.realpathSync(arg('--snapshot-script'));
 check(path.basename(snapshotScript) === 'keyed-snapshot.py', 'SNAPSHOT_SCRIPT');
+// Closed enum; default chrome. Only the browser binary changes, never the GUI/parsers/gate.
+const browserName = args.includes('--browser') ? arg('--browser') : 'chrome';
+check(browserName === 'chrome' || browserName === 'edge', 'BROWSER_NOT_ALLOWED');
 
 const SCOPES = [
   { key: 'A66', site: 'a', origin: 'http://127.0.0.1:8086', post: 66, root: '779ee20', ui: true },
@@ -28,7 +32,7 @@ const stamp = Date.now();
 const evidence = path.join(app, 'test-results', 'globals', `panel-${stamp}`);
 fs.mkdirSync(evidence, { recursive: true });
 const sha = data => createHash('sha256').update(data).digest('hex');
-const report = { checkedAt: new Date().toISOString(), steps: [], builds: {}, sites: {}, snapshots: {} };
+const report = { checkedAt: new Date().toISOString(), browserName, steps: [], builds: {}, sites: {}, snapshots: {} };
 const save = () => fs.writeFileSync(path.join(evidence, 'results.json'), JSON.stringify(report, null, 2));
 const step = name => { report.steps.push(name); save(); console.log(JSON.stringify({ step: name })); };
 
@@ -70,9 +74,8 @@ function diffSnapshots(before, after) {
   }
   return changes;
 }
-// Housekeeping options Elementor refreshes on editor load (observed 2026-12-04/05; notifications_data
-// added after the first 2026-12-05 attempt). Listed in the report; any other change fails.
-const HOUSEKEEPING = /^(_elementor_free_to_pro_upsell|_elementor_v4_promotions|_elementor_notifications_data|_elementor_assets_data|elementor_atomic_cache_validity__(global|local)|elementor_[a-z_]+_(promotion_)?assets_data)$/;
+// Snapshot policy: closed set of 4 observed options → explicit REVIEW; anything else → FAIL
+// (scripts/global-snapshot-policy.mjs).
 
 // ---------- page expressions ----------
 const host = `document.querySelector('webmaster-panel')`, sroot = `${host}?.shadowRoot`;
@@ -255,7 +258,7 @@ try {
   fs.writeFileSync(featureFile, original); restored = true;
 
   step('snapshot-before'); before = keyedSnapshot(`panel-before-${stamp}`); report.snapshots.before = before.name;
-  browser = await launch('chrome', path.join(evidence, 'profile'));
+  browser = await launch(browserName, path.join(evidence, 'profile'));
   const { cdp } = browser;
   report.browser = (await cdp.send('Browser.getVersion')).product;
   const { id: ext } = await cdp.send('Extensions.loadUnpacked', { path: build });
@@ -280,14 +283,17 @@ try {
       report.snapshots.after = after.name;
       const changes = diffSnapshots(before.records, after.records);
       report.snapshots.changes = changes;
-      report.snapshots.housekeepingOnly = changes.every(ch => ch.option && HOUSEKEEPING.test(ch.option));
+      const policy = classifySnapshotChanges(changes);
+      report.snapshots.verdict = policy.verdict; // unchanged | review | fail
+      report.snapshots.review = policy.review;
+      report.snapshots.unknownCount = policy.unknown.length;
     } catch { report.snapshotAfterFailure = 'SNAPSHOT_AFTER_FAILED'; }
   }
   report.failure = failure ?? null;
-  report.passed = !failure && !report.buildRestoreFailure && !report.snapshotAfterFailure && report.snapshots.housekeepingOnly === true
+  report.passed = !failure && !report.buildRestoreFailure && !report.snapshotAfterFailure && report.snapshots.verdict !== undefined && report.snapshots.verdict !== 'fail'
     && report.builds.gateOff?.backgroundHasService === false
     && SCOPES.every(sc => report.sites[sc.key] && Object.values(report.sites[sc.key].checks).length && Object.values(report.sites[sc.key].checks).every(Boolean));
   save();
 }
-console.log(JSON.stringify({ evidence: path.relative(app, evidence), passed: report.passed, failure: report.failure, buildRestoreFailure: report.buildRestoreFailure ?? null, snapshotChanges: report.snapshots.changes?.length ?? null }));
+console.log(JSON.stringify({ evidence: path.relative(app, evidence), browserName, passed: report.passed, snapshotVerdict: report.snapshots.verdict ?? null, failure: report.failure, buildRestoreFailure: report.buildRestoreFailure ?? null, snapshotChanges: report.snapshots.changes?.length ?? null }));
 process.exitCode = report.passed ? 0 : 1;
