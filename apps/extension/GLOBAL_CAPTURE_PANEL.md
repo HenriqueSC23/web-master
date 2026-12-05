@@ -72,3 +72,55 @@ Com o gate falso, o `background.js` construído não contém o serviço de globa
 - As omissões exibidas são as que a revalidação do cliente encontra. O worker já devolve o bundle normalizado pelo parser, então a canonicalização de flags padrão vista na prova real (ver [GLOBAL_CAPTURE.md](GLOBAL_CAPTURE.md)) não aparece aqui; o protocolo não transporta esse dado.
 - O digest usa `crypto.subtle` no content script. `127.0.0.1` e `localhost` são contextos seguros, mas sem `subtle` a resposta seria recusada como `invalid-reply`.
 - A página pode forjar o editor e as respostas da função MAIN. O worker e o cliente validam a forma, mas não provam autenticidade, provider ou versão.
+
+## Prova real somente leitura do painel empacotado — 2026-12-05
+
+Harness: `scripts/global-tokens-panel.mjs` (base `95895ea`). Rodou no Chrome 158 headless, com perfil novo isolado, CDP em loopback, `Extensions.loadUnpacked` e `Extensions.triggerAction` (target do tipo `tab`). O login foi pelo formulário nativo com os secrets locais; nada de senha, cookie, nonce ou configuração foi lido ou registrado.
+
+**Gate:** `GLOBALS_CAPTURE_ENABLED=true` existiu só num build temporário copiado para `test-results`. O `feature.ts` foi restaurado logo após o build, conferido byte a byte, e o `.output` foi reconstruído com o gate desligado. O commit não contém o gate ligado.
+
+| Build | Árvore SHA-256 (5 arquivos) | Serviço no background | Seção no content |
+| --- | --- | --- | --- |
+| Testado (gate on) | `e01e367c1f3437d27ca68576443248c3a1a89d8417e3e2e0628a0d36423ba5f8` | sim | sim |
+| Restaurado (gate off) | `cc08f62e489c0b2ba52cbe4a05bd4586e2bdf853e9738f1ab9b911ccbd760e68` | não | componente presente, não renderizado |
+
+**Caminho real executado em cada página:**
+1. Clique real no Navigator seleciona o root.
+2. `triggerAction` abre o painel e a roda real do mouse leva até a seção.
+3. Clique real no botão.
+4. A partir daí: content → runtime → roteador fechado do background → serviço → `executeScript` MAIN com dois GETs fixos → parser fora do MAIN → revalidação no cliente → status na UI.
+
+| Página | root | Status | Digest (32 hex) |
+| --- | --- | --- | --- |
+| A66 | `779ee20` | 4 elementos, 1 classe, 1 variável, omissões: nenhuma | `d3ced993aa6ce27f7f55092d592031f5` |
+| B135 | `60632476` | 4 elementos, 1 classe, 1 variável, omissões: nenhuma | `55cbc72ca339fef9c6b3ab9145742a88` |
+
+O digest é o do protocolo: SHA-256 truncado em 16 bytes, ou seja, 32 hex, não 64. Os dois digests da UI batem com o mesmo pipeline rodado offline (serviço real → roteador → cliente) sobre os artefatos privados da captura de 2026-12-04. Para isso há um teste opcional em `client.test.ts`, ativado por `WM_GLOBAL_CAPTURE_FILES` e `WM_GLOBAL_PANEL_DIGESTS`.
+
+**Checks aprovados nos dois sites:**
+- Clique forjado via `.click()` da página: nenhum GET e nenhuma mudança de status.
+- Com o GET de classes retido pelo CDP na fase Response:
+  - `aria-busy` e `aria-disabled` ligados, botão não `disabled`, texto "Capturando…" e foco no botão;
+  - um segundo clique real durante a pendência não gerou outro GET.
+- A resposta foi liberada sem alteração; nada foi simulado.
+- Na janela da captura houve exatamente dois GETs (`global-classes/styles` e `variables/list`) e nenhuma requisição que não fosse GET.
+- Foco no botão depois da resposta e status com `role=status` polite/atomic.
+- `isChanged` booleano `false` antes e depois, a seleção continua o root e o modelo do documento tem o mesmo hash.
+
+**Só em A66 (largura 390 px, tema escuro):**
+- Painel inteiro dentro da viewport, sem overflow horizontal, fundo escuro `rgb(31, 31, 30)`.
+- Uma nova captura pela UI também deu certo.
+- Escape fecha o painel e o documento continua limpo.
+- Tab a partir do botão, que é o último focável, sai do painel não-modal para o `BODY`, e Shift+Tab volta ao botão. Não há foco preso; esse comportamento já existia no painel.
+
+**Snapshots por chave** (nomes novos `panel-{before,after}-1796488269339`): posts, postmeta, kit e CPTs de globals sem mudança. Mudaram só opções de housekeeping do Elementor em B: `_elementor_free_to_pro_upsell`, `_elementor_notifications_data`, `_elementor_v4_promotions` e `elementor_pro_setup_panel_promotion_assets_data`.
+
+**Tentativa 1:** falhou no roteiro, antes de qualquer clique de captura. `Extensions.triggerAction` recebeu o target `page` em vez do `tab`. O comparador também falhou fechado porque `_elementor_notifications_data` (site A) não estava na lista explícita; a opção foi incluída nominalmente.
+
+Evidência sanitizada: [evidence/global-capture-panel-2026-12-05.json](evidence/global-capture-panel-2026-12-05.json). Os perfis e a cópia do build testado ficam ignorados em `test-results/globals/panel-*`; a remoção desses diretórios foi bloqueada pela política e não foi contornada.
+
+**Limites:**
+- Só Chrome; Edge não foi testado.
+- Import continua desligado e não foi exercitado.
+- Não houve matriz completa nem prova de reduced motion.
+- Com o gate ligado e o editor limpo, a página ainda pode forjar as respostas da função MAIN; o worker e o cliente validam a forma, não a autenticidade.

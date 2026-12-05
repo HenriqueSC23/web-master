@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { realService, sender, testBundle, VARIABLE_ID } from '../test/globals-capture-fixture';
+import { createGlobalsService } from './service';
+import { EXT, realService, sender, testBundle, VARIABLE_ID } from '../test/globals-capture-fixture';
 import { createGlobalsCaptureClient } from './client';
 import { routeGlobalsCapture } from './feature';
 
@@ -99,5 +101,20 @@ describe('globals capture client (isolated world; unit, not WordPress)', () => {
     expect(await client.capture(true)).toEqual({ ok: false, code: 'unreachable' });
     expect(send).toHaveBeenCalledTimes(1);
     expect(testBundle().tree.id).toBe('f01root');
+  });
+
+  // Private real artifacts (never committed): WM_GLOBAL_CAPTURE_FILES=<A66>;<B135> and the digests
+  // shown by the real packaged panel, WM_GLOBAL_PANEL_DIGESTS=<a>;<b>. Same pipeline, offline.
+  it.skipIf(!process.env.WM_GLOBAL_CAPTURE_FILES || !process.env.WM_GLOBAL_PANEL_DIGESTS)('optionally reproduces the panel digests from the real captured outputs', async () => {
+    const files = process.env.WM_GLOBAL_CAPTURE_FILES!.split(';').filter(Boolean);
+    const digests = process.env.WM_GLOBAL_PANEL_DIGESTS!.split(';').filter(Boolean);
+    expect(files).toHaveLength(digests.length);
+    for (const [i, file] of files.entries()) {
+      const output = JSON.parse(readFileSync(file, 'utf8'));
+      const origin = output.documentId === 66 ? A : 'http://127.0.0.1:8087';
+      const service = createGlobalsService({ extensionId: EXT, executeInMain: (async ({ documentId }: { documentId: string }) => [{ frameId: 0, documentId, result: output }]) as any });
+      const client = createGlobalsCaptureClient({ postId: output.documentId, pageOrigin: origin, send: m => routeGlobalsCapture(m, sender(origin, output.documentId), { enabled: true, service }) });
+      expect(await client.capture(true)).toMatchObject({ ok: true, value: { elements: 4, globalClasses: 1, variables: 1, omitted: [], digest: digests[i] } });
+    }
   });
 });
